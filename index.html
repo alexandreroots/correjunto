@@ -172,6 +172,11 @@ form label{display:block;font-weight:800;font-size:.9rem;margin-bottom:6px}
 @media(max-width:640px){#map-box{height:340px}}
 #map-fallback{position:absolute;inset:0;display:none;z-index:5;background:var(--bg2);
   place-items:center;padding:24px;text-align:center;font-weight:800;color:var(--muted)}
+#map-fallback .map-fallback-sub{margin-top:12px;font-weight:700;font-size:.92rem}
+#map-retry{margin-top:16px;min-height:44px}
+#map-loading{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:6;
+  background:rgba(20,12,35,.82);color:#fff;border-radius:999px;padding:9px 16px;
+  font-weight:800;font-size:.88rem;display:none;white-space:nowrap}
 #map-empty-chip{position:absolute;left:14px;top:14px;z-index:6;background:rgba(20,12,35,.82);color:#fff;
   border-radius:999px;padding:9px 14px;font-weight:800;font-size:.88rem;display:none}
 .pin{width:34px;height:34px;border-radius:50% 50% 50% 6px;transform:rotate(-45deg);background:var(--coral);
@@ -625,7 +630,12 @@ body.auth-open{overflow:hidden}
     <div id="map-wrap">
       <div id="map-box"></div>
       <div id="map-empty-chip">Ninguém compartilhando agora</div>
-      <div id="map-fallback"><p>O mapa não carregou neste aparelho. A lista de corredores compartilhando continua logo abaixo.</p></div>
+      <div id="map-loading" role="status">Carregando o mapa…</div>
+      <div id="map-fallback" role="alert"><div>
+        <p>O mapa não carregou agora. Pode ser a conexão ou o navegador deste aparelho.</p>
+        <button class="btn small teal" id="map-retry" type="button">Tentar carregar o mapa de novo</button>
+        <p class="map-fallback-sub">Enquanto isso, a lista de corredores compartilhando continua logo abaixo.</p>
+      </div></div>
     </div>
     <div class="legend">
       <span><i style="background:var(--teal)"></i>Corredor compartilhando agora</span>
@@ -3426,9 +3436,20 @@ if(sb){
 }
 setInterval(function(){if(liveRunners.length)renderLive()},30000);
 
-/* mapa: só corredores reais; vazio mostra o mapa sem marcador nenhum */
-var mapHandle=null,mapMounted=false,mapDirty=true,mapUnavailable=false,
-    lastMapSig="",lastMapAt=0,mapTimer=null,selectedIdx=null;
+/* mapa: só corredores reais; vazio mostra o mapa sem marcador nenhum.
+   Correção de 24/12/2026 ("o mapa não carregou neste aparelho"): o centro
+   era passado como lista [-47.93,-15.83], mas o controle interativo espera
+   {lat,lng} — lia center.lng/center.lat de uma lista (undefined) e o mapa
+   quebrava na inicialização em qualquer aparelho. Além disso, a primeira
+   falha marcava o mapa como morto para o resto da sessão, sem nova
+   tentativa. Agora: centro no formato certo, falha mostra aviso com botão
+   de tentar de novo, há retentativas automáticas com espera crescente,
+   voltar à tela ou a conexão voltar tenta outra vez, e remontar o mapa
+   (destruir e recriar o WebGL) no máximo a cada 10 s, para não derrubar
+   aparelho fraco a cada atualização de presença. */
+var mapHandle=null,mapMounted=false,mapDirty=true,mapFailed=false,
+    lastMapSig="",lastMapAt=0,mapTimer=null,selectedIdx=null,
+    mapFailCount=0,mapRetryTimer=null,mapWatchTimer=null,mapGen=0;
 function mapPlaces(){
  return visibleRunners().map(function(r){
   var p=runnerPlace(r);
@@ -3438,23 +3459,48 @@ function mapPlaces(){
 }
 function scheduleMapRender(){
  mapDirty=true;
- if(current!=="mapa"||mapUnavailable)return;
- var wait=Math.max(0,3500-(Date.now()-lastMapAt));
+ if(current!=="mapa"||mapFailed)return;
+ var wait=mapMounted?Math.max(0,10000-(Date.now()-lastMapAt)):0;
  clearTimeout(mapTimer);
  mapTimer=setTimeout(function(){if(current==="mapa")renderMap()},wait);
 }
-function initMap(){ if(mapDirty||!mapMounted)renderMap(); }
+function initMap(){
+ if(mapFailed){retryMap();return}
+ if(mapDirty||!mapMounted)renderMap();
+}
+function retryMap(){
+ mapFailCount=0;mapFailed=false;mapMounted=false;lastMapSig="";
+ clearTimeout(mapRetryTimer);
+ renderMap();
+}
+function mapShowLoading(on){
+ var el=document.getElementById("map-loading");
+ if(el)el.style.display=on?"block":"none";
+}
 function renderMap(){
- if(mapUnavailable)return;
  var places=mapPlaces();
  var sig=places.map(function(p){
    return p.label+"@"+p.lat.toFixed(3)+","+p.lng.toFixed(3)}).join(";");
- if(mapMounted&&sig===lastMapSig){mapDirty=false;return}
+ if(mapMounted&&!mapFailed&&sig===lastMapSig){mapDirty=false;return}
  var box=document.getElementById("map-box");
+ var gen=++mapGen;
  function unavailable(){
-   mapUnavailable=true;
+   if(gen!==mapGen)return;
+   mapFailed=true;mapMounted=false;mapShowLoading(false);
+   clearInterval(mapWatchTimer);
    var fb=document.getElementById("map-fallback");if(fb)fb.style.display="grid";
    var at=document.getElementById("map-attrib");if(at)at.style.display="block";
+   /* Falha passageira (conexão, estilo do mapa, aparelho lento) não pode
+      matar o mapa: tenta de novo sozinho algumas vezes, com espera
+      crescente, enquanto a pessoa estiver nesta tela. Depois disso fica
+      o botão "Tentar carregar o mapa de novo" e a lista abaixo. */
+   mapFailCount++;
+   if(mapFailCount<=3){
+     clearTimeout(mapRetryTimer);
+     mapRetryTimer=setTimeout(function(){
+       if(current==="mapa"&&mapFailed){mapFailed=false;lastMapSig="";renderMap()}
+     },[3000,8000,15000][mapFailCount-1]);
+   }
  }
  try{
    if(!window.MapHelpers||!window.HatchMaps){unavailable();return}
@@ -3462,10 +3508,11 @@ function renderMap(){
      else if(mapHandle.destroy)mapHandle.destroy()}catch(e){}}
    box.innerHTML="";
    document.getElementById("map-fallback").style.display="none";
+   mapShowLoading(true);
    selectedIdx=null;
    mapHandle=MapHelpers.mountMap(box,{
      places:places,baseStyle:"light",
-     center:[-47.93,-15.83],zoom:10,
+     center:{lat:-15.83,lng:-47.93},zoom:10,
      marker:function(place,index,selected){
        var ini=(place.label||"?").trim().charAt(0).toUpperCase();
        return '<div class="pin pin--live'+(place._me?" pin--me":"")+
@@ -3478,9 +3525,29 @@ function renderMap(){
      }
    },unavailable);
    if(!mapHandle){unavailable();return}
-   mapMounted=true;mapDirty=false;lastMapSig=sig;lastMapAt=Date.now();
+   mapMounted=true;mapFailed=false;mapDirty=false;
+   lastMapSig=sig;lastMapAt=Date.now();
+   /* A montagem é assíncrona (worker + estilo): o "carregando" só some
+      quando o desenho do mapa aparece de verdade. Se em 25 s nada
+      aparecer e nenhum erro tiver sido avisado, mostra o aviso com o
+      botão de tentar de novo em vez de deixar a caixa vazia. */
+   clearInterval(mapWatchTimer);
+   var waited=0;
+   mapWatchTimer=setInterval(function(){
+     if(gen!==mapGen){clearInterval(mapWatchTimer);return}
+     if(box.querySelector("canvas")){
+       clearInterval(mapWatchTimer);mapShowLoading(false);mapFailCount=0;
+       return;
+     }
+     waited+=500;
+     if(waited>=25000){clearInterval(mapWatchTimer);unavailable()}
+   },500);
  }catch(err){unavailable()}
 }
+document.getElementById("map-retry").addEventListener("click",retryMap);
+window.addEventListener("online",function(){
+ if(current==="mapa"&&mapFailed)retryMap();
+});
 
 /* ---------- compartilhar minha localização (real, com consentimento) ---------- */
 var sharing=false,precision="aprox";
@@ -5088,15 +5155,20 @@ function recRouteSvg(){
 function recRenderMap(force){
  if(!rec.points.length)return;
  var now=Date.now();
- if(!force&&now-rec.mapAt<4000)return;
+ /* Remontar o mapa destrói e recria o WebGL: no máximo a cada 8 s durante
+    a corrida, para não pesar em aparelho fraco. */
+ if(!force&&now-rec.mapAt<8000)return;
  if(current!=="treinos"&&!force)return;
- rec.mapAt=now;
  var box=document.getElementById("run-map-box");
  function fallback(){
-  rec.mapFailed=true;box.innerHTML="";
+  /* Falha não é definitiva: mostra o trajeto desenhado e tenta o mapa de
+     novo depois de 20 s, ou na hora ao voltar para esta tela (force). */
+  rec.mapFailed=Date.now();box.innerHTML="";
   box.style.height="0px";recRouteSvg();
  }
- if(rec.mapFailed){recRouteSvg();return}
+ if(rec.mapFailed&&!force&&now-rec.mapFailed<20000){recRouteSvg();return}
+ rec.mapFailed=false;
+ rec.mapAt=now;
  try{
   if(!window.MapHelpers||!window.HatchMaps){fallback();return}
   if(rec.mapHandle){try{if(rec.mapHandle.remove)rec.mapHandle.remove();
