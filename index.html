@@ -616,6 +616,71 @@ a.tag.sponsor-seal{text-decoration:none}
 .banner-dot i{width:9px;height:9px;border-radius:999px;background:var(--line);display:block;transition:all .25s}
 .banner-dot.on i{width:26px;background:var(--coral)}
 
+/* ===== música para correr: playlists por BPM (toca no Spotify/YouTube Music) ===== */
+.music-home{margin-top:14px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;
+  background:linear-gradient(120deg,var(--navy),#2456a6 58%,var(--teal));color:#fff;border:0}
+.music-home .music-ico{width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.16);
+  border:1px solid rgba(255,255,255,.35);display:grid;place-items:center;flex:none}
+.music-home .music-ico svg{width:27px;height:27px}
+.music-home .music-txt{flex:1 1 280px;min-width:0}
+.music-home h2{font-size:1.3rem;font-weight:800}
+.music-home p{opacity:.93;font-weight:600;font-size:.94rem;margin-top:3px;line-height:1.5}
+.music-home .bpm-chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.music-home .bpm-chips span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);
+  border-radius:999px;padding:5px 11px;font-weight:800;font-size:.82rem;font-variant-numeric:tabular-nums}
+.music-home .music-actions{display:flex;gap:9px;flex-wrap:wrap}
+.music-home .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.65)}
+@media(max-width:560px){.music-home .music-actions{flex:1 1 100%}
+  .music-home .music-actions .btn{flex:1;justify-content:center}}
+.music-hero{background:linear-gradient(120deg,var(--navy),#2456a6 58%,var(--teal));color:#fff;
+  border-radius:var(--radius);padding:24px 22px;box-shadow:var(--shadow);margin-top:6px}
+.music-hero h2{font-size:clamp(1.6rem,5vw,2.2rem);font-weight:800}
+.music-hero p{opacity:.94;font-weight:600;margin-top:8px;max-width:42rem;line-height:1.55}
+.music-eq{display:flex;align-items:flex-end;gap:5px;height:34px;margin-bottom:14px}
+.music-eq i{width:7px;border-radius:4px;background:rgba(255,255,255,.85);display:block}
+.bpm-card{display:flex;flex-direction:column}
+.bpm-num{font-size:2.15rem;font-weight:800;letter-spacing:-.03em;line-height:1.05;margin-top:12px;
+  font-variant-numeric:tabular-nums}
+.bpm-num small{font-size:1rem;color:var(--muted);font-weight:800;letter-spacing:0}
+.bpm-card .desc{flex:1}
+.btn-spotify{background:#1a9e4b;color:#fff}
+.btn-spotify:hover{background:#178a40}
+.btn-yt{background:#d92b20;color:#fff}
+.btn-yt:hover{background:#bd2118}
+.music-calc-out{margin-top:16px;background:var(--bg2);border:1px solid var(--line);
+  border-radius:14px;padding:16px}
+.music-calc-out .bpm-big{font-size:2rem;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.music-calc-out p{color:var(--muted);font-weight:600;line-height:1.55;margin-top:4px}
+.music-calc-out .card-foot{margin-top:14px}
+.pace-inputs{display:flex;gap:10px;align-items:flex-end}
+.pace-inputs .field{flex:1;margin-bottom:0}
+.pace-inputs .sep{font-size:1.5rem;font-weight:800;color:var(--muted);padding-bottom:8px}
+.my-playlist-saved{margin-top:16px;background:var(--teal-bg);border:1.5px solid var(--teal);
+  border-radius:14px;padding:16px}
+.my-playlist-saved[hidden]{display:none!important}
+.my-playlist-saved b{font-size:1.05rem}
+.my-playlist-saved .pl-host{color:var(--muted);font-weight:700;font-size:.9rem;word-break:break-all}
+.music-msg{border-radius:14px;padding:12px 15px;font-weight:700;font-size:.93rem;line-height:1.55;margin-top:14px}
+.music-msg[hidden]{display:none!important}
+.music-msg.error{background:var(--pink-bg);color:var(--coral-d)}
+@media(prefers-color-scheme:dark){.music-msg.error{color:#ffb59f}}
+.music-msg.success{background:var(--teal-bg)}
+.safety-grid{display:grid;gap:12px}
+@media(min-width:700px){.safety-grid{grid-template-columns:1fr 1fr}}
+.safety-item{display:flex;gap:13px;align-items:flex-start;background:var(--card);
+  border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.safety-item .s-ico{width:44px;height:44px;border-radius:13px;background:var(--sun-bg);color:#8a5b00;
+  display:grid;place-items:center;flex:none}
+@media(prefers-color-scheme:dark){.safety-item .s-ico{color:#ffd97a}}
+.safety-item .s-ico svg{width:23px;height:23px}
+.safety-item b{display:block}
+.safety-item span{color:var(--muted);font-size:.92rem;font-weight:600;line-height:1.5}
+.rec-music{margin:14px 20px 0;background:var(--violet-bg);border:1px solid var(--line);
+  border-radius:16px;padding:15px 16px}
+.rec-music .rm-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.rec-music .rm-head b{font-size:1.02rem}
+.rec-music p{color:var(--muted);font-weight:600;font-size:.9rem;line-height:1.5;margin-top:5px}
+.rec-music .card-foot{margin-top:12px}
 </style>
 </head>
 <body>
@@ -661,6 +726,19 @@ a.tag.sponsor-seal{text-decoration:none}
         <div class="stat d"><div class="num" id="st-streak">0 dias</div><div class="lab">sequência ativa</div></div>
       </div>
       <div class="week-bars-wrap"><div class="bars" id="week-bars"></div></div>
+    </div>
+
+    <div class="card music-home">
+      <span class="music-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
+      <div class="music-txt">
+        <h2>Música para correr</h2>
+        <p>Playlists no ritmo dos seus passos: escolha pela batida (BPM) e abra no Spotify ou no YouTube Music, ou salve a sua playlist para abrir com um toque antes da corrida.</p>
+        <div class="bpm-chips" aria-hidden="true"><span>~120 BPM · aquecimento</span><span>150–160 · leve</span><span>170–180 · forte</span><span>180+ · tiro</span></div>
+      </div>
+      <div class="music-actions">
+        <button class="btn small" type="button" data-go="musica">Escolher por BPM</button>
+        <span id="music-home-my"></span>
+      </div>
     </div>
 
     <div class="sponsor-slot" data-sponsor-slot="inicio">
@@ -965,6 +1043,117 @@ a.tag.sponsor-seal{text-decoration:none}
     <div class="grid c3" id="zones"></div>
   </section>
 
+  <!-- MÚSICA PARA CORRER -->
+  <section class="view" id="view-musica">
+    <button class="back-btn" data-go="inicio">← Voltar ao início</button>
+    <div class="music-hero">
+      <div class="music-eq" aria-hidden="true"><i style="height:12px"></i><i style="height:24px"></i><i style="height:17px"></i><i style="height:32px"></i><i style="height:21px"></i><i style="height:28px"></i><i style="height:14px"></i></div>
+      <h2>Música para correr</h2>
+      <p>Quem corre ouvindo música rende mais quando a batida acompanha os passos. Escolha a faixa de BPM do seu treino e abra a busca de playlists no <b>Spotify</b> ou no <b>YouTube Music</b> — a música toca lá, na sua conta deles, em outra aba ou aplicativo. O CorreJunto não guarda nem reproduz músicas.</p>
+    </div>
+
+    <div class="sec-head"><div><h2>Playlists por ritmo (BPM)</h2>
+      <p>BPM é a batida por minuto. Na corrida, o ideal é perto de uma batida por passo: quanto mais rápido o treino, maior o BPM.</p></div></div>
+    <div class="grid c2">
+      <article class="card bpm-card">
+        <span class="tag teal" style="align-self:flex-start">Caminhada · aquecimento</span>
+        <div class="bpm-num">~120 <small>BPM</small></div>
+        <p class="desc">Para caminhar, aquecer e soltar as pernas antes do treino — ou na volta à calma, no fim. Ritmo tranquilo, conversa fácil.</p>
+        <div class="card-foot">
+          <a class="btn small btn-spotify" href="https://open.spotify.com/search/running%20120%20bpm" target="_blank" rel="noopener">Abrir no Spotify ↗</a>
+          <a class="btn small btn-yt" href="https://music.youtube.com/search?q=running+120+bpm" target="_blank" rel="noopener">YouTube Music ↗</a>
+        </div>
+      </article>
+      <article class="card bpm-card">
+        <span class="tag violet" style="align-self:flex-start">Corrida leve</span>
+        <div class="bpm-num">150–160 <small>BPM</small></div>
+        <p class="desc">O trote do dia a dia: rodagem leve, longão em ritmo confortável e treino de base. Dá para conversar em frases curtas.</p>
+        <div class="card-foot">
+          <a class="btn small btn-spotify" href="https://open.spotify.com/search/running%20155%20bpm" target="_blank" rel="noopener">Abrir no Spotify ↗</a>
+          <a class="btn small btn-yt" href="https://music.youtube.com/search?q=running+155+bpm" target="_blank" rel="noopener">YouTube Music ↗</a>
+        </div>
+      </article>
+      <article class="card bpm-card">
+        <span class="tag coral" style="align-self:flex-start">Ritmo forte</span>
+        <div class="bpm-num">170–180 <small>BPM</small></div>
+        <p class="desc">Treino de ritmo, tempo run e dia de prova: cadência alta, passada rápida e respiração puxada. A batida empurra você.</p>
+        <div class="card-foot">
+          <a class="btn small btn-spotify" href="https://open.spotify.com/search/running%20175%20bpm" target="_blank" rel="noopener">Abrir no Spotify ↗</a>
+          <a class="btn small btn-yt" href="https://music.youtube.com/search?q=running+175+bpm" target="_blank" rel="noopener">YouTube Music ↗</a>
+        </div>
+      </article>
+      <article class="card bpm-card">
+        <span class="tag sun" style="align-self:flex-start">Tiro · sprint final</span>
+        <div class="bpm-num">180+ <small>BPM</small></div>
+        <p class="desc">Intervalados, tiros curtos e os últimos metros da prova, quando é tudo ou nada. Use em trechos curtos e seguros.</p>
+        <div class="card-foot">
+          <a class="btn small btn-spotify" href="https://open.spotify.com/search/running%20185%20bpm" target="_blank" rel="noopener">Abrir no Spotify ↗</a>
+          <a class="btn small btn-yt" href="https://music.youtube.com/search?q=running+185+bpm" target="_blank" rel="noopener">YouTube Music ↗</a>
+        </div>
+      </article>
+    </div>
+
+    <div class="sec-head"><div><h2>Qual BPM combina com meu ritmo?</h2>
+      <p>Informe seu ritmo alvo e a gente sugere a cadência e a faixa de BPM para procurar.</p></div></div>
+    <div class="card">
+      <form id="bpm-form">
+        <div class="pace-inputs">
+          <div class="field"><label for="bpm-min">Ritmo alvo — minutos por km</label>
+            <input id="bpm-min" type="number" inputmode="numeric" min="2" max="20" step="1" value="6" required></div>
+          <span class="sep" aria-hidden="true">:</span>
+          <div class="field"><label for="bpm-sec">Segundos</label>
+            <input id="bpm-sec" type="number" inputmode="numeric" min="0" max="59" step="1" value="0" required></div>
+        </div>
+        <div class="card-foot">
+          <button class="btn" type="submit">Calcular BPM sugerido</button>
+          <span class="desc">Exemplo já preenchido: ajuste para o seu ritmo.</span>
+        </div>
+      </form>
+      <div class="music-calc-out" id="bpm-out" aria-live="polite"></div>
+    </div>
+
+    <div class="sec-head" id="minha-playlist"><div><h2>Minha playlist</h2>
+      <p>Já tem sua playlist de corrida? Cole o link aqui e ela fica a um toque na tela inicial e na tela de gravação.</p></div></div>
+    <div class="card">
+      <form id="my-playlist-form">
+        <div class="field"><label for="my-playlist-url">Link da sua playlist</label>
+          <input id="my-playlist-url" type="url" inputmode="url" autocomplete="off" spellcheck="false"
+            placeholder="Cole aqui o link do Spotify, YouTube Music ou outro serviço"></div>
+        <div class="card-foot">
+          <button class="btn teal" type="submit" id="my-playlist-save">Salvar minha playlist</button>
+        </div>
+        <p class="desc" style="margin-top:12px">O link fica salvo <b>só neste aparelho e neste navegador</b> — não vai para a sua conta nem para a comunidade. Se trocar de celular ou limpar os dados do navegador, é só colar de novo. No Spotify ou no YouTube Music, abra sua playlist, toque em compartilhar e copie o link.</p>
+      </form>
+      <div class="music-msg" id="my-playlist-msg" hidden></div>
+      <div class="my-playlist-saved" id="my-playlist-saved" hidden></div>
+    </div>
+
+    <div class="sec-head"><div><h2>Corra ouvindo, sem se desligar da rua</h2>
+      <p>Música ajuda, mas quem corre na rua precisa continuar ouvindo o mundo ao redor.</p></div></div>
+    <div class="safety-grid">
+      <div class="safety-item">
+        <span class="s-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></span>
+        <div><b>Volume baixo, sempre</b><span>Você precisa ouvir carros, motos, bicicletas, cachorros e quem chama seu nome. Se não ouve os próprios passos, está alto demais.</span></div>
+      </div>
+      <div class="safety-item">
+        <span class="s-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="7" rx="2"/><rect x="17" y="14" width="4" height="7" rx="2"/></svg></span>
+        <div><b>Um ouvido livre — ou condução óssea</b><span>Use só um fone, ou um fone de condução óssea, que deixa os ouvidos abertos para o som da rua. Evite fone com cancelamento de ruído correndo na rua.</span></div>
+      </div>
+      <div class="safety-item">
+        <span class="s-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18.5v.5"/></svg></span>
+        <div><b>Atenção redobrada no trânsito</b><span>Pause a música ao atravessar ruas e em cruzamentos movimentados. À noite, prefira rotas iluminadas e com movimento de pessoas.</span></div>
+      </div>
+      <div class="safety-item">
+        <span class="s-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span>
+        <div><b>Monte tudo antes de sair</b><span>Deixe a playlist tocando antes de iniciar a gravação e use os comandos do fone para pausar ou trocar de música — nada de mexer no celular correndo. E em prova oficial, confira o regulamento: muitas restringem o uso de fone.</span></div>
+      </div>
+    </div>
+    <div class="card-foot" style="margin-top:20px">
+      <button class="btn" data-go="treinos">▶ Gravar corrida</button>
+      <button class="btn ghost" data-go="ritmo">Calculadora de ritmo</button>
+    </div>
+  </section>
+
   <!-- TREINOS -->
   <section class="view" id="view-treinos">
     <div class="sec-head"><div><h2>Gravar corrida</h2>
@@ -991,6 +1180,7 @@ a.tag.sponsor-seal{text-decoration:none}
       <div class="splits" id="rec-splits" aria-live="polite"></div>
       <div class="rec-pending" id="rec-pending" hidden></div>
       <div class="rec-actions" id="rec-actions"></div>
+      <div class="rec-music" id="rec-music"></div>
       <div class="rec-export" id="rec-export" hidden></div>
       <div class="rec-status" id="rec-status">Ao iniciar, o aparelho pede permissão de localização. Mantenha a tela ligada durante a corrida: com a tela desligada, o navegador pode pausar o GPS. Você pode gravar sem login: ao finalizar, pedimos o login — conta no aplicativo ou Google — para registrar o treino na sua conta, sem perder os dados da corrida.</div>
       <p class="desc" style="margin-top:12px" id="rec-share-note"></p>
@@ -1319,6 +1509,7 @@ a.tag.sponsor-seal{text-decoration:none}
       <button data-go="privacidade">Política de Privacidade</button>
       <button data-go="termos">Termos de Uso</button>
       <button data-go="seguranca">Segurança e privacidade</button>
+      <button data-go="musica">Música para correr</button>
     </div>
   </div>
 </footer>
@@ -1672,6 +1863,7 @@ var ICONS={
  rotas:'<circle cx="6" cy="19" r="2.4"/><circle cx="18" cy="5" r="2.4"/><path d="M8 19h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h1" stroke-dasharray="3.5 3"/>',
  desafios:'<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4M12 14v3M8.5 20h7M12 17v3"/>',
  ritmo:'<path d="M4 14a8 8 0 1 1 16 0"/><path d="M12 14l4-4"/><circle cx="12" cy="14" r="1.6"/>',
+ musica:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
  treinos:'<circle cx="14" cy="4.5" r="2"/><path d="M13 8l-3 3 2.5 3L10 20M10 11l-3.5 1.5M12.5 14L16 17l1 4M13 8l3 2 3 .5"/>',
  provas:'<rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
  seguranca:'<path d="M12 3l7 3v6c0 4.4-3 7.4-7 9-4-1.6-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/>',
@@ -1733,7 +1925,7 @@ bottomMain.forEach(function(v){var b=document.createElement("button");
  if(v[0]==="inicio")b.classList.add("on");
  brow.appendChild(b)});
 var sheet=document.getElementById("more-sheet");
-[["mapa","Mapa ao vivo"],["rotas","Rotas seguras"],["ritmo","Calculadora de ritmo"],["treinos","Meus treinos"],
+[["mapa","Mapa ao vivo"],["rotas","Rotas seguras"],["ritmo","Calculadora de ritmo"],["musica","Música para correr"],["treinos","Meus treinos"],
  ["provas","Calendário de provas"],["notificacoes","Notificações"],["seguranca","Segurança e privacidade"],
  ["privacidade","Política de Privacidade"],["termos","Termos de Uso"]].forEach(function(v){
  var b=document.createElement("button");b.innerHTML=icon(v[0])+"<span>"+v[1]+"</span>";b.dataset.go=v[0];sheet.appendChild(b)});
@@ -3239,7 +3431,7 @@ function renderProfile(){
  var head=document.getElementById("profile-head");
  if(!head)return;
  var me=profile();
- var menu=[["mapa","Mapa ao vivo"],["rotas","Rotas seguras"],["ritmo","Calculadora de ritmo"],
+ var menu=[["mapa","Mapa ao vivo"],["rotas","Rotas seguras"],["ritmo","Calculadora de ritmo"],["musica","Música para correr"],
   ["provas","Calendário de provas"],["notificacoes","Notificações"],["inicio","Divulgar com QR code"],
   ["seguranca","Segurança e privacidade"],["privacidade","Política de Privacidade"],["termos","Termos de Uso"]];
  document.getElementById("profile-menu").innerHTML=menu.map(function(m){
@@ -5830,6 +6022,192 @@ if(restoredPending){
  go("treinos");recPaint();
 }
 loadAll();
+</script>
+
+<script>
+/* ---------- música para correr: BPM, calculadora e minha playlist ----------
+   O CorreJunto não hospeda nem reproduz música: os botões abrem a busca de
+   playlists no Spotify / YouTube Music em nova aba, onde a música toca.
+   "Minha playlist" é só o link que a pessoa cola, salvo neste aparelho
+   (localStorage) para abrir com um toque no início e na gravação. */
+(function(){
+ var KEY="correjunto:minha-playlist";
+ var memoryLink=null, storageOk=true;
+ function loadLink(){
+  if(memoryLink)return memoryLink;
+  try{
+   var raw=window.localStorage.getItem(KEY);
+   if(!raw)return null;
+   var data=JSON.parse(raw);
+   return data&&data.url?String(data.url):null;
+  }catch(e){storageOk=false;return null}
+ }
+ function saveLink(url){
+  memoryLink=url;
+  try{window.localStorage.setItem(KEY,JSON.stringify({url:url,salvoEm:new Date().toISOString()}));storageOk=true}
+  catch(e){storageOk=false}
+ }
+ function clearLink(){
+  memoryLink=null;
+  try{window.localStorage.removeItem(KEY)}catch(e){storageOk=false}
+ }
+ function serviceOf(url){
+  var host="";
+  try{host=new URL(url).hostname.toLowerCase()}catch(e){}
+  if(host.indexOf("spotify")>-1)return "Spotify";
+  if(host==="music.youtube.com")return "YouTube Music";
+  if(host.indexOf("youtube")>-1||host==="youtu.be")return "YouTube";
+  if(host.indexOf("deezer")>-1)return "Deezer";
+  if(host.indexOf("apple")>-1)return "Apple Music";
+  if(host.indexOf("amazon")>-1)return "Amazon Music";
+  if(host.indexOf("tidal")>-1)return "Tidal";
+  return host||"outro serviço";
+ }
+ function normalizeLink(value){
+  var v=String(value||"").trim();
+  if(!v)return null;
+  if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(v))v="https://"+v;
+  try{
+   var u=new URL(v);
+   if(u.protocol!=="https:"&&u.protocol!=="http:")return null;
+   if(u.hostname.indexOf(".")===-1)return null;
+   return u.href;
+  }catch(e){return null}
+ }
+ function openBtn(url,label,cls){
+  return '<a class="btn small '+(cls||"")+'" href="'+esc(url)+'" target="_blank" rel="noopener">'+label+'</a>';
+ }
+ function renderMusic(){
+  var url=loadLink();
+  /* início */
+  var home=document.getElementById("music-home-my");
+  if(home)home.innerHTML=url
+   ?openBtn(url,"▶ Minha playlist ("+esc(serviceOf(url))+") ↗","ghost")
+   :'<button class="btn small ghost" type="button" data-go-minha-playlist>Salvar minha playlist</button>';
+  /* gravação */
+  var rec=document.getElementById("rec-music");
+  if(rec)rec.innerHTML=
+   '<div class="rm-head">'+icon("musica")+'<b>Música para correr</b>'+
+   (url?'<span class="tag teal">Minha playlist salva neste aparelho</span>':"")+'</div>'+
+   '<p>'+(url
+     ?"Abra sua playlist <b>antes de tocar em Iniciar corrida</b>, para a música já estar tocando sem você precisar sair da gravação no meio. Ela abre no "+esc(serviceOf(url))+", em outra aba ou aplicativo — volume baixo e um ouvido livre, sempre."
+     :"Escolha uma playlist pela batida do seu treino (BPM) ou salve o link da sua, para abrir com um toque antes de iniciar. A música toca no Spotify ou no YouTube Music — volume baixo e um ouvido livre, sempre.")+'</p>'+
+   '<div class="card-foot">'+
+   (url?openBtn(url,"▶ Abrir minha playlist ↗","teal")
+       :'<button class="btn small teal" type="button" data-go-minha-playlist>Salvar minha playlist</button>')+
+   '<button class="btn small ghost" type="button" data-go="musica">Playlists por BPM</button></div>';
+  /* tela de música */
+  var saved=document.getElementById("my-playlist-saved");
+  var input=document.getElementById("my-playlist-url");
+  var saveBtn=document.getElementById("my-playlist-save");
+  if(saved){
+   if(url){
+    saved.hidden=false;
+    saved.innerHTML='<b>Minha playlist · '+esc(serviceOf(url))+'</b>'+
+     '<div class="pl-host">'+esc(url)+'</div>'+
+     '<div class="card-foot">'+openBtn(url,"▶ Abrir minha playlist ↗","teal")+
+     '<button class="btn small ghost" type="button" id="my-playlist-remove">Remover deste aparelho</button></div>'+
+     '<p class="desc" style="margin-top:10px">Ela também aparece com um toque na tela inicial e na tela de gravação. Para trocar, cole outro link acima e salve de novo.</p>';
+    var rm=document.getElementById("my-playlist-remove");
+    if(rm)rm.addEventListener("click",function(){
+     clearLink();
+     if(input)input.value="";
+     musicMsg("success","Playlist removida deste aparelho. Quando quiser, cole o link de novo para salvar.");
+     renderMusic();
+    });
+   }else{saved.hidden=true;saved.innerHTML=""}
+  }
+  if(input&&url&&document.activeElement!==input)input.value=url;
+  if(saveBtn)saveBtn.textContent=url?"Salvar novo link":"Salvar minha playlist";
+ }
+ function musicMsg(kind,html){
+  var m=document.getElementById("my-playlist-msg");
+  if(!m)return;
+  m.className="music-msg "+kind;m.innerHTML=html;m.hidden=false;
+ }
+ var form=document.getElementById("my-playlist-form");
+ if(form)form.addEventListener("submit",function(e){
+  e.preventDefault();
+  var input=document.getElementById("my-playlist-url");
+  var url=normalizeLink(input?input.value:"");
+  if(!url){
+   musicMsg("error","Cole um <b>link válido</b> da sua playlist — por exemplo, o link de compartilhar do Spotify ou do YouTube Music, começando com <b>https://</b>.");
+   if(input)input.focus();
+   return;
+  }
+  saveLink(url);
+  if(input)input.value=url;
+  musicMsg("success","<b>Playlist salva neste aparelho ✓</b> Agora ela abre com um toque na tela inicial e na tela de gravação."+
+   (storageOk?"":" Atenção: este navegador não deixou salvar de forma permanente, então o link vale só enquanto esta página estiver aberta."));
+  toast("Minha playlist salva neste aparelho ✓");
+  renderMusic();
+ });
+ document.addEventListener("click",function(e){
+  var b=e.target.closest&&e.target.closest("[data-go-minha-playlist]");
+  if(!b)return;
+  go("musica");
+  setTimeout(function(){
+   var s=document.getElementById("minha-playlist");
+   if(s)s.scrollIntoView({behavior:"smooth",block:"start"});
+   var input=document.getElementById("my-playlist-url");
+   if(input)setTimeout(function(){input.focus({preventScroll:true})},450);
+  },60);
+ });
+
+ /* calculadora ritmo alvo -> cadência e faixa de BPM */
+ var CAD_POINTS=[[3,186],[4,182],[5,176],[6,168],[7,160],[8,150],[9,138],[10,126],[12,116]];
+ function cadenceFor(paceMin){
+  if(paceMin<=CAD_POINTS[0][0])return CAD_POINTS[0][1];
+  for(var i=1;i<CAD_POINTS.length;i++){
+   if(paceMin<=CAD_POINTS[i][0]){
+    var a=CAD_POINTS[i-1],b=CAD_POINTS[i];
+    return Math.round(a[1]+(b[1]-a[1])*(paceMin-a[0])/(b[0]-a[0]));
+   }
+  }
+  return CAD_POINTS[CAD_POINTS.length-1][1];
+ }
+ function zoneFor(cad){
+  if(cad<135)return "caminhada / aquecimento (~120 BPM)";
+  if(cad<150)return "transição do aquecimento para a corrida leve (a caminho dos 150–160 BPM)";
+  if(cad<=160)return "corrida leve (150–160 BPM)";
+  if(cad<170)return "transição da corrida leve para o ritmo forte (entre 160 e 170 BPM)";
+  if(cad<=180)return "ritmo forte (170–180 BPM)";
+  return "tiro / sprint final (180+ BPM)";
+ }
+ function calcBpm(){
+  var out=document.getElementById("bpm-out");
+  if(!out)return;
+  var min=parseInt(document.getElementById("bpm-min").value,10);
+  var sec=parseInt(document.getElementById("bpm-sec").value,10);
+  if(isNaN(min)||isNaN(sec)||min<2||min>20||sec<0||sec>59){
+   out.innerHTML='<p>Informe um ritmo válido, como <b>6:00</b> por km (minutos de 2 a 20, segundos de 0 a 59).</p>';
+   return;
+  }
+  var paceMin=min+sec/60;
+  var cad=cadenceFor(paceMin);
+  var low=cad-4,high=cad+4;
+  var speed=(60/paceMin).toFixed(1).replace(".",",");
+  var paceLabel=min+":"+String(sec).padStart(2,"0");
+  var q="running "+cad+" bpm";
+  out.innerHTML=
+   '<span class="tag coral">Para '+paceLabel+' /km · '+speed+' km/h</span>'+
+   '<div class="bpm-big">'+low+'–'+high+' BPM</div>'+
+   '<p>Cadência sugerida de cerca de <b>'+cad+' passos por minuto</b> — procure músicas nessa faixa de BPM, uma batida por passo. Isso fica na faixa de <b>'+zoneFor(cad)+'</b>. Prefere batida mais espaçada? Músicas com metade disso, perto de <b>'+Math.round(cad/2)+' BPM</b>, também funcionam: um tempo a cada dois passos. É uma referência para começar — ajuste pelo que seu corpo pede.</p>'+
+   '<div class="card-foot">'+
+   openBtn("https://open.spotify.com/search/"+encodeURIComponent(q),"Buscar "+cad+" BPM no Spotify ↗","btn-spotify")+
+   openBtn("https://music.youtube.com/search?q="+encodeURIComponent(q),"Buscar no YouTube Music ↗","btn-yt")+
+   '</div>';
+ }
+ var bpmForm=document.getElementById("bpm-form");
+ if(bpmForm){
+  bpmForm.addEventListener("submit",function(e){e.preventDefault();calcBpm()});
+  ["bpm-min","bpm-sec"].forEach(function(id){
+   document.getElementById(id).addEventListener("input",calcBpm);
+  });
+  calcBpm();
+ }
+ renderMusic();
+})();
 </script>
 </body>
 </html>
