@@ -616,7 +616,7 @@ a.tag.sponsor-seal{text-decoration:none}
 .banner-dot i{width:9px;height:9px;border-radius:999px;background:var(--line);display:block;transition:all .25s}
 .banner-dot.on i{width:26px;background:var(--coral)}
 
-/* ===== música para correr: playlists por BPM (toca no Spotify/YouTube Music) ===== */
+/* ===== música para correr: playlists por BPM (toca no Spotify/Deezer) ===== */
 .music-home{margin-top:14px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;
   background:linear-gradient(120deg,var(--navy),#2456a6 58%,var(--teal));color:#fff;border:0}
 .music-home .music-ico{width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.16);
@@ -645,8 +645,8 @@ a.tag.sponsor-seal{text-decoration:none}
 .bpm-card .desc{flex:1}
 .btn-spotify{background:#1a9e4b;color:#fff}
 .btn-spotify:hover{background:#178a40}
-.btn-yt{background:#d92b20;color:#fff}
-.btn-yt:hover{background:#bd2118}
+.btn-deezer{background:#6c2bd9;color:#fff}
+.btn-deezer:hover{background:#5b21b6}
 .music-calc-out{margin-top:16px;background:var(--bg2);border:1px solid var(--line);
   border-radius:14px;padding:16px}
 .music-calc-out .bpm-big{font-size:2rem;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
@@ -681,6 +681,26 @@ a.tag.sponsor-seal{text-decoration:none}
 .rec-music .rm-head b{font-size:1.02rem}
 .rec-music p{color:var(--muted);font-weight:600;font-size:.9rem;line-height:1.5;margin-top:5px}
 .rec-music .card-foot{margin-top:12px}
+/* Top 10 trilhas para correr (início público + tela de música) */
+.top10{margin-top:14px}
+.top10-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.top10-head h2{font-size:1.35rem;font-weight:800;margin-top:9px}
+.top10-head p{color:var(--muted);font-weight:600;font-size:.94rem;line-height:1.55;margin-top:5px;max-width:40rem}
+.top10-grid{display:grid;gap:0 24px;list-style:none;margin:10px 0 0;padding:0}
+@media(min-width:700px){.top10-grid{grid-template-columns:1fr 1fr}}
+.top10-row{display:flex;gap:12px;align-items:flex-start;padding:14px 2px;border-top:1px solid var(--line)}
+.top10 .rank-pos{font-family:Manrope,sans-serif;width:38px;height:38px;border-radius:12px}
+.top10-main{flex:1;min-width:0}
+.top10-main b{display:block;font-size:1.02rem;line-height:1.3}
+.top10-artist{display:block;color:var(--muted);font-weight:700;font-size:.9rem;margin-top:2px;line-height:1.4}
+.top10-meta{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.top10-bpm{background:var(--violet-bg);color:var(--violet);border-radius:999px;padding:4px 10px;
+  font-weight:800;font-size:.8rem;font-variant-numeric:tabular-nums}
+.top10-use{color:var(--muted);font-weight:700;font-size:.84rem}
+.top10-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.top10-actions .btn{padding:8px 13px;min-height:40px;font-size:.86rem}
+.top10-note{color:var(--muted);font-weight:600;font-size:.88rem;line-height:1.55;
+  border-top:1px solid var(--line);margin-top:4px;padding-top:13px}
 </style>
 </head>
 <body>
@@ -732,7 +752,7 @@ a.tag.sponsor-seal{text-decoration:none}
       <span class="music-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
       <div class="music-txt">
         <h2>Música para correr</h2>
-        <p>Playlists no ritmo dos seus passos: escolha pela batida (BPM) e abra no Spotify ou no YouTube Music, ou salve a sua playlist para abrir com um toque antes da corrida.</p>
+        <p>Playlists no ritmo dos seus passos: comece pelo Top 10 abaixo, escolha pela batida (BPM) no Spotify ou no Deezer, ou salve a sua playlist para abrir com um toque antes da corrida.</p>
         <div class="bpm-chips" aria-hidden="true"><span>~120 BPM · aquecimento</span><span>150–160 · leve</span><span>170–180 · forte</span><span>180+ · tiro</span></div>
       </div>
       <div class="music-actions">
@@ -740,6 +760,19 @@ a.tag.sponsor-seal{text-decoration:none}
         <span id="music-home-my"></span>
       </div>
     </div>
+
+    <section class="card top10" aria-labelledby="top10-home-title">
+      <div class="top10-head">
+        <div>
+          <span class="tag coral">Top 10 · sem login</span>
+          <h2 id="top10-home-title">Top 10 trilhas para correr</h2>
+          <p>Dez músicas muito usadas por corredores para aquecer, manter o ritmo e apertar no final. Toque em ouvir e a busca abre em nova aba, no seu aplicativo de música.</p>
+        </div>
+        <button class="btn small ghost" type="button" data-go="musica">Playlists por BPM</button>
+      </div>
+      <ol class="top10-grid" data-top10></ol>
+      <p class="top10-note">Seleção editorial do CorreJunto com trilhas populares para corrida — <b>não é um ranking oficial de reproduções</b> do Spotify ou do Deezer. O BPM é aproximado, a música toca no seu aplicativo de música e aqui não hospedamos áudio. Dá para ver a lista e abrir as músicas <b>sem login no CorreJunto</b>.</p>
+    </section>
 
     <div class="sponsor-slot" data-sponsor-slot="inicio">
       <div class="sponsor-card">
@@ -1049,8 +1082,20 @@ a.tag.sponsor-seal{text-decoration:none}
     <div class="music-hero">
       <div class="music-eq" aria-hidden="true"><i style="height:12px"></i><i style="height:24px"></i><i style="height:17px"></i><i style="height:32px"></i><i style="height:21px"></i><i style="height:28px"></i><i style="height:14px"></i></div>
       <h2>Música para correr</h2>
-      <p>Quem corre ouvindo música rende mais quando a batida acompanha os passos. Escolha a faixa de BPM do seu treino e abra a busca de playlists no <b>Spotify</b> ou no <b>YouTube Music</b> — a música toca lá, na sua conta deles, em outra aba ou aplicativo. O CorreJunto não guarda nem reproduz músicas.</p>
+      <p>Quem corre ouvindo música rende mais quando a batida acompanha os passos. Escolha a faixa de BPM do seu treino e abra a busca de playlists no <b>Spotify</b> ou no <b>Deezer</b> — a música toca lá, na sua conta deles, em outra aba ou aplicativo. O CorreJunto não guarda nem reproduz músicas.</p>
     </div>
+
+    <section class="card top10" aria-labelledby="top10-music-title">
+      <div class="top10-head">
+        <div>
+          <span class="tag coral">Top 10 · sem login</span>
+          <h2 id="top10-music-title">Top 10 trilhas para correr</h2>
+          <p>Não sabe por onde começar? Estas dez trilhas são muito usadas por corredores. Escolha pelo BPM aproximado e abra a busca no Spotify ou no Deezer, em nova aba.</p>
+        </div>
+      </div>
+      <ol class="top10-grid" data-top10></ol>
+      <p class="top10-note">Seleção editorial do CorreJunto com trilhas populares para corrida — <b>não é um ranking oficial de reproduções</b> do Spotify ou do Deezer. O BPM é aproximado, a música toca no seu aplicativo de música e aqui não hospedamos áudio.</p>
+    </section>
 
     <div class="sec-head"><div><h2>Playlists por ritmo (BPM)</h2>
       <p>BPM é a batida por minuto. Na corrida, o ideal é perto de uma batida por passo: quanto mais rápido o treino, maior o BPM.</p></div></div>
@@ -1061,7 +1106,7 @@ a.tag.sponsor-seal{text-decoration:none}
         <p class="desc">Para caminhar, aquecer e soltar as pernas antes do treino — ou na volta à calma, no fim. Ritmo tranquilo, conversa fácil.</p>
         <div class="card-foot">
           <a class="btn small btn-spotify" href="https://open.spotify.com/search/running%20120%20bpm" target="_blank" rel="noopener">Abrir no Spotify ↗</a>
-          <a class="btn small btn-yt" href="https://music.youtube.com/search?q=running+120+bpm" target="_blank" rel="noopener">YouTube Music ↗</a>
+          <a class="btn small btn-deezer" href="https://www.deezer.com/search/running%20120%20bpm" target="_blank" rel="noopener">Abrir no Deezer ↗</a>
         </div>
       </article>
       <article class="card bpm-card">
@@ -1070,7 +1115,7 @@ a.tag.sponsor-seal{text-decoration:none}
         <p class="desc">O trote do dia a dia: rodagem leve, longão em ritmo confortável e treino de base. Dá para conversar em frases curtas.</p>
         <div class="card-foot">
           <a class="btn small btn-spotify" href="https://open.spotify.com/search/running%20155%20bpm" target="_blank" rel="noopener">Abrir no Spotify ↗</a>
-          <a class="btn small btn-yt" href="https://music.youtube.com/search?q=running+155+bpm" target="_blank" rel="noopener">YouTube Music ↗</a>
+          <a class="btn small btn-deezer" href="https://www.deezer.com/search/running%20155%20bpm" target="_blank" rel="noopener">Abrir no Deezer ↗</a>
         </div>
       </article>
       <article class="card bpm-card">
@@ -1079,7 +1124,7 @@ a.tag.sponsor-seal{text-decoration:none}
         <p class="desc">Treino de ritmo, tempo run e dia de prova: cadência alta, passada rápida e respiração puxada. A batida empurra você.</p>
         <div class="card-foot">
           <a class="btn small btn-spotify" href="https://open.spotify.com/search/running%20175%20bpm" target="_blank" rel="noopener">Abrir no Spotify ↗</a>
-          <a class="btn small btn-yt" href="https://music.youtube.com/search?q=running+175+bpm" target="_blank" rel="noopener">YouTube Music ↗</a>
+          <a class="btn small btn-deezer" href="https://www.deezer.com/search/running%20175%20bpm" target="_blank" rel="noopener">Abrir no Deezer ↗</a>
         </div>
       </article>
       <article class="card bpm-card">
@@ -1088,7 +1133,7 @@ a.tag.sponsor-seal{text-decoration:none}
         <p class="desc">Intervalados, tiros curtos e os últimos metros da prova, quando é tudo ou nada. Use em trechos curtos e seguros.</p>
         <div class="card-foot">
           <a class="btn small btn-spotify" href="https://open.spotify.com/search/running%20185%20bpm" target="_blank" rel="noopener">Abrir no Spotify ↗</a>
-          <a class="btn small btn-yt" href="https://music.youtube.com/search?q=running+185+bpm" target="_blank" rel="noopener">YouTube Music ↗</a>
+          <a class="btn small btn-deezer" href="https://www.deezer.com/search/running%20185%20bpm" target="_blank" rel="noopener">Abrir no Deezer ↗</a>
         </div>
       </article>
     </div>
@@ -1118,11 +1163,11 @@ a.tag.sponsor-seal{text-decoration:none}
       <form id="my-playlist-form">
         <div class="field"><label for="my-playlist-url">Link da sua playlist</label>
           <input id="my-playlist-url" type="url" inputmode="url" autocomplete="off" spellcheck="false"
-            placeholder="Cole aqui o link do Spotify, YouTube Music ou outro serviço"></div>
+            placeholder="Cole aqui o link do Spotify, Deezer ou outro serviço"></div>
         <div class="card-foot">
           <button class="btn teal" type="submit" id="my-playlist-save">Salvar minha playlist</button>
         </div>
-        <p class="desc" style="margin-top:12px">O link fica salvo <b>só neste aparelho e neste navegador</b> — não vai para a sua conta nem para a comunidade. Se trocar de celular ou limpar os dados do navegador, é só colar de novo. No Spotify ou no YouTube Music, abra sua playlist, toque em compartilhar e copie o link.</p>
+        <p class="desc" style="margin-top:12px">O link fica salvo <b>só neste aparelho e neste navegador</b> — não vai para a sua conta nem para a comunidade. Se trocar de celular ou limpar os dados do navegador, é só colar de novo. No Spotify, no Deezer ou em outro serviço, abra sua playlist, toque em compartilhar e copie o link.</p>
       </form>
       <div class="music-msg" id="my-playlist-msg" hidden></div>
       <div class="my-playlist-saved" id="my-playlist-saved" hidden></div>
@@ -6027,7 +6072,7 @@ loadAll();
 <script>
 /* ---------- música para correr: BPM, calculadora e minha playlist ----------
    O CorreJunto não hospeda nem reproduz música: os botões abrem a busca de
-   playlists no Spotify / YouTube Music em nova aba, onde a música toca.
+   playlists no Spotify / Deezer em nova aba, onde a música toca.
    "Minha playlist" é só o link que a pessoa cola, salvo neste aparelho
    (localStorage) para abrir com um toque no início e na gravação. */
 (function(){
@@ -6091,7 +6136,7 @@ loadAll();
    (url?'<span class="tag teal">Minha playlist salva neste aparelho</span>':"")+'</div>'+
    '<p>'+(url
      ?"Abra sua playlist <b>antes de tocar em Iniciar corrida</b>, para a música já estar tocando sem você precisar sair da gravação no meio. Ela abre no "+esc(serviceOf(url))+", em outra aba ou aplicativo — volume baixo e um ouvido livre, sempre."
-     :"Escolha uma playlist pela batida do seu treino (BPM) ou salve o link da sua, para abrir com um toque antes de iniciar. A música toca no Spotify ou no YouTube Music — volume baixo e um ouvido livre, sempre.")+'</p>'+
+     :"Escolha uma playlist pela batida do seu treino (BPM) ou salve o link da sua, para abrir com um toque antes de iniciar. A música toca no Spotify ou no Deezer — volume baixo e um ouvido livre, sempre.")+'</p>'+
    '<div class="card-foot">'+
    (url?openBtn(url,"▶ Abrir minha playlist ↗","teal")
        :'<button class="btn small teal" type="button" data-go-minha-playlist>Salvar minha playlist</button>')+
@@ -6131,7 +6176,7 @@ loadAll();
   var input=document.getElementById("my-playlist-url");
   var url=normalizeLink(input?input.value:"");
   if(!url){
-   musicMsg("error","Cole um <b>link válido</b> da sua playlist — por exemplo, o link de compartilhar do Spotify ou do YouTube Music, começando com <b>https://</b>.");
+   musicMsg("error","Cole um <b>link válido</b> da sua playlist — por exemplo, o link de compartilhar do Spotify, do Deezer ou de outro serviço, começando com <b>https://</b>.");
    if(input)input.focus();
    return;
   }
@@ -6195,7 +6240,7 @@ loadAll();
    '<p>Cadência sugerida de cerca de <b>'+cad+' passos por minuto</b> — procure músicas nessa faixa de BPM, uma batida por passo. Isso fica na faixa de <b>'+zoneFor(cad)+'</b>. Prefere batida mais espaçada? Músicas com metade disso, perto de <b>'+Math.round(cad/2)+' BPM</b>, também funcionam: um tempo a cada dois passos. É uma referência para começar — ajuste pelo que seu corpo pede.</p>'+
    '<div class="card-foot">'+
    openBtn("https://open.spotify.com/search/"+encodeURIComponent(q),"Buscar "+cad+" BPM no Spotify ↗","btn-spotify")+
-   openBtn("https://music.youtube.com/search?q="+encodeURIComponent(q),"Buscar no YouTube Music ↗","btn-yt")+
+   openBtn("https://www.deezer.com/search/"+encodeURIComponent(q),"Buscar no Deezer ↗","btn-deezer")+
    '</div>';
  }
  var bpmForm=document.getElementById("bpm-form");
@@ -6206,6 +6251,39 @@ loadAll();
   });
   calcBpm();
  }
+ /* Top 10 trilhas para correr: seleção editorial (não é ranking oficial de
+    reproduções). BPM aproximado; ouvir = busca no Spotify/Deezer em
+    nova aba, sem hospedar áudio e sem exigir login no CorreJunto. */
+ var TOP10=[
+  ["Blinding Lights","The Weeknd",171,"ritmo forte"],
+  ["Shake It Off","Taylor Swift",160,"corrida leve a forte"],
+  ["Can't Hold Us","Macklemore & Ryan Lewis (part. Ray Dalton)",146,"corrida leve"],
+  ["Don't Stop Me Now","Queen",156,"corrida leve"],
+  ["Happy","Pharrell Williams",160,"corrida leve a forte"],
+  ["Mr. Brightside","The Killers",148,"corrida leve"],
+  ["Titanium","David Guetta (part. Sia)",126,"aquecimento e subida"],
+  ["Viva la Vida","Coldplay",138,"aquecimento para a corrida leve"],
+  ["Envolver","Anitta",133,"aquecimento e corrida leve"],
+  ["Eye of the Tiger","Survivor",109,"clássico de motivação e aquecimento"]
+ ];
+ function renderTop10(){
+  var html=TOP10.map(function(t,i){
+   var q=encodeURIComponent(t[0]+" "+t[1].replace(/\s*\(part\..*$/,""));
+   var label=esc(t[0])+" — "+esc(t[1]);
+   return '<li class="top10-row">'+
+    '<span class="rank-pos'+(i<3?" p"+(i+1):"")+'" aria-hidden="true">'+(i+1)+'</span>'+
+    '<div class="top10-main"><b>'+esc(t[0])+'</b>'+
+    '<span class="top10-artist">'+esc(t[1])+'</span>'+
+    '<span class="top10-meta"><span class="top10-bpm">~'+t[2]+' BPM</span>'+
+    '<span class="top10-use">'+esc(t[3])+'</span></span>'+
+    '<span class="top10-actions">'+
+    '<a class="btn small btn-spotify" href="https://open.spotify.com/search/'+q+'" target="_blank" rel="noopener" aria-label="Ouvir '+label+' no Spotify (abre em nova aba)">▶ Spotify ↗</a>'+
+    '<a class="btn small btn-deezer" href="https://www.deezer.com/search/'+q+'" target="_blank" rel="noopener" aria-label="Ouvir '+label+' no Deezer (abre em nova aba)">▶ Deezer ↗</a>'+
+    '</span></div></li>';
+  }).join("");
+  document.querySelectorAll("[data-top10]").forEach(function(el){el.innerHTML=html});
+ }
+ renderTop10();
  renderMusic();
 })();
 </script>
