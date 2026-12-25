@@ -671,6 +671,48 @@ a.tag.sponsor-seal{text-decoration:none}
 .btn-add-another{background:var(--card);color:var(--teal);border:2px solid var(--teal)}
 .btn-add-another:hover{background:var(--teal-bg)}
 @media(max-width:560px){.my-playlist-actions .btn{flex:1 1 100%}}
+/* Minhas playlists: lista com caixinha para selecionar e excluir */
+#minhas-playlists{scroll-margin-top:92px}
+.my-pl-top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.my-pl-top .desc{flex:1 1 260px}
+.my-pl-top .btn{flex:none;min-height:54px;font-size:1.02rem;justify-content:center}
+.my-pl-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px;
+  padding-top:16px;border-top:1px solid var(--line)}
+.my-pl-toolbar .sel-count{color:var(--muted);font-weight:800;font-size:.92rem;flex:1 1 auto}
+.btn-delete{background:var(--coral-d);color:#fff;box-shadow:none}
+.btn-delete:hover{background:#c22e12}
+.btn-delete:disabled{opacity:.45;cursor:not-allowed}
+.my-pl-list{display:grid;gap:10px;margin-top:14px}
+.my-pl-item{display:flex;gap:8px;align-items:flex-start;background:var(--bg2);
+  border:1.5px solid var(--line);border-radius:16px;padding:14px 16px 16px 8px}
+.my-pl-item.selected{background:var(--pink-bg);border-color:var(--coral)}
+.pl-select{display:grid;place-items:center;width:48px;min-height:48px;flex:none;cursor:pointer;border-radius:12px}
+.pl-select input{width:27px;height:27px;min-height:27px;margin:0;padding:0;cursor:pointer;accent-color:var(--coral-d)}
+.pl-main{flex:1;min-width:0;padding-top:4px}
+.pl-main>b{font-size:1.08rem;line-height:1.3;overflow-wrap:anywhere}
+.pl-main .pl-host{color:var(--muted);font-weight:700;font-size:.9rem;margin-top:2px}
+.pl-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pl-actions .btn{min-height:46px}
+.btn-pl-delete{background:var(--card);color:var(--coral-d);border:1.5px solid var(--coral);box-shadow:none}
+.btn-pl-delete:hover{background:var(--pink-bg)}
+@media(prefers-color-scheme:dark){.btn-pl-delete{color:#ffb59f}}
+.my-pl-empty{border:1.5px dashed var(--line);border-radius:16px;padding:20px 18px;margin-top:14px;
+  color:var(--muted);font-weight:600;line-height:1.55;text-align:center}
+.my-pl-confirm{background:var(--pink-bg);border:1.5px solid var(--coral);border-radius:16px;
+  padding:16px;margin-top:14px;line-height:1.55}
+.my-pl-confirm[hidden]{display:none!important}
+.my-pl-confirm b{font-size:1.02rem}
+.my-pl-confirm ul{margin:8px 0 0;padding-left:20px;font-weight:700;overflow-wrap:anywhere}
+.my-pl-confirm .card-foot{margin-top:14px}
+.my-pl-confirm .btn{min-height:50px;justify-content:center}
+@media(max-width:560px){
+  .my-pl-top .btn{flex:1 1 100%}
+  .my-pl-toolbar .btn{flex:1 1 100%;justify-content:center}
+  .my-pl-toolbar .sel-count{flex:1 1 100%;text-align:center}
+  .pl-actions .btn{flex:1 1 42%;justify-content:center;text-align:center}
+  .pl-actions .btn:first-child{flex:1 1 100%}
+  .my-pl-confirm .btn{flex:1 1 100%}
+}
 .music-msg{border-radius:14px;padding:12px 15px;font-weight:700;font-size:.93rem;line-height:1.55;margin-top:14px}
 .music-msg[hidden]{display:none!important}
 .music-msg.error{background:var(--pink-bg);color:var(--coral-d)}
@@ -809,7 +851,7 @@ body.playlist-open{overflow:hidden}
       <span class="music-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
       <div class="music-txt">
         <h2>Música para correr</h2>
-        <p>Playlists no ritmo dos seus passos: toque numa playlist ou numa música do Top 10 para <b>ver as músicas aqui no CorreJunto</b> e só depois escolher abrir no Spotify ou no Deezer. Ou salve a sua playlist para abrir com um toque antes da corrida.</p>
+        <p>Playlists no ritmo dos seus passos: toque numa playlist ou numa música do Top 10 para <b>ver as músicas aqui no CorreJunto</b> e só depois escolher abrir no Spotify ou no Deezer. Em <b>Minhas playlists</b> ficam todas as que você salvou: entre, escolha qual abrir — ou marque e exclua as que não usa mais.</p>
         <div class="bpm-chips" aria-hidden="true"><span>~120 BPM · aquecimento</span><span>150–160 · leve</span><span>170–180 · forte</span><span>180+ · tiro</span></div>
       </div>
       <div class="music-actions">
@@ -1210,24 +1252,34 @@ body.playlist-open{overflow:hidden}
       <div class="music-calc-out" id="bpm-out" aria-live="polite"></div>
     </div>
 
-    <div class="sec-head" id="minha-playlist"><div><h2>Minha playlist</h2>
-      <p>Já tem sua playlist de corrida? Dê um nome a ela, cole o link e ela fica a um toque na tela inicial e na tela de gravação — com o nome que você escolher.</p></div></div>
+    <div class="sec-head" id="minhas-playlists"><div><h2>Minhas playlists</h2>
+      <p>Todas as playlists que você colocou e salvou no CorreJunto ficam aqui. Toque em <b>Abrir no aplicativo</b> na que você quer ouvir — só aí sai para o Spotify, o Deezer ou outro serviço. Não usa mais alguma? Marque a <b>caixinha ao lado dela</b> e exclua do CorreJunto.</p></div></div>
     <div class="card">
-      <form id="my-playlist-form">
-        <div class="field"><label for="my-playlist-name">Nome da playlist</label>
+      <div class="my-pl-top">
+        <p class="desc" id="my-playlists-count">Suas playlists salvas neste aparelho.</p>
+        <button class="btn btn-add-playlist" type="button" data-add-playlist>+ Adicionar nova playlist</button>
+      </div>
+      <div class="my-pl-toolbar" id="my-playlists-toolbar">
+        <button class="btn small ghost" type="button" id="pl-select-all">Selecionar todas</button>
+        <span class="sel-count" id="pl-selected-count" aria-live="polite">Nenhuma selecionada</span>
+        <button class="btn small btn-delete" type="button" id="pl-delete-selected" disabled>Excluir selecionadas</button>
+      </div>
+      <div class="my-pl-confirm" id="my-playlists-confirm" hidden></div>
+      <div class="my-pl-list" id="my-playlists-list"></div>
+      <form id="my-playlist-form" style="margin-top:22px">
+        <div class="field"><label for="my-playlist-name">Nome da nova playlist</label>
           <input id="my-playlist-name" type="text" autocomplete="off" maxlength="60"
             placeholder="Ex.: Corrida de domingo"></div>
         <div class="field"><label for="my-playlist-url">Link da playlist</label>
           <input id="my-playlist-url" type="url" inputmode="url" autocomplete="off" spellcheck="false"
             placeholder="Cole aqui o link do Spotify, Deezer ou outro serviço"></div>
         <div class="my-playlist-actions">
-          <button class="btn btn-add-playlist" type="submit" id="my-playlist-save">+ Adicionar playlist</button>
-          <button class="btn btn-add-another" type="button" id="my-playlist-add-another" hidden>+ Adicionar outra playlist</button>
+          <button class="btn btn-add-playlist" type="submit" id="my-playlist-save">+ Adicionar nova playlist</button>
+          <button class="btn btn-add-another" type="button" id="my-playlist-cancel-edit" hidden>Cancelar edição</button>
         </div>
-        <p class="desc" style="margin-top:12px">O nome e o link ficam salvos <b>só neste aparelho e neste navegador</b> — não vão para a sua conta nem para a comunidade. Se deixar o nome em branco, ela aparece como <b>Minha playlist</b>. Já tem uma salva? Toque em <b>+ Adicionar outra playlist</b> para trocar pela nova, ou edite o nome ou o link acima e toque em <b>Salvar alterações</b>. No Spotify, no Deezer ou em outro serviço, abra sua playlist, toque em compartilhar e copie o link.</p>
+        <p class="desc" style="margin-top:12px">O nome e o link de cada playlist ficam salvos <b>só neste aparelho e neste navegador</b> — não vão para a sua conta nem para a comunidade. Se deixar o nome em branco, ela aparece como <b>Minha playlist</b>. Para corrigir uma que já está na lista, toque em <b>Editar</b> ao lado dela. No Spotify, no Deezer ou em outro serviço, abra sua playlist, toque em compartilhar e copie o link.</p>
       </form>
       <div class="music-msg" id="my-playlist-msg" hidden></div>
-      <div class="my-playlist-saved" id="my-playlist-saved" hidden></div>
     </div>
 
     <div class="sec-head"><div><h2>Corra ouvindo, sem se desligar da rua</h2>
@@ -6142,38 +6194,63 @@ loadAll();
    O CorreJunto não hospeda nem reproduz música: os botões abrem a busca de
    playlists no Spotify / Deezer — no celular, direto no aplicativo, se
    instalado (senão, no navegador); no computador, em nova aba.
-   "Minha playlist" é o nome que a pessoa dá + o link que ela cola, salvos
-   neste aparelho (localStorage) para abrir com um toque no início e na
-   gravação — nos botões aparece o nome, nunca o link cru. */
+   "Minhas playlists" é a lista das playlists que a pessoa salvou (nome +
+   link de cada uma), neste aparelho (localStorage): entrar na seção,
+   escolher qual abrir no aplicativo, marcar na caixinha e excluir as que
+   não usa mais. Nos botões aparece o nome, nunca o link cru. */
 (function(){
- var KEY="correjunto:minha-playlist";
- var memoryPl=null, storageOk=true, addingAnother=false;
- /* Nome e link são campos separados: o nome é o que aparece nos botões,
-    nunca o link cru. Playlist salva na versão anterior (só {url}) continua
-    valendo, com o nome padrão até a pessoa dar um nome a ela. */
+ var KEY="correjunto:minhas-playlists", OLD_KEY="correjunto:minha-playlist";
+ var memoryList=null, storageOk=true, editingId=null, selected={}, pendingDelete=null;
+ /* Minhas playlists: várias, cada uma com nome e link separados — o nome é
+    o que aparece na lista, nunca o link cru. A playlist única salva na
+    versão anterior (correjunto:minha-playlist) é migrada para a lista sem
+    se perder. Tudo fica só neste aparelho (localStorage). */
  function cleanName(v){
   var n=String(v||"").replace(/https?:\/\/\S+/gi,"").replace(/\s+/g," ").trim();
   return n.slice(0,60);
  }
- function loadPlaylist(){
-  if(memoryPl)return memoryPl;
+ function newId(){return "pl-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8)}
+ function cleanItem(data){
+  if(!data||!data.url)return null;
+  var url=normalizeLink(data.url);
+  if(!url)return null;
+  return {id:data.id?String(data.id):newId(),name:cleanName(data.name),url:url,
+   salvoEm:data.salvoEm||null};
+ }
+ function persistPlaylists(){
+  try{
+   window.localStorage.setItem(KEY,JSON.stringify(memoryList||[]));
+   window.localStorage.removeItem(OLD_KEY);
+   storageOk=true;
+  }catch(e){storageOk=false}
+ }
+ function loadPlaylists(){
+  if(memoryList)return memoryList;
+  var list=[];
   try{
    var raw=window.localStorage.getItem(KEY);
-   if(!raw)return null;
-   var data=JSON.parse(raw);
-   if(!data||!data.url)return null;
-   return {name:cleanName(data.name),url:String(data.url)};
-  }catch(e){storageOk=false;return null}
+   if(raw){
+    var data=JSON.parse(raw);
+    if(Array.isArray(data))data.forEach(function(item){
+     var clean=cleanItem(item);
+     if(clean&&!list.some(function(pl){return pl.url===clean.url}))list.push(clean);
+    });
+   }
+   /* migração: a playlist única da versão anterior entra na lista */
+   var oldRaw=window.localStorage.getItem(OLD_KEY);
+   if(oldRaw){
+    var oldClean=cleanItem(JSON.parse(oldRaw));
+    if(oldClean&&!list.some(function(pl){return pl.url===oldClean.url}))list.push(oldClean);
+    memoryList=list;persistPlaylists();
+    return memoryList;
+   }
+  }catch(e){storageOk=false}
+  memoryList=list;
+  return memoryList;
  }
  function displayName(pl){return pl&&pl.name?pl.name:"Minha playlist"}
- function savePlaylist(name,url){
-  memoryPl={name:cleanName(name),url:url};
-  try{window.localStorage.setItem(KEY,JSON.stringify({name:memoryPl.name,url:url,salvoEm:new Date().toISOString()}));storageOk=true}
-  catch(e){storageOk=false}
- }
- function clearPlaylist(){
-  memoryPl=null;
-  try{window.localStorage.removeItem(KEY)}catch(e){storageOk=false}
+ function selectedIds(){
+  return loadPlaylists().filter(function(pl){return selected[pl.id]}).map(function(pl){return pl.id});
  }
  function serviceOf(url){
   var host="";
@@ -6263,82 +6340,156 @@ loadAll();
   },1600);
   window.location.href=appUrl;
  });
+ function renderToolbar(){
+  var list=loadPlaylists(), n=selectedIds().length;
+  var count=document.getElementById("pl-selected-count");
+  if(count)count.textContent=n===0?"Nenhuma selecionada":
+   n===1?"1 playlist selecionada":n+" playlists selecionadas";
+  var del=document.getElementById("pl-delete-selected");
+  if(del){del.disabled=n===0;
+   del.textContent=n>1?"Excluir selecionadas ("+n+")":"Excluir selecionadas"}
+  var all=document.getElementById("pl-select-all");
+  if(all){all.disabled=list.length===0;
+   all.textContent=(list.length&&n===list.length)?"Limpar seleção":"Selecionar todas"}
+  var toolbar=document.getElementById("my-playlists-toolbar");
+  if(toolbar)toolbar.style.display=list.length?"":"none";
+ }
+ function renderConfirm(){
+  var box=document.getElementById("my-playlists-confirm");
+  if(!box)return;
+  if(!pendingDelete||!pendingDelete.length){box.hidden=true;box.innerHTML="";return}
+  var list=loadPlaylists();
+  var items=pendingDelete.map(function(id){
+   var pl=list.filter(function(p){return p.id===id})[0];
+   return pl?"<li>"+esc(displayName(pl))+" ("+esc(serviceOf(pl.url))+")</li>":"";
+  }).join("");
+  var n=pendingDelete.length;
+  box.hidden=false;
+  box.innerHTML="<b>Excluir "+(n===1?"esta playlist":"estas "+n+" playlists")+" do CorreJunto?</b>"+
+   "<ul>"+items+"</ul>"+
+   '<p style="margin-top:8px">Ela sai só da lista <b>Minhas playlists</b> neste aparelho — a playlist continua existindo no Spotify, no Deezer ou onde você a criou.</p>'+
+   '<div class="card-foot"><button class="btn btn-delete" type="button" id="pl-delete-confirm">Sim, excluir</button>'+
+   '<button class="btn ghost" type="button" id="pl-delete-cancel">Não, manter</button></div>';
+ }
  function renderMusic(){
-  var pl=loadPlaylist();
-  var url=pl?pl.url:null, nome=displayName(pl);
-  /* início */
+  var list=loadPlaylists();
+  Object.keys(selected).forEach(function(id){
+   if(!list.some(function(pl){return pl.id===id}))delete selected[id];
+  });
+  var latest=list.length?list[list.length-1]:null;
+  /* início: entra na seção Minhas playlists, não abre o aplicativo direto */
   var home=document.getElementById("music-home-my");
-  if(home)home.innerHTML=url
-   ?openBtn(url,"▶ "+esc(nome)+" ("+esc(serviceOf(url))+") ↗","ghost")
-   :'<button class="btn small ghost" type="button" data-go-minha-playlist>+ Adicionar playlist</button>';
-  /* gravação */
+  if(home)home.innerHTML='<button class="btn small ghost" type="button" data-go-minhas-playlists>Minhas playlists'+
+   (list.length?" ("+list.length+")":"")+' ›</button>';
+  /* gravação: atalho para a última salva + entrada para a lista toda */
   var rec=document.getElementById("rec-music");
   if(rec)rec.innerHTML=
    '<div class="rm-head">'+icon("musica")+'<b>Música para correr</b>'+
-   (url?'<span class="tag teal">'+esc(nome)+' · salva neste aparelho</span>':"")+'</div>'+
-   '<p>'+(url
-     ?"Abra <b>"+esc(nome)+"</b> <b>antes de tocar em Iniciar corrida</b>, para a música já estar tocando sem você precisar sair da gravação no meio. Ela abre no "+esc(serviceOf(url))+", direto no aplicativo do celular, se ele estiver instalado (senão, no navegador) — volume baixo e um ouvido livre, sempre."
-     :"Escolha uma playlist pela batida do seu treino (BPM) ou salve a sua, com nome e link, para abrir com um toque antes de iniciar. A música toca no Spotify ou no Deezer — volume baixo e um ouvido livre, sempre.")+'</p>'+
+   (list.length?'<span class="tag teal">'+list.length+(list.length===1?" playlist salva":" playlists salvas")+' neste aparelho</span>':"")+'</div>'+
+   '<p>'+(latest
+     ?"Abra <b>"+esc(displayName(latest))+"</b> <b>antes de tocar em Iniciar corrida</b>, para a música já estar tocando sem você precisar sair da gravação no meio. Ela abre no "+esc(serviceOf(latest.url))+", direto no aplicativo do celular, se ele estiver instalado (senão, no navegador). Quer outra? Entre em <b>Minhas playlists</b> e escolha — volume baixo e um ouvido livre, sempre."
+     :"Escolha uma playlist pela batida do seu treino (BPM) ou salve as suas em <b>Minhas playlists</b>, com nome e link, para abrir com um toque antes de iniciar. A música toca no Spotify ou no Deezer — volume baixo e um ouvido livre, sempre.")+'</p>'+
    '<div class="card-foot">'+
-   (url?openBtn(url,"▶ Abrir "+esc(nome)+" ↗","teal")
-       :'<button class="btn small teal" type="button" data-go-minha-playlist>+ Adicionar playlist</button>')+
+   (latest?openBtn(latest.url,"▶ Abrir "+esc(displayName(latest))+" ↗","teal"):"")+
+   '<button class="btn small ghost" type="button" data-go-minhas-playlists>Minhas playlists'+(list.length?" ("+list.length+")":"")+' ›</button>'+
    '<button class="btn small ghost" type="button" data-go="musica">Playlists por BPM</button></div>';
-  /* tela de música */
-  var saved=document.getElementById("my-playlist-saved");
-  var input=document.getElementById("my-playlist-url");
-  var nameInput=document.getElementById("my-playlist-name");
+  /* seção Minhas playlists */
+  var countEl=document.getElementById("my-playlists-count");
+  if(countEl)countEl.innerHTML=list.length
+   ?"<b>"+list.length+(list.length===1?" playlist salva":" playlists salvas")+"</b> neste aparelho. Marque a caixinha ao lado das que não usa mais e toque em <b>Excluir selecionadas</b>."
+   :"Nenhuma playlist salva ainda neste aparelho. Adicione a primeira com nome e link — depois ela fica aqui para abrir com um toque.";
+  var listEl=document.getElementById("my-playlists-list");
+  if(listEl){
+   listEl.innerHTML=list.length?list.map(function(pl){
+    var nome=displayName(pl), servico=serviceOf(pl.url), sel=!!selected[pl.id];
+    return '<div class="my-pl-item'+(sel?" selected":"")+'" data-pl-item="'+esc(pl.id)+'">'+
+     '<label class="pl-select"><input type="checkbox" data-pl-check="'+esc(pl.id)+'"'+(sel?" checked":"")+
+      ' aria-label="Selecionar '+esc(nome)+' para excluir"></label>'+
+     '<div class="pl-main"><b>'+esc(nome)+'</b>'+
+      '<div class="pl-host">Abre no '+esc(servico)+' · salva neste aparelho</div>'+
+      '<div class="pl-actions">'+
+       openBtn(pl.url,"▶ Abrir no aplicativo ("+esc(servico)+") ↗","teal")+
+       '<button class="btn small ghost" type="button" data-pl-edit="'+esc(pl.id)+'">Editar</button>'+
+       '<button class="btn small btn-pl-delete" type="button" data-pl-delete="'+esc(pl.id)+'">Excluir</button>'+
+      '</div></div></div>';
+   }).join("")
+   :'<div class="my-pl-empty">Nenhuma playlist aqui ainda.<br>Toque em <b>+ Adicionar nova playlist</b>, dê um nome, cole o link e ela aparece nesta lista.</div>';
+  }
   var saveBtn=document.getElementById("my-playlist-save");
-  var addAnotherBtn=document.getElementById("my-playlist-add-another");
-  if(saved){
-   if(url){
-    saved.hidden=false;
-    saved.innerHTML='<b>▶ '+esc(nome)+'</b>'+
-     '<div class="pl-host">Playlist salva neste aparelho · abre no '+esc(serviceOf(url))+'</div>'+
-     '<div class="card-foot">'+openBtn(url,"▶ Abrir "+esc(nome)+" ↗","teal")+
-     '<button class="btn small ghost" type="button" id="my-playlist-add-another-saved">+ Adicionar outra playlist</button>'+
-     '<button class="btn small ghost" type="button" id="my-playlist-remove">Remover deste aparelho</button></div>'+
-     '<p class="desc" style="margin-top:10px">Ela também aparece com esse nome, a um toque, na tela inicial e na tela de gravação. Para trocar por outra, toque em <b>+ Adicionar outra playlist</b>; para só corrigir esta, edite os campos acima e toque em <b>Salvar alterações</b>.</p>';
-    var addSaved=document.getElementById("my-playlist-add-another-saved");
-    if(addSaved)addSaved.addEventListener("click",startAddAnother);
-    var rm=document.getElementById("my-playlist-remove");
-    if(rm)rm.addEventListener("click",function(){
-     addingAnother=false;
-     clearPlaylist();
-     if(input)input.value="";
-     if(nameInput)nameInput.value="";
-     musicMsg("success","Playlist removida deste aparelho. Quando quiser, dê um nome, cole o link e toque em <b>+ Adicionar playlist</b>.");
-     renderMusic();
-    });
-   }else{saved.hidden=true;saved.innerHTML=""}
-  }
-  if(!addingAnother){
-   if(input&&url&&document.activeElement!==input)input.value=url;
-   if(nameInput&&pl&&document.activeElement!==nameInput)nameInput.value=pl.name;
-  }
-  /* O botão de adicionar nunca some: sem playlist ele adiciona; com
-     playlist salva, ele salva as alterações e o botão ao lado adiciona outra. */
-  if(saveBtn)saveBtn.textContent=(url&&!addingAnother)?"Salvar alterações":"+ Adicionar playlist";
-  if(addAnotherBtn)addAnotherBtn.hidden=!(url&&!addingAnother);
+  if(saveBtn)saveBtn.textContent=editingId?"Salvar alterações":"+ Adicionar nova playlist";
+  var cancelBtn=document.getElementById("my-playlist-cancel-edit");
+  if(cancelBtn)cancelBtn.hidden=!editingId;
+  renderToolbar();
+  renderConfirm();
  }
  function musicMsg(kind,html){
   var m=document.getElementById("my-playlist-msg");
   if(!m)return;
   m.className="music-msg "+kind;m.innerHTML=html;m.hidden=false;
  }
- function startAddAnother(){
-  addingAnother=true;
+ function scrollToSection(){
+  var s=document.getElementById("minhas-playlists");
+  if(s)s.scrollIntoView({behavior:"smooth",block:"start"});
+ }
+ function startAdd(){
+  editingId=null;pendingDelete=null;
   var input=document.getElementById("my-playlist-url");
   var nameInput=document.getElementById("my-playlist-name");
   if(input)input.value="";
   if(nameInput)nameInput.value="";
-  musicMsg("success","<b>Adicionar outra playlist:</b> dê o nome da nova, cole o link e toque em <b>+ Adicionar playlist</b>. Ao salvar, ela substitui a playlist atual neste aparelho.");
   renderMusic();
   var formEl=document.getElementById("my-playlist-form");
   if(formEl)formEl.scrollIntoView({behavior:"smooth",block:"center"});
   if(nameInput)setTimeout(function(){nameInput.focus({preventScroll:true})},450);
  }
- var addAnotherStatic=document.getElementById("my-playlist-add-another");
- if(addAnotherStatic)addAnotherStatic.addEventListener("click",startAddAnother);
+ function startEdit(id){
+  var pl=loadPlaylists().filter(function(p){return p.id===id})[0];
+  if(!pl)return;
+  editingId=id;pendingDelete=null;
+  var input=document.getElementById("my-playlist-url");
+  var nameInput=document.getElementById("my-playlist-name");
+  if(nameInput)nameInput.value=pl.name;
+  if(input)input.value=pl.url;
+  musicMsg("success","<b>Editando "+esc(displayName(pl))+":</b> corrija o nome ou o link e toque em <b>Salvar alterações</b>. Para colocar outra playlist sem mexer nesta, toque em <b>+ Adicionar nova playlist</b>.");
+  renderMusic();
+  var formEl=document.getElementById("my-playlist-form");
+  if(formEl)formEl.scrollIntoView({behavior:"smooth",block:"center"});
+  if(nameInput)setTimeout(function(){nameInput.focus({preventScroll:true})},450);
+ }
+ function askDelete(ids){
+  if(!ids.length)return;
+  pendingDelete=ids.slice();
+  renderMusic();
+  var box=document.getElementById("my-playlists-confirm");
+  if(box){
+   box.scrollIntoView({behavior:"smooth",block:"center"});
+   var keep=document.getElementById("pl-delete-cancel");
+   if(keep)setTimeout(function(){keep.focus({preventScroll:true})},450);
+  }
+ }
+ function doDelete(){
+  if(!pendingDelete||!pendingDelete.length)return;
+  var ids=pendingDelete;
+  var removed=loadPlaylists().filter(function(pl){return ids.indexOf(pl.id)>-1});
+  memoryList=loadPlaylists().filter(function(pl){return ids.indexOf(pl.id)===-1});
+  ids.forEach(function(id){delete selected[id]});
+  if(editingId&&ids.indexOf(editingId)>-1){
+   editingId=null;
+   var input=document.getElementById("my-playlist-url");
+   var nameInput=document.getElementById("my-playlist-name");
+   if(input)input.value="";
+   if(nameInput)nameInput.value="";
+  }
+  pendingDelete=null;
+  persistPlaylists();
+  var msg=removed.length===1
+   ?"<b>"+esc(displayName(removed[0]))+" excluída do CorreJunto.</b> A playlist continua no serviço dela — saiu só desta lista, neste aparelho."
+   :"<b>"+removed.length+" playlists excluídas do CorreJunto.</b> Elas continuam nos serviços delas — saíram só desta lista, neste aparelho.";
+  musicMsg("success",msg);
+  toast(removed.length===1?displayName(removed[0])+" excluída":removed.length+" playlists excluídas");
+  renderMusic();
+  scrollToSection();
+ }
  var form=document.getElementById("my-playlist-form");
  if(form)form.addEventListener("submit",function(e){
   e.preventDefault();
@@ -6362,28 +6513,75 @@ loadAll();
    if(input)input.focus();
    return;
   }
-  savePlaylist(name,url);
-  addingAnother=false;
-  if(input)input.value=url;
-  if(nameInput)nameInput.value=name;
-  var nome=displayName(loadPlaylist());
-  musicMsg("success","<b>"+esc(nome)+" salva neste aparelho ✓</b> Agora ela abre com esse nome, a um toque, na tela inicial e na tela de gravação."+
+  var list=loadPlaylists();
+  var duplicate=list.filter(function(pl){return pl.url===url&&pl.id!==editingId})[0];
+  if(duplicate){
+   musicMsg("error","Essa playlist já está em <b>Minhas playlists</b> como <b>"+esc(displayName(duplicate))+"</b> — não precisa adicionar de novo. Para mudar o nome dela, toque em <b>Editar</b> ao lado dela na lista.");
+   scrollToSection();
+   return;
+  }
+  var nome;
+  if(editingId){
+   var current=list.filter(function(pl){return pl.id===editingId})[0];
+   if(current){current.name=name;current.url=url;nome=displayName(current)}
+   editingId=null;
+  }else{
+   var nova={id:newId(),name:name,url:url,salvoEm:new Date().toISOString()};
+   list.push(nova);nome=displayName(nova);
+  }
+  memoryList=list;
+  persistPlaylists();
+  if(input)input.value="";
+  if(nameInput)nameInput.value="";
+  musicMsg("success","<b>"+esc(nome)+" salva em Minhas playlists ✓</b> Ela fica na lista acima, neste aparelho, para abrir no aplicativo quando você quiser — e pode adicionar quantas outras quiser."+
    (storageOk?"":" Atenção: este navegador não deixou salvar de forma permanente, então ela vale só enquanto esta página estiver aberta."));
-  toast(nome+" salva neste aparelho ✓");
+  toast(nome+" salva em Minhas playlists ✓");
   renderMusic();
+  scrollToSection();
+ });
+ document.addEventListener("change",function(e){
+  var check=e.target.closest&&e.target.closest("[data-pl-check]");
+  if(!check)return;
+  var id=check.getAttribute("data-pl-check");
+  if(check.checked)selected[id]=true;else delete selected[id];
+  var item=check.closest("[data-pl-item]");
+  if(item)item.classList.toggle("selected",check.checked);
+  renderToolbar();
  });
  document.addEventListener("click",function(e){
-  var b=e.target.closest&&e.target.closest("[data-go-minha-playlist]");
-  if(!b)return;
-  go("musica");
-  setTimeout(function(){
-   var s=document.getElementById("minha-playlist");
-   if(s)s.scrollIntoView({behavior:"smooth",block:"start"});
-   var nameInput=document.getElementById("my-playlist-name");
-   var input=document.getElementById("my-playlist-url");
-   var alvo=(nameInput&&!nameInput.value)?nameInput:input;
-   if(alvo)setTimeout(function(){alvo.focus({preventScroll:true})},450);
-  },60);
+  var t=e.target;
+  if(!t.closest)return;
+  if(t.closest("[data-add-playlist]")){
+   go("musica");
+   setTimeout(startAdd,60);
+   return;
+  }
+  if(t.closest("[data-go-minhas-playlists]")||t.closest("[data-go-minha-playlist]")){
+   go("musica");
+   setTimeout(scrollToSection,60);
+   return;
+  }
+  var editBtn=t.closest("[data-pl-edit]");
+  if(editBtn){startEdit(editBtn.getAttribute("data-pl-edit"));return}
+  var delBtn=t.closest("[data-pl-delete]");
+  if(delBtn){askDelete([delBtn.getAttribute("data-pl-delete")]);return}
+  if(t.closest("#pl-delete-selected")){askDelete(selectedIds());return}
+  if(t.closest("#pl-select-all")){
+   var list=loadPlaylists();
+   if(selectedIds().length===list.length)selected={};
+   else list.forEach(function(pl){selected[pl.id]=true});
+   renderMusic();
+   var all=document.getElementById("pl-select-all");
+   if(all)all.focus({preventScroll:true});
+   return;
+  }
+  if(t.closest("#pl-delete-confirm")){doDelete();return}
+  if(t.closest("#pl-delete-cancel")){
+   pendingDelete=null;renderMusic();
+   musicMsg("success","Tudo bem — nenhuma playlist foi excluída.");
+   return;
+  }
+  if(t.closest("#my-playlist-cancel-edit")){startAdd();return}
  });
 
  /* calculadora ritmo alvo -> cadência e faixa de BPM */
