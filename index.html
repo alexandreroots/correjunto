@@ -279,6 +279,14 @@ svg.ic{width:22px;height:22px;flex:none}
 .live-row .who{flex:1;min-width:0}.live-row .who b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .live-row .who span{color:var(--muted);font-size:.84rem;font-weight:700}
 .consent{background:var(--violet-bg);border-radius:16px;padding:13px 15px;font-weight:700;font-size:.92rem;margin-top:14px}
+.share-audience{margin-top:8px}
+.share-audience button{white-space:normal;line-height:1.25;padding:10px 8px}
+.share-audience-desc{margin-top:9px}
+.rec-share-box{margin:14px 20px 0;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:4px 16px 16px}
+.rec-share-box .switch-row{border-bottom:0;padding-bottom:8px}
+.rec-share-box #rec-share-note{padding:0;margin-top:10px}
+.rec-share-box .seg{background:var(--card);border:1px solid var(--line)}
+.share-rules{margin:12px 0 0;padding-left:20px;line-height:1.6;color:var(--muted);font-weight:600;font-size:.93rem}
 .city-row{display:flex;align-items:center;gap:12px;padding:12px 10px;border-bottom:1px solid var(--line);border-radius:14px}
 .city-row:last-child{border-bottom:0}
 .city-row .who{flex:1;min-width:0}.city-row .who b{display:block}
@@ -1114,7 +1122,7 @@ html[data-theme="dark"] .bottom-nav{--nav-on:#e9d5ff;--nav-pill:#3b1478;--nav-ri
     <div class="auth-area" id="auth-area"></div>
   </div>
   <div class="wrap"><span class="access-now" id="access-now" hidden
-    title="Pessoas com o aplicativo aberto neste momento, com ou sem login. É só a contagem: sem nome e sem localização. No mapa ao vivo, só aparece quem ligou o compartilhamento."><span class="dot" aria-hidden="true"></span><span><b id="access-now-n">1</b> <span id="access-now-lab">pessoa no CorreJunto agora</span></span></span></div>
+    title="Pessoas com o aplicativo aberto neste momento, com ou sem login. É só a contagem: sem nome e sem localização. No mapa ao vivo, só aparece quem está em treino ou sessão ativa e escolheu compartilhar com você."><span class="dot" aria-hidden="true"></span><span><b id="access-now-n">1</b> <span id="access-now-lab">pessoa no CorreJunto agora</span></span></span></div>
 </header>
 
 <main>
@@ -1126,7 +1134,7 @@ html[data-theme="dark"] .bottom-nav{--nav-on:#e9d5ff;--nav-pill:#3b1478;--nav-ri
         <h1 id="home-greeting">Bora correr junto?</h1>
         <p>Seu feed de atividades, sua semana e a comunidade — de Samambaia ao Plano Piloto.</p>
       </div>
-      <button class="live-pill" data-go="mapa"><span class="dot"></span><span><b id="hero-live">0</b> <span id="hero-live-lab">corredores compartilhando agora</span></span></button>
+      <button class="live-pill" data-go="mapa"><span class="dot"></span><span><b id="hero-live">0</b> <span id="hero-live-lab">corredores visíveis para você agora</span></span></button>
     </div>
 
     <div class="card week-card">
@@ -1245,22 +1253,22 @@ html[data-theme="dark"] .bottom-nav{--nav-on:#e9d5ff;--nav-pill:#3b1478;--nav-ri
   <section class="view" id="view-mapa">
     <div class="sec-head"><div>
       <h2>Mapa ao vivo</h2>
-      <p>Veja onde a comunidade está correndo agora. <b>Só aparece quem fez login e ligou o compartilhamento</b> — ninguém é rastreado sem autorização.</p>
+      <p>Veja quem está correndo ou caminhando agora e escolheu compartilhar com você. <b>O compartilhamento é só durante o treino ou uma sessão iniciada pela pessoa</b> — terminou, ele é cortado automaticamente. Ninguém fica fixo no mapa.</p>
     </div>
-    <div class="live-chip" style="position:static"><span class="dot"></span><span><b id="map-live">0</b> <span id="map-live-lab">corredores compartilhando agora</span></span></div></div>
+    <div class="live-chip" style="position:static"><span class="dot"></span><span><b id="map-live">0</b> <span id="map-live-lab">corredores visíveis para você agora</span></span></div></div>
 
     <div id="map-wrap">
       <div id="map-box"></div>
-      <div id="map-empty-chip">Ninguém compartilhando agora</div>
+      <div id="map-empty-chip">Ninguém visível para você agora</div>
       <div id="map-loading" role="status">Carregando o mapa…</div>
       <div id="map-fallback" role="alert"><div>
         <p>O mapa não carregou agora. Pode ser a conexão ou o navegador deste aparelho.</p>
         <button class="btn small teal" id="map-retry" type="button">Tentar carregar o mapa de novo</button>
-        <p class="map-fallback-sub">Enquanto isso, a lista de corredores compartilhando continua logo abaixo.</p>
+        <p class="map-fallback-sub">Enquanto isso, a lista de corredores visíveis para você continua logo abaixo.</p>
       </div></div>
     </div>
     <div class="legend">
-      <span><i style="background:var(--teal)"></i>Corredor compartilhando agora</span>
+      <span><i style="background:var(--teal)"></i>Corredor visível para você</span>
       <span><i style="background:var(--violet)"></i>Você</span>
     </div>
     <p class="attrib" id="map-attrib" style="display:none"><a href="https://www.facebook.com/maps/attribution_terms" target="_blank" rel="noopener">© OpenStreetMap contributors, Map Data Legal Notices</a></p>
@@ -1268,33 +1276,35 @@ html[data-theme="dark"] .bottom-nav{--nav-on:#e9d5ff;--nav-pill:#3b1478;--nav-ri
     <div class="grid c2" style="margin-top:18px">
       <div class="card">
         <span class="tag teal">Ao vivo</span>
-        <h3>Corredores compartilhando agora</h3>
-        <p class="desc">Pessoas com login feito e localização ligada neste momento. Toque num nome para destacar no mapa.</p>
+        <h3>Corredores visíveis para você agora</h3>
+        <p class="desc">Só entram aqui pessoas logadas, em treino ou sessão ativa, que escolheram compartilhar com o seu grupo ou com todos os logados. Toque num nome para destacar no mapa.</p>
         <div id="live-list" style="margin-top:8px"></div>
         <div style="border-top:1px solid var(--line);margin-top:16px;padding-top:14px">
           <span class="tag teal">Ao vivo</span>
           <h3>Corredores por região</h3>
-          <p class="desc">Cidade/região e quantidade de corredores compartilhando agora, em tempo real. Ao ligar o compartilhamento, <b>sua cidade aparece aqui em destaque</b> com quantos corredores estão nela.</p>
+          <p class="desc">Cidade/região e quantidade de corredores visíveis para você agora. Ao ligar o compartilhamento, <b>sua cidade aparece aqui em destaque</b> enquanto a sessão durar.</p>
           <div id="region-list" style="margin-top:8px" aria-live="polite"></div>
         </div>
       </div>
       <div class="card">
-        <h3 style="margin-top:0">Você no mapa: só se você quiser</h3>
-        <p class="desc">Ninguém é rastreado sem autorização. Para aparecer no mapa, entre ou crie sua conta e ligue o compartilhamento:</p>
+        <h3 style="margin-top:0">Você no mapa: só durante o uso</h3>
+        <p class="desc">Ninguém é rastreado sem autorização e ninguém fica fixo no mapa. Para aparecer, entre ou crie sua conta, escolha quem pode ver e inicie uma sessão — ou ligue na tela de gravação, durante a corrida ou caminhada:</p>
         <div id="share-auth" style="margin-top:14px"></div>
-        <div class="consent">Ao ligar, seu <b>nome, foto, cidade/região e posição</b> aparecem para quem abrir este mapa, só enquanto o compartilhamento estiver ligado. A cidade é identificada no seu aparelho a partir de coordenadas arredondadas — na precisão aproximada, seu ponto exato não sai do celular. Desligou, saiu ou fechou a página: você some do mapa e o GPS para. Não guardamos histórico da sua localização.</div>
+        <div class="consent">Ao ligar, seu <b>nome, foto, cidade/região e posição aproximada</b> aparecem para o público que você escolher, <b>só enquanto o treino ou a sessão estiver ativo</b>. A posição é arredondada no seu aparelho antes de enviar — o ponto exato não sai do celular. Ao <b>finalizar ou cancelar a corrida, pausar por mais de 10 minutos, sair da conta ou fechar o aplicativo</b>, o compartilhamento é encerrado automaticamente e você some do mapa. Uma sessão iniciada aqui expira em até <b>2 horas</b>. Não guardamos histórico da sua localização ao vivo.</div>
+        <p style="font-weight:800;margin:16px 0 8px">Quem pode ver você?</p>
+        <div class="seg share-audience seg-audience" role="group" aria-label="Quem pode ver minha localização">
+          <button type="button" data-audience="grupo" class="on" aria-pressed="true">Só meu grupo</button>
+          <button type="button" data-audience="todos" aria-pressed="false">Todos logados</button>
+          <button type="button" data-audience="ninguem" aria-pressed="false">Ninguém</button>
+        </div>
+        <p class="desc share-audience-desc"></p>
         <div class="switch-row">
-          <div class="txt"><b>Compartilhar minha localização</b><span>Desligado por padrão. Você liga e desliga quando quiser.</span></div>
-          <button class="switch" id="sw-share" role="switch" aria-checked="false" aria-label="Compartilhar minha localização"></button>
+          <div class="txt"><b>Iniciar compartilhamento nesta sessão</b><span>Desligado por padrão. Vale só agora: expira sozinho e não fica ligado para a próxima corrida.</span></div>
+          <button class="switch" id="sw-share" role="switch" aria-checked="false" aria-label="Compartilhar minha localização só nesta sessão"></button>
         </div>
-        <p class="desc" style="margin-top:12px">Quem pode ver: <b>quem abrir o mapa ao vivo</b>, enquanto o compartilhamento estiver ligado. Se não quiser aparecer para a comunidade, é só deixar desligado.</p>
-        <p style="font-weight:800;margin:16px 0 8px">Com que precisão?</p>
-        <div class="seg" id="seg-precision">
-          <button data-v="aprox" class="on">Aproximada (região)</button>
-          <button data-v="exata">Ponto exato</button>
-        </div>
-        <p class="desc" style="margin-top:8px">Na aproximada, sua posição é arredondada no seu aparelho antes de enviar — o ponto exato nem sai do celular. Recomendamos começar assim.</p>
-        <div class="note teal" id="share-status" style="margin-top:16px">Você está invisível no mapa. É assim que o CorreJunto começa para todo mundo.</div>
+        <p class="desc" style="margin-top:12px"><b>Precisão: sempre aproximada.</b> Mostramos só a região (coordenadas arredondadas no aparelho), nunca o ponto exato da sua casa ou de onde você está parado.</p>
+        <p class="desc" style="margin-top:12px"><b>Alcance real hoje:</b> a opção “Só meu grupo” é aplicada pelo aplicativo de quem está vendo, conferindo os membros dos grupos em comum; a presença trafega por um canal em tempo real restrito a pessoas logadas. O isolamento por grupo também no servidor ainda é uma pendência nossa antes de divulgar amplamente — por isso não prometemos mais do que o aplicativo garante hoje. Se isso te preocupa, escolha <b>Ninguém</b> e grave de forma privada.</p>
+        <div class="note teal" id="share-status" style="margin-top:16px" role="status">Você está invisível no mapa. É assim que o CorreJunto começa para todo mundo.</div>
         <div class="card-foot"><button class="btn small ghost" data-go="seguranca">Como protegemos você</button></div>
       </div>
     </div>
@@ -1635,7 +1645,19 @@ html[data-theme="dark"] .bottom-nav{--nav-on:#e9d5ff;--nav-pill:#3b1478;--nav-ri
       <div class="rec-music" id="rec-music"></div>
       <div class="rec-export" id="rec-export" hidden></div>
       <div class="rec-status" id="rec-status">Ao iniciar, o aparelho pede permissão de localização. Mantenha a tela ligada durante a corrida: com a tela desligada, o navegador pode pausar o GPS. Você pode gravar sem login: ao finalizar, pedimos o login — conta no aplicativo ou Google — para registrar o treino na sua conta, sem perder os dados da corrida.</div>
-      <p class="desc" style="margin-top:12px" id="rec-share-note"></p>
+      <div class="rec-share-box">
+        <div class="switch-row">
+          <div class="txt"><b>Compartilhar neste treino</b><span>Só durante esta corrida ou caminhada. Ao finalizar ou cancelar, corta automaticamente.</span></div>
+          <button class="switch share-mirror" role="switch" aria-checked="false" aria-label="Compartilhar minha localização só neste treino"></button>
+        </div>
+        <div class="seg share-audience seg-audience" role="group" aria-label="Quem pode ver minha localização neste treino">
+          <button type="button" data-audience="grupo" class="on" aria-pressed="true">Só meu grupo</button>
+          <button type="button" data-audience="todos" aria-pressed="false">Todos logados</button>
+          <button type="button" data-audience="ninguem" aria-pressed="false">Ninguém</button>
+        </div>
+        <p class="desc share-audience-desc"></p>
+        <p class="desc" id="rec-share-note" role="status"></p>
+      </div>
       <div style="padding:0 20px 18px"><button class="btn small ghost rec-inline-link" id="rec-show-history">Histórico e registro manual ↓</button></div>
     </div>
 
@@ -1714,25 +1736,37 @@ html[data-theme="dark"] .bottom-nav{--nav-on:#e9d5ff;--nav-pill:#3b1478;--nav-ri
     <div class="sec-head"><div><h2>Segurança e privacidade</h2>
       <p>Correr junto é bom. Ser vigiado, não. Aqui está, em linguagem simples, como o CorreJunto protege você.</p></div></div>
 
-    <div class="note teal" style="font-size:1.02rem">Regra número um: <b>sua localização só aparece se você ligar</b> o compartilhamento. Desligado é o padrão, e você desliga de novo a qualquer momento, com um toque.</div>
+    <div class="note teal" style="font-size:1.02rem">Regra número um: <b>sua localização só aparece durante o uso</b> — no treino ou numa sessão que você iniciar. Desligado é o padrão, terminou a corrida o compartilhamento é cortado automaticamente, e você também desliga a qualquer momento, com um toque.</div>
 
     <div class="grid c2" style="margin-top:16px">
       <div class="card">
         <span class="tag teal">Localização</span>
         <h3>Você manda no seu ponto no mapa</h3>
-        <div class="switch-row"><div class="txt"><b>Compartilhar minha localização</b><span>Só com a sua autorização explícita, enquanto estiver ligado.</span></div>
-          <button class="switch share-mirror" role="switch" aria-checked="false" aria-label="Compartilhar minha localização"></button></div>
-        <div class="switch-row"><div class="txt"><b>Localização aproximada</b><span>Ligado: mostra só a região, arredondada no seu aparelho antes de enviar. Desligado: mostra o ponto exato.</span></div>
-          <button class="switch" id="sw-precision" role="switch" aria-checked="true" aria-label="Localização aproximada"></button></div>
-        <p class="desc" style="margin-top:12px">Quem abre o mapa ao vivo vê quem está compartilhando naquele momento. E o aplicativo <b>nunca mostra onde você mora</b> nem a sua rotina: nada de revelar o endereço de casa ou os horários em que você costuma sair.</p>
-        <p class="desc" style="margin-top:12px">O contador no topo — “pessoas no CorreJunto agora” — é outra coisa: ele conta só <b>quantas pessoas estão com o aplicativo aberto</b>, com ou sem login, sem nome e sem localização. Estar contada ali não coloca ninguém no mapa: no mapa, só aparece quem ligou o compartilhamento.</p>
+        <p style="font-weight:800;margin:14px 0 8px">Quem pode ver você?</p>
+        <div class="seg share-audience seg-audience" role="group" aria-label="Quem pode ver minha localização">
+          <button type="button" data-audience="grupo" class="on" aria-pressed="true">Só meu grupo</button>
+          <button type="button" data-audience="todos" aria-pressed="false">Todos logados</button>
+          <button type="button" data-audience="ninguem" aria-pressed="false">Ninguém</button>
+        </div>
+        <p class="desc share-audience-desc"></p>
+        <div class="switch-row"><div class="txt"><b>Compartilhar só nesta sessão</b><span>Com a sua autorização explícita e só durante o uso. Não fica fixo para depois.</span></div>
+          <button class="switch share-mirror" role="switch" aria-checked="false" aria-label="Compartilhar minha localização só nesta sessão"></button></div>
+        <ul class="share-rules">
+          <li><b>Durante o treino:</b> ligou na gravação, aparece só enquanto corre ou caminha.</li>
+          <li><b>Corte automático:</b> finalizar ou cancelar a corrida, pausar por mais de 10 minutos, sair da conta ou fechar o aplicativo encerra o compartilhamento na hora, com aviso na tela.</li>
+          <li><b>Expiração:</b> sessão iniciada fora da gravação dura no máximo 2 horas; no treino, o limite é o fim do treino (teto de 6 horas).</li>
+          <li><b>Sempre aproximada:</b> só a região, arredondada no aparelho antes de enviar — nunca o ponto exato.</li>
+        </ul>
+        <p class="desc" style="margin-top:12px"><b>Alcance real hoje:</b> “Só meu grupo” é filtrado pelo aplicativo de quem vê, usando os membros dos grupos em comum, e a presença trafega por canal restrito a pessoas logadas. Fechar esse isolamento também no servidor é pendência registrada antes da divulgação ampla; não prometemos isolamento no servidor além do que o aplicativo garante hoje.</p>
+        <p class="desc" style="margin-top:12px">E o aplicativo <b>nunca mostra onde você mora</b> nem a sua rotina: nada de revelar o endereço de casa ou os horários em que você costuma sair.</p>
+        <p class="desc" style="margin-top:12px">O contador no topo — “pessoas no CorreJunto agora” — é outra coisa: ele conta só <b>quantas pessoas estão com o aplicativo aberto</b>, com ou sem login, sem nome e sem localização. Estar contada ali não coloca ninguém no mapa: no mapa, só aparece quem está em treino ou sessão ativa e escolheu compartilhar com você.</p>
         <div class="card-foot"><button class="btn small ghost" data-go="mapa">Abrir o mapa ao vivo</button></div>
       </div>
 
       <div class="card">
         <span class="tag coral">Contra perseguição</span>
         <h3>Se alguém passar do limite</h3>
-        <p class="desc">No mapa ao vivo, você pode <b>ocultar qualquer corredor neste aparelho</b> com um toque — ele some da sua lista, da contagem por região e do mapa. E o mais importante: desligar o compartilhamento tira você do mapa de todo mundo na hora.</p>
+        <p class="desc">No mapa ao vivo, você pode <b>ocultar qualquer corredor neste aparelho</b> com um toque — ele some da sua lista, da contagem por região e do mapa. E o mais importante: desligar — ou terminar a corrida — tira você do mapa de todo mundo na hora, com o aviso “compartilhamento encerrado”.</p>
         <p class="desc" style="margin-top:12px">Grupos, rotas, desafios e provas são criados por contas identificadas com login (conta no aplicativo ou Google). Conteúdo abusivo, perfil falso ou informação enganosa pode ser removido pelo responsável pelo CorreJunto — veja como falar conosco na <button class="back-btn" style="padding:0;min-height:0" data-go="privacidade">Política de Privacidade</button>.</p>
         <p class="desc" style="margin-top:12px">Dicas que valem sempre: encontre o grupo em local público e movimentado, avise alguém de confiança sobre onde vai correr e não compartilhe endereço de casa nem rotina em grupos, rotas ou provas.</p>
       </div>
@@ -1814,7 +1848,7 @@ html[data-theme="dark"] .bottom-nav{--nav-on:#e9d5ff;--nav-pill:#3b1478;--nav-ri
         <h3>Só o necessário, pelo menor tempo</h3>
         <ul class="never" style="padding-left:20px;margin:12px 0 0">
           <li><b>Contador de acessos anonimizado:</b> “pessoas no CorreJunto agora” usa um identificador aleatório e temporário por aba, sem nome, e-mail ou localização, e nada fica gravado.</li>
-          <li><b>Localização ao vivo só com o seu consentimento</b>, enquanto estiver ligada, aproximada por padrão e <b>temporária</b>: desligou ou fechou a página, o ponto some e não vira histórico.</li>
+          <li><b>Localização ao vivo só durante o uso</b>, com o seu consentimento, sempre aproximada e <b>temporária</b>: terminou ou cancelou a corrida, pausou por mais de 10 minutos, saiu da conta, fechou o aplicativo ou venceu o prazo da sessão (2 horas fora do treino), o compartilhamento é cortado automaticamente e não vira histórico.</li>
           <li><b>Playlists de música só no seu aparelho:</b> nome e link não são enviados para a conta nem para o servidor.</li>
           <li><b>Minimização:</b> coletamos só os dados necessários para o aplicativo funcionar — sem endereço de casa, documentos, dados bancários ou de saúde — e não vendemos dados nem usamos para publicidade comportamental.</li>
         </ul>
@@ -1827,7 +1861,7 @@ html[data-theme="dark"] .bottom-nav{--nav-on:#e9d5ff;--nav-pill:#3b1478;--nav-ri
           <li><b>Registro de aceite:</b> guardamos a versão dos Termos e da Política que você aceitou e a data, para comprovar sua ciência.</li>
           <li><b>Portabilidade e exclusão:</b> você baixa seus dados em JSON e seus treinos em GPX e pode solicitar a exclusão da conta e dos dados pelo perfil, conforme a Política de Privacidade.</li>
           <li><b>Plano de resposta a incidente:</b> se houver incidente com risco ou dano relevante, comunicaremos a ANPD e as pessoas afetadas quando exigido pela LGPD e pela regulamentação da ANPD, com as medidas adotadas e como se proteger.</li>
-          <li><b>Melhorias futuras previstas:</b> fechar ainda mais a política de presença no servidor, captcha contra abuso automatizado e, se um dia houver notificação push, fazê-la de forma segura e só com o seu consentimento.</li>
+          <li><b>Melhorias futuras previstas:</b> fechar a política de presença <b>no servidor</b> — inclusive o isolamento “só meu grupo” também no servidor, hoje filtrado no aplicativo de quem vê —, captcha contra abuso automatizado e, se um dia houver notificação push, fazê-la de forma segura e só com o seu consentimento.</li>
         </ul>
         <p class="desc" style="margin-top:12px"><b>Nenhum sistema é 100% seguro e não prometemos segurança absoluta.</b> O compromisso é manter essas proteções, evoluir com o projeto e ser transparente se algo acontecer.</p>
         <div class="card-foot"><button class="btn small ghost" data-go="privacidade">Ler a Política de Privacidade (LGPD)</button></div>
@@ -1840,9 +1874,9 @@ html[data-theme="dark"] .bottom-nav{--nav-on:#e9d5ff;--nav-pill:#3b1478;--nav-ri
         <li><b>Login com conta no aplicativo ou Google</b> via Supabase Auth: com o Google, a autenticação acontece na tela oficial dele; com e-mail e senha, a senha é verificada pelo provedor de autenticação e nunca fica guardada no aplicativo. Contas de e-mail e senha podem ativar <b>MFA opcional por aplicativo autenticador (TOTP)</b> na tela de Segurança; quem entra com o Google conta com a proteção da própria conta Google.</li>
         <li><b>Regras de acesso no banco (RLS):</b> grupos, rotas, desafios, provas e perfis são públicos para leitura; criar, alterar e excluir só o dono logado. Seus treinos e trajetos só você lê e altera.</li>
         <li><b>Criptografia em trânsito:</b> os dados viajam protegidos entre o celular e o servidor.</li>
-        <li><b>Presença efêmera:</b> a posição do mapa ao vivo vive só no canal em tempo real enquanto você compartilha. Desligou, saiu ou fechou a página, o ponto some e nada fica gravado como histórico de localização. O contador de pessoas no aplicativo usa um canal separado, com um id aleatório temporário por aba, sem nome nem localização, só para mostrar quantas pessoas estão com o CorreJunto aberto.</li>
-        <li><b>Consentimento na hora:</b> compartilhar exige login e o seu toque no botão, com o aviso do que aparece.</li>
-        <li><b>Localização aproximada por padrão:</b> a posição é arredondada no aparelho antes de enviar, salvo se você escolher o ponto exato. Para identificar sua cidade, só coordenadas arredondadas são consultadas no serviço de mapas.</li>
+        <li><b>Presença efêmera e com prazo:</b> a posição do mapa ao vivo vive só no canal em tempo real, durante o treino ou a sessão iniciada, com prazo de expiração no próprio registro. Finalizou ou cancelou a corrida, pausou por mais de 10 minutos, desligou, saiu, fechou a página ou venceu o prazo: o ponto some e nada fica gravado como histórico de localização. O contador de pessoas no aplicativo usa um canal separado, com um id aleatório temporário por aba, sem nome nem localização, só para mostrar quantas pessoas estão com o CorreJunto aberto.</li>
+        <li><b>Consentimento na hora e audiência:</b> compartilhar exige login, o seu toque no botão e a escolha de quem vê — <b>só meu grupo (padrão), todos logados ou ninguém</b> — com o aviso do que aparece. A filtragem por grupo é feita no aplicativo de quem vê, conferindo os membros em comum; o isolamento por grupo no servidor é pendência registrada.</li>
+        <li><b>Localização sempre aproximada:</b> a posição é arredondada no aparelho antes de enviar; não existe opção de ponto exato no mapa ao vivo. Para identificar sua cidade, só coordenadas arredondadas são consultadas no serviço de mapas.</li>
       </ul>
     </details>
   </section>
@@ -1852,11 +1886,11 @@ html[data-theme="dark"] .bottom-nav{--nav-on:#e9d5ff;--nav-pill:#3b1478;--nav-ri
     <button class="back-btn" data-go="seguranca">← Voltar</button>
     <div class="legal">
       <h2>Política de Privacidade do CorreJunto</h2>
-      <p class="updated">Última atualização: 25 de dezembro de 2026 · Versão 2026-12-25</p>
+      <p class="updated">Última atualização: 25 de dezembro de 2026 · Versão 2026-12-25.2</p>
       <p style="margin-top:14px">Esta política explica, em linguagem simples, quais dados o CorreJunto guarda, para que usa, com quem compartilha e quais são os seus direitos, conforme a Lei Geral de Proteção de Dados Pessoais (LGPD, Lei nº 13.709/2018). Você pode ler esta política e os <button class="back-btn" style="padding:0;min-height:0" data-go="termos">Termos de Uso</button> sem criar conta.</p>
 
       <div class="summary">
-        <p><b>Resposta curta: sim, guardamos alguns dados — só os necessários para o aplicativo funcionar.</b> Com o Google, recebemos seu nome, e-mail e foto e criamos um perfil interno no CorreJunto. Com conta própria, guardamos nome e e-mail. Também ficam salvos os treinos e percursos que você registra, os grupos e conteúdos que você cria ou participa e as confirmações e notificações da sua conta. Sua localização ao vivo só aparece com o seu consentimento, enquanto estiver ligada, e não vira histórico. O contador de pessoas no aplicativo é anônimo. Suas playlists de música ficam só no seu aparelho. Não vendemos seus dados.</p>
+        <p><b>Resposta curta: sim, guardamos alguns dados — só os necessários para o aplicativo funcionar.</b> Com o Google, recebemos seu nome, e-mail e foto e criamos um perfil interno no CorreJunto. Com conta própria, guardamos nome e e-mail. Também ficam salvos os treinos e percursos que você registra, os grupos e conteúdos que você cria ou participa e as confirmações e notificações da sua conta. Sua localização ao vivo só aparece com o seu consentimento, <b>só durante o treino ou uma sessão iniciada por você</b>, para quem você escolher (só seu grupo, todos logados ou ninguém), sempre aproximada — terminou a corrida, ela é cortada automaticamente e não vira histórico. O contador de pessoas no aplicativo é anônimo. Suas playlists de música ficam só no seu aparelho. Não vendemos seus dados.</p>
       </div>
 
       <h3>1. Quem é o responsável e como falar com o encarregado</h3>
@@ -1872,7 +1906,7 @@ html[data-theme="dark"] .bottom-nav{--nav-on:#e9d5ff;--nav-pill:#3b1478;--nav-ri
         <li><b>Aceite dos termos:</b> guardamos a versão dos Termos de Uso e desta política que você aceitou e a data do aceite, para comprovar sua ciência.</li>
         <li><b>Perfil público:</b> nome e foto exibidos para a comunidade nos grupos, desafios, rankings e no mapa ao vivo (quando você compartilha). Seu e-mail não é exibido para outros usuários.</li>
         <li><b>Treinos e percursos:</b> data, distância, duração, ritmo, parciais por km e, nas corridas gravadas por GPS, o <b>trajeto percorrido</b>. Treinos são privados: só você lê, altera, exporta e exclui os seus. Um treino concluído sem login fica guardado só nesta aba do aparelho até você entrar e registrá-lo — ou descartá-lo.</li>
-        <li><b>Cuidado reforçado com localização:</b> não pedimos dados de saúde, mas localização e percursos de GPS podem revelar rotina, horários, locais frequentados e até inferências sobre saúde e condicionamento. Por isso tratamos localização como dado que exige proteção reforçada: treinos e trajetos salvos são privados, a localização ao vivo é aproximada por padrão e só aparece com consentimento específico, e nenhum percurso é publicado pela gente. Se você compartilhar um arquivo GPX, confira antes se o início ou o fim do trajeto revelam sua casa ou sua rotina.</li>
+        <li><b>Cuidado reforçado com localização:</b> não pedimos dados de saúde, mas localização e percursos de GPS podem revelar rotina, horários, locais frequentados e até inferências sobre saúde e condicionamento. Por isso tratamos localização como dado que exige proteção reforçada: treinos e trajetos salvos são privados, a localização ao vivo é sempre aproximada, só aparece durante o uso com consentimento específico e para a audiência que você escolher, e nenhum percurso é publicado pela gente. Se você compartilhar um arquivo GPX, confira antes se o início ou o fim do trajeto revelam sua casa ou sua rotina.</li>
         <li><b>Grupos e conteúdos:</b> grupos, rotas, desafios e provas que você cria (textos, cidade, ponto de encontro público, dias e horários que você informar), sua participação em grupos e seu papel neles (membro ou administrador), convites de grupo que você gerar e treinos marcados criados por você.</li>
         <li><b>Confirmações e notificações:</b> sua confirmação de presença (“Eu topo, bora!”) nos treinos marcados, os avisos enviados aos grupos de que você participa e o registro de quais avisos você já leu.</li>
         <li><b>Interesse em patrocínio:</b> se você preencher o formulário “Quero patrocinar”, guardamos nome, empresa, e-mail ou telefone, cidade e a mensagem enviada, só para responder sobre patrocínio. Esses dados não aparecem no aplicativo nem são compartilhados com a comunidade.</li>
@@ -1881,7 +1915,8 @@ html[data-theme="dark"] .bottom-nav{--nav-on:#e9d5ff;--nav-pill:#3b1478;--nav-ri
 
       <h3>3. Dados temporários e dados que ficam só no seu aparelho</h3>
       <ul>
-        <li><b>Localização ao vivo:</b> somente quando você liga o compartilhamento no mapa, com login e com o seu toque de consentimento. Nesse caso, seu nome, foto, cidade/região e posição (aproximada por padrão, arredondada no aparelho antes de enviar; ou exata, se você escolher) aparecem para quem abrir o mapa, apenas enquanto o compartilhamento estiver ligado. Desligou, saiu ou fechou a página: seu ponto some. <b>Não guardamos histórico da sua localização ao vivo.</b></li>
+        <li><b>Localização ao vivo — só durante o uso:</b> somente quando você, logado, liga o compartilhamento durante uma corrida/caminhada gravada ou inicia explicitamente uma sessão no mapa, com o seu toque de consentimento e a escolha de quem pode ver: <b>só meu grupo (padrão), todos logados ou ninguém</b> (neste último caso, nada é compartilhado e a gravação segue privada). Nesse caso, seu nome, foto, cidade/região e <b>posição sempre aproximada</b> (arredondada no aparelho antes de enviar; não há ponto exato) aparecem para a audiência escolhida, apenas enquanto o treino ou a sessão estiver ativo. <b>O compartilhamento é encerrado automaticamente</b> — com aviso na tela — ao finalizar ou cancelar a corrida, ao pausar o treino por mais de 10 minutos, ao sair da conta, ao fechar o aplicativo/página e ao vencer o prazo da sessão (até 2 horas fora do treino; no treino, o limite é o fim dele, com teto de 6 horas). Ele não fica ligado nem fixo para a próxima corrida. <b>Não guardamos histórico da sua localização ao vivo.</b></li>
+        <li><b>Alcance real da opção “só meu grupo” hoje:</b> a filtragem é aplicada pelo aplicativo de quem está vendo, conferindo os membros dos grupos em comum a partir dos identificadores de grupo publicados junto da presença temporária; a presença trafega por canal em tempo real restrito a pessoas logadas. <b>Não prometemos isolamento por grupo no servidor além disso</b>: fechar essa política também no servidor é pendência registrada para antes da divulgação ampla. Se esse alcance não te basta, escolha “Ninguém”.</li>
         <li><b>Contador de acessos:</b> para mostrar quantas pessoas estão com o aplicativo aberto (“pessoas no CorreJunto agora”), cada aba entra num canal em tempo real com um identificador aleatório temporário, com ou sem login. Não enviamos nome, e-mail nem localização nessa contagem e nada fica gravado: fechou a aba, a contagem diminui.</li>
         <li><b>Playlists de música:</b> as playlists que você salva em “Minhas playlists” (nome e link) ficam <b>só neste aparelho</b>, no armazenamento local do navegador. Não são enviadas para a sua conta nem para o servidor, e você pode excluir qualquer uma na própria seção.</li>
         <li><b>Cookies e armazenamento local:</b> usamos apenas armazenamento essencial no seu aparelho — o token de sessão que mantém seu login, suas playlists de música, sua preferência de tema (dia, noturno ou automático), o registro de que você já aceitou os termos ao entrar com o Google e, só nesta aba, um treino concluído aguardando registro. Não usamos cookies de publicidade, de rastreamento comportamental nem de redes sociais. Você pode apagar esses dados nas configurações do navegador; ao fazer isso, precisará entrar de novo e suas playlists salvas neste aparelho serão perdidas.</li>
@@ -1898,7 +1933,7 @@ html[data-theme="dark"] .bottom-nav{--nav-on:#e9d5ff;--nav-pill:#3b1478;--nav-ri
       <h3>5. Para que usamos e qual é a base legal</h3>
       <ul>
         <li><b>Criar e manter sua conta e seu perfil interno, salvar seus treinos e conteúdos e mostrar grupos, rotas, desafios, provas, rankings, confirmações e notificações:</b> execução do serviço que você pede ao usar o aplicativo (LGPD, art. 7º, V).</li>
-        <li><b>Mostrar você no mapa ao vivo:</b> somente com o seu <b>consentimento livre, informado, inequívoco e específico</b>, dado ao ligar o compartilhamento, com aviso prévio do que aparece e para quem (art. 7º, I, e art. 8º). É revogável a qualquer momento, desligando o botão, sem custo e sem perder o restante do aplicativo: sem consentimento, você simplesmente não aparece no mapa.</li>
+        <li><b>Mostrar você no mapa ao vivo:</b> somente com o seu <b>consentimento livre, informado, inequívoco e específico</b>, dado ao ligar o compartilhamento no treino ou na sessão, com aviso prévio do que aparece, para quem (só seu grupo, todos logados ou ninguém) e por quanto tempo (art. 7º, I, e art. 8º). É revogável a qualquer momento — desligando o botão, escolhendo “Ninguém” ou encerrando o treino —, sem custo e sem perder o restante do aplicativo: sem consentimento, você simplesmente não aparece no mapa, e o corte automático ao fim do uso não depende de você lembrar de desligar.</li>
         <li><b>Avisos e notificações dentro do aplicativo:</b> ao entrar num grupo, você concorda em receber, dentro do CorreJunto, os avisos e treinos marcados daquele grupo (execução do serviço e seu consentimento ao participar, art. 7º, I e V). Sair do grupo revoga esse recebimento. Hoje não enviamos notificação push no celular; se isso mudar, pediremos consentimento específico antes de ativar.</li>
         <li><b>Contador de pessoas no aplicativo:</b> identificador aleatório temporário por aba, sem nome, e-mail ou localização, só para mostrar quantas pessoas estão com o aplicativo aberto (legítimo interesse em operar a comunidade, art. 7º, IX, com o mínimo de dados e sem identificar ninguém).</li>
         <li><b>Responder a quem manifestou interesse em patrocinar:</b> procedimentos preliminares a pedido do titular e legítimo interesse em responder ao contato (art. 7º, V e IX).</li>
@@ -1909,11 +1944,11 @@ html[data-theme="dark"] .bottom-nav{--nav-on:#e9d5ff;--nav-pill:#3b1478;--nav-ri
 
       <h3>6. Com quem os dados são compartilhados</h3>
       <ul>
-        <li><b>Comunidade do CorreJunto:</b> seu nome, foto e o conteúdo que você publicar (grupos, rotas, desafios, provas, treinos marcados) são públicos no aplicativo. Membros dos seus grupos veem seu nome e foto e suas confirmações de presença. Sua posição ao vivo só aparece enquanto você compartilhar. Seus treinos e percursos salvos são privados.</li>
+        <li><b>Comunidade do CorreJunto:</b> seu nome, foto e o conteúdo que você publicar (grupos, rotas, desafios, provas, treinos marcados) são públicos no aplicativo. Membros dos seus grupos veem seu nome e foto e suas confirmações de presença. Sua posição ao vivo, aproximada, só aparece durante o treino ou a sessão e para a audiência que você escolher (só seu grupo, todos logados ou ninguém), com a filtragem por grupo aplicada no aplicativo de quem vê, conforme a seção 3. Seus treinos e percursos salvos são privados.</li>
         <li><b>Supabase:</b> provedor de banco de dados, autenticação e tempo real onde os dados do CorreJunto ficam armazenados — banco principal na <b>região de São Paulo</b> — com controle de acesso por linha (RLS), para cada pessoa acessar só os próprios dados privados. Atua como operador, seguindo nossas instruções.</li>
         <li><b>Vercel:</b> provedor de hospedagem que entrega o aplicativo no seu navegador por conexão criptografada (HTTPS). Atua como operador.</li>
         <li><b>Google:</b> se você escolher entrar com o Google, ele processa seu login na tela oficial dele e nos envia nome, e-mail e foto, conforme a política de privacidade do Google.</li>
-        <li><b>Serviços de mapas:</b> para identificar sua cidade no mapa ao vivo, coordenadas arredondadas (sem o ponto exato, na precisão aproximada) são consultadas em serviços de geocodificação baseados no OpenStreetMap.</li>
+        <li><b>Serviços de mapas:</b> para identificar sua cidade no mapa ao vivo, coordenadas arredondadas (sem o ponto exato) são consultadas em serviços de geocodificação baseados no OpenStreetMap.</li>
         <li><b>Spotify, Deezer e outros serviços de música:</b> só quando você toca num botão para abrir uma playlist ou música; aí vale a política do serviço escolhido. O CorreJunto não recebe seus dados de escuta.</li>
         <li><b>Autoridades:</b> somente se houver obrigação legal ou ordem válida.</li>
       </ul>
@@ -1922,7 +1957,7 @@ html[data-theme="dark"] .bottom-nav{--nav-on:#e9d5ff;--nav-pill:#3b1478;--nav-ri
       <h3>7. Por quanto tempo guardamos</h3>
       <ul>
         <li><b>Conta, perfil, treinos e conteúdos:</b> enquanto sua conta existir e você não pedir a exclusão.</li>
-        <li><b>Localização ao vivo e contador de acessos:</b> não são armazenados; existem só no canal em tempo real durante o uso.</li>
+        <li><b>Localização ao vivo e contador de acessos:</b> não são armazenados; existem só no canal em tempo real durante o uso. A presença ao vivo tem prazo de expiração no próprio registro (até 2 horas na sessão; até o fim do treino, com teto de 6 horas) e é encerrada antes disso ao finalizar/cancelar, pausar por mais de 10 minutos, sair da conta ou fechar o aplicativo.</li>
         <li><b>Playlists de música:</b> ficam no seu aparelho até você excluí-las ou limpar os dados do navegador.</li>
         <li><b>Interesse em patrocínio:</b> até respondermos e encerrarmos a conversa, por no máximo 12 meses após o último contato, salvo se virar uma relação comercial ou você pedir a exclusão antes.</li>
         <li><b>Exclusão da conta:</b> ao solicitar no perfil e confirmar, apagamos na hora os dados do aplicativo ligados à conta. O encerramento da conta de login (Google ou e-mail e senha) é concluído pelo responsável em até <b>15 dias corridos</b>. Cópias de segurança e registros dos provedores podem levar um ciclo adicional para serem sobrescritos, sem uso para outra finalidade.</li>
@@ -1936,7 +1971,7 @@ html[data-theme="dark"] .bottom-nav{--nav-on:#e9d5ff;--nav-pill:#3b1478;--nav-ri
         <li><b>Corrigir</b> dados incompletos, inexatos ou desatualizados;</li>
         <li>Pedir a <b>anonimização, o bloqueio ou a eliminação</b> de dados desnecessários, excessivos ou tratados fora da lei;</li>
         <li>Pedir a <b>portabilidade</b> dos seus dados a outro fornecedor, nos formatos JSON e GPX que o aplicativo oferece;</li>
-        <li>Pedir a <b>eliminação dos dados</b> tratados com o seu consentimento e <b>revogar o consentimento</b> — o da localização ao vivo, desligando o botão no mapa, com efeito imediato;</li>
+        <li>Pedir a <b>eliminação dos dados</b> tratados com o seu consentimento e <b>revogar o consentimento</b> — o da localização ao vivo, desligando o botão ou escolhendo “Ninguém”, com efeito imediato — além do corte automático ao fim do treino ou da sessão;</li>
         <li>Saber <b>com quem compartilhamos</b> seus dados (seção 6) e ser informado sobre a possibilidade de <b>não consentir</b> e suas consequências: sem conta, você lê o conteúdo público e grava corridas, mas não salva treinos na conta, não cria conteúdos nem aparece no mapa ao vivo;</li>
         <li><b>Solicitar a exclusão da conta e dos dados</b> pelo botão no perfil, com confirmação antes de apagar;</li>
         <li>Apresentar reclamação à <b>Autoridade Nacional de Proteção de Dados (ANPD)</b>.</li>
@@ -1950,15 +1985,15 @@ html[data-theme="dark"] .bottom-nav{--nav-on:#e9d5ff;--nav-pill:#3b1478;--nav-ri
         <li><b>Na hospedagem:</b> o aplicativo é hospedado na <b>Vercel</b>, com a infraestrutura, os backups e as atualizações de segurança do provedor.</li>
         <li><b>No banco de dados:</b> os dados ficam no <b>Supabase, na região de São Paulo</b>, com <b>controle de acesso por linha (RLS)</b>: regras no próprio banco fazem cada pessoa acessar só os próprios dados privados — treinos e trajetos são só seus — e só o dono logado cria, altera ou exclui o conteúdo que publicou. O acesso administrativo é limitado a quem mantém o projeto, com dever de sigilo, e contamos com os backups e as atualizações do provedor.</li>
         <li><b>Na sua conta:</b> sua senha <b>nunca fica guardada em texto aberto</b> nem é vista pelo CorreJunto; na conta própria, ela fica protegida (hash) no provedor de autenticação. No <b>login com o Google</b>, a autenticação acontece na tela oficial dele, com a proteção da sua conta Google, e sua senha do Google nunca passa pelo CorreJunto. Para a conta própria, oferecemos <b>MFA opcional por aplicativo autenticador</b> (verificação em duas etapas com código de 6 dígitos), ativável na tela de Segurança — <b>recomendamos ativar</b>, assim como manter a verificação em duas etapas na sua conta Google.</li>
-        <li><b>Anonimização e dados temporários:</b> o contador de pessoas no aplicativo é <b>anonimizado</b> (identificador aleatório e temporário por aba, sem nome, e-mail ou localização, sem gravação). A <b>localização ao vivo só aparece com o seu consentimento</b>, enquanto estiver ligada, aproximada por padrão e de forma temporária, sem virar histórico. Suas <b>playlists de música ficam só no seu aparelho</b> e não são enviadas para a conta nem para o servidor.</li>
+        <li><b>Anonimização e dados temporários:</b> o contador de pessoas no aplicativo é <b>anonimizado</b> (identificador aleatório e temporário por aba, sem nome, e-mail ou localização, sem gravação). A <b>localização ao vivo só aparece durante o uso, com o seu consentimento</b>, sempre aproximada, para a audiência escolhida e de forma temporária com expiração automática, sem virar histórico. Suas <b>playlists de música ficam só no seu aparelho</b> e não são enviadas para a conta nem para o servidor.</li>
         <li><b>Registro e controle:</b> guardamos a <b>versão dos Termos e desta política que você aceitou e a data do aceite</b>. Você pode baixar seus dados (JSON) e treinos (GPX) — <b>portabilidade</b> — e solicitar a <b>exclusão da conta e dos dados</b> pelo perfil, nos prazos da seção 7.</li>
       </ul>
       <p><b>Nenhum sistema é 100% seguro e não prometemos segurança absoluta.</b> O compromisso é manter essas medidas, revisá-las conforme o projeto cresce e ser transparente se algo acontecer.</p>
       <p><b>Plano de resposta a incidente:</b> se ocorrer um incidente de segurança que possa acarretar risco ou dano relevante aos titulares — por exemplo, acesso não autorizado a dados da conta —, adotaremos medidas para conter e remediar o ocorrido e comunicaremos a <b>ANPD e os titulares afetados</b> nos prazos e na forma da regulamentação da ANPD (art. 48 da LGPD), informando a natureza dos dados envolvidos, as medidas adotadas e como você pode se proteger. Se você suspeitar de acesso indevido à sua conta, troque a senha, ative o MFA e avise pelo canal do encarregado.</p>
-      <p><b>Melhorias futuras previstas:</b> fechar ainda mais a política de presença no servidor (para ninguém forjar presença no mapa ou no contador), captcha contra abuso automatizado e, se um dia houver notificação push no celular, implementá-la de forma segura e somente com o seu consentimento específico. Quando uma melhoria mudar o tratamento dos seus dados, esta política será atualizada conforme a seção 11.</p>
+      <p><b>Melhorias futuras previstas:</b> fechar a política de presença no servidor — incluindo o isolamento “só meu grupo” também no servidor (hoje filtrado no aplicativo de quem vê) e impedir presença forjada no mapa ou no contador —, captcha contra abuso automatizado e, se um dia houver notificação push no celular, implementá-la de forma segura e somente com o seu consentimento específico. Quando uma melhoria mudar o tratamento dos seus dados, esta política será atualizada conforme a seção 11.</p>
 
       <h3>10. Crianças e adolescentes</h3>
-      <p>O CorreJunto é voltado a pessoas maiores de 18 anos. Crianças e adolescentes <b>somente com consentimento específico e em destaque de pelo menos um dos pais ou responsável legal</b> (art. 14 da LGPD), com acompanhamento do responsável, no melhor interesse do menor e com o mínimo de dados necessário. Menores nunca devem compartilhar localização ao vivo sem essa supervisão. Se identificarmos conta de menor sem esse consentimento, poderemos suspender a conta e apagar os dados.</p>
+      <p>O CorreJunto é voltado a pessoas maiores de 18 anos. Crianças e adolescentes <b>somente com consentimento específico e em destaque de pelo menos um dos pais ou responsável legal</b> (art. 14 da LGPD), com acompanhamento do responsável, no melhor interesse do menor e com o mínimo de dados necessário. Menores nunca devem compartilhar localização ao vivo sem essa supervisão e, quando compartilharem, só durante o treino acompanhado, para o grupo do responsável. Se identificarmos conta de menor sem esse consentimento, poderemos suspender a conta e apagar os dados.</p>
 
       <h3>11. Alterações desta política</h3>
       <p>Se esta política mudar, a nova versão será publicada nesta página, com a data e a versão no topo. Mudanças relevantes — por exemplo, novos dados coletados ou novos compartilhamentos — serão avisadas no aplicativo e podem pedir um novo aceite seu antes de continuar usando a conta.</p>
@@ -1970,11 +2005,11 @@ html[data-theme="dark"] .bottom-nav{--nav-on:#e9d5ff;--nav-pill:#3b1478;--nav-ri
     <button class="back-btn" data-go="seguranca">← Voltar</button>
     <div class="legal">
       <h2>Termos de Uso do CorreJunto</h2>
-      <p class="updated">Última atualização: 25 de dezembro de 2026 · Versão 2026-12-25</p>
+      <p class="updated">Última atualização: 25 de dezembro de 2026 · Versão 2026-12-25.2</p>
       <p style="margin-top:14px">Estes termos regulam o uso do CorreJunto. Você pode ler os grupos, rotas, desafios, provas e estes textos <b>sem criar conta</b>. Para criar conta — com e-mail e senha ou com o Google pela primeira vez — pedimos que você marque a caixinha “Li e concordo com os Termos de Uso e a Política de Privacidade”. Se não concordar, não crie a conta; a leitura pública continua liberada.</p>
 
       <h3>1. O que é o CorreJunto</h3>
-      <p>O CorreJunto é uma comunidade gratuita para corredores de rua, mantida como projeto por Alexandre Braga Freire: encontrar e criar grupos, cadastrar rotas, participar de desafios, acompanhar provas, gravar treinos por GPS, marcar treinos em grupo, ouvir playlists de corrida em serviços de música e, se você autorizar, aparecer no mapa ao vivo enquanto corre. O canal oficial é <a href="https://correjunto.vercel.app" target="_blank" rel="noopener">correjunto.vercel.app</a>.</p>
+      <p>O CorreJunto é uma comunidade gratuita para corredores de rua, mantida como projeto por Alexandre Braga Freire: encontrar e criar grupos, cadastrar rotas, participar de desafios, acompanhar provas, gravar treinos por GPS, marcar treinos em grupo, ouvir playlists de corrida em serviços de música e, se você autorizar, aparecer no mapa ao vivo só enquanto corre, caminha ou mantém uma sessão ativa, para quem você escolher. O canal oficial é <a href="https://correjunto.vercel.app" target="_blank" rel="noopener">correjunto.vercel.app</a>.</p>
 
       <h3>2. Sua conta</h3>
       <ul>
@@ -1987,11 +2022,11 @@ html[data-theme="dark"] .bottom-nav{--nav-on:#e9d5ff;--nav-pill:#3b1478;--nav-ri
 
       <h3>3. Localização e mapa ao vivo</h3>
       <ul>
-        <li>Sua localização só aparece no mapa se você ligar o compartilhamento. Desligado é o padrão, e ligar exige login e o seu consentimento na hora.</li>
-        <li>Ao compartilhar, quem abrir o mapa vê seu nome, foto, cidade/região e posição na precisão que você escolheu (aproximada por padrão), enquanto estiver ligado.</li>
-        <li>Você pode desligar a qualquer momento; ao desligar, sair ou fechar a página, seu ponto some do mapa e nada fica guardado como histórico de localização ao vivo.</li>
+        <li>Sua localização só aparece no mapa <b>durante o uso</b>: numa corrida ou caminhada em andamento, ou numa sessão que você iniciar explicitamente. Desligado é o padrão, ligar exige login e o seu consentimento na hora, e o compartilhamento <b>não fica fixo</b> para depois.</li>
+        <li>Você escolhe quem vê: <b>só meu grupo (padrão), todos logados ou ninguém</b>. Ao compartilhar, essa audiência vê seu nome, foto, cidade/região e <b>posição sempre aproximada</b> — não há ponto exato no mapa ao vivo. Hoje, a filtragem “só meu grupo” é aplicada pelo aplicativo de quem vê, conferindo os membros em comum, sobre um canal restrito a pessoas logadas; o isolamento por grupo também no servidor é pendência registrada, e não prometemos além do alcance descrito na Política de Privacidade.</li>
+        <li>Você pode desligar a qualquer momento. Além disso, o compartilhamento é <b>encerrado automaticamente</b>, com aviso na tela, ao finalizar ou cancelar a corrida, ao pausar por mais de 10 minutos, ao sair da conta, ao fechar o aplicativo/página e ao vencer o prazo da sessão (até 2 horas fora do treino; no treino, até o fim dele, com teto de 6 horas). Seu ponto some do mapa e nada fica guardado como histórico de localização ao vivo.</li>
         <li>É proibido usar o mapa ao vivo para perseguir, vigiar ou constranger qualquer pessoa. Quem fizer isso pode ter a conta removida e responder legalmente.</li>
-        <li>Localização e percursos podem revelar rotina e locais frequentados: prefira a precisão aproximada, evite iniciar ou terminar a gravação na porta de casa se for compartilhar o arquivo e confira qualquer GPX antes de enviar a terceiros.</li>
+        <li>Localização e percursos podem revelar rotina e locais frequentados: prefira “só meu grupo” ou “ninguém”, evite iniciar ou terminar a gravação na porta de casa se for compartilhar o arquivo e confira qualquer GPX antes de enviar a terceiros.</li>
       </ul>
 
       <h3>4. Conteúdo que você publica</h3>
@@ -3027,14 +3062,14 @@ function renderAuth(){
    '<span class="who"><b>'+esc(p.name)+'</b><span>'+esc(p.email)+'</span></span>'+
    '<button class="signout-btn" id="btn-signout">Sair</button></div>';
   if(shareBox)shareBox.innerHTML='<div class="note teal">Você entrou como <b>'+esc(p.name)+'</b>'+
-   (p.email?' ('+esc(p.email)+')':"")+'. Agora é só ligar o compartilhamento abaixo para aparecer no mapa.</div>';
+   (p.email?' ('+esc(p.email)+')':"")+'. Agora escolha quem pode ver você e inicie o compartilhamento abaixo — só durante o treino ou a sessão.</div>';
   var b3=document.getElementById("btn-signout");
   if(b3)b3.addEventListener("click",signOut);
  }else{
   area.innerHTML='<button class="btn small js-auth-open auth-head-btn" aria-label="Entrar ou criar conta">'+
    '<span>Entrar<span class="g-long"> ou criar conta</span></span></button>';
   if(shareBox)shareBox.innerHTML=authBtn("Entrar ou criar conta para compartilhar",
-    {reason:"Entre ou crie sua conta para aparecer no mapa ao vivo. Depois do login, ligue o compartilhamento."})+
+    {reason:"Entre ou crie sua conta para aparecer no mapa ao vivo. Depois do login, inicie o compartilhamento só durante o treino ou a sessão."})+
    '<p class="desc" style="margin-top:9px">Sem login, você pode ver grupos, rotas, desafios e provas e gravar sua corrida — só não aparece no mapa nem registra treinos e conteúdos na conta.</p>';
  }
  renderGates();
@@ -3078,7 +3113,7 @@ var authIntent=null, authMode="entrar", authBusy=false, lastAuthTrigger=null, re
    registrado (conta antiga ou outro aparelho) confirma uma vez na tela
    de aceite. Leitura pública nunca é bloqueada: recusar sai da conta e
    a pessoa continua lendo sem login. */
-var LEGAL_VERSION="2026-12-25";
+var LEGAL_VERSION="2026-12-25.2";
 var LEGAL_GOOGLE_KEY="correjunto:aceite-google";
 var LEGAL_PENDING_KEY="correjunto:aceite-pendente";
 function legalStorageGet(key){try{return window.localStorage.getItem(key)}catch(e){return null}}
@@ -3552,7 +3587,7 @@ function signInGoogle(){
   authMsg("Não foi possível abrir o login com Google. Confira sua conexão.","error")});
 }
 function signOut(){
- stopSharing("Você saiu da conta e sumiu do mapa.");
+ stopSharing("Compartilhamento encerrado: você saiu da conta e sumiu do mapa.");
  if(!sb)return;
  sb.auth.signOut().then(function(){toast("Você saiu da conta. Até a próxima corrida!")});
 }
@@ -3907,7 +3942,7 @@ if(sb){
   else if(typeof joinPresence==="function"&&currentUser&&sb.realtime&&sb.realtime.setAuth){
    try{sb.realtime.setAuth(presenceToken||undefined)}catch(e){}}
   authReady=true;
-  if(!currentUser&&typeof sharing!=="undefined"&&sharing&&typeof stopSharing==="function")stopSharing("Sessão encerrada: compartilhamento desligado.");
+  if(!currentUser&&typeof sharing!=="undefined"&&sharing&&typeof stopSharing==="function")stopSharing("Compartilhamento encerrado: a sessão da conta terminou. Você sumiu do mapa.");
   renderAuth();if(typeof paintShare==="function")paintShare();if(typeof renderAll==="function")renderAll();
   if(event==="PASSWORD_RECOVERY"){
    recoveryMode=true;
@@ -3937,6 +3972,7 @@ function loadPerfis(){
   if(res.error)return;
   (res.data||[]).forEach(function(p){DB.perfis[p.id]=p});
   renderAll();
+  if(typeof collectPresence==="function")collectPresence();
  });
 }
 /* Leitura com tentativas automáticas: uma falha passageira de rede no
@@ -3961,6 +3997,7 @@ function loadTable(type){
   loadAttempts[type]=0;
   DB.loaded[type]=true;DB.errors[type]=false;DB[type+"s"]=res.data||[];
   renderAll();
+  if(type==="grupo"&&typeof collectPresence==="function")collectPresence();
  }).catch(function(){scheduleRetry(type)});
 }
 window.addEventListener("online",function(){
@@ -3986,6 +4023,9 @@ function loadMembros(){
   if(res.error)return;
   DB.membros=res.data||[];
   renderGroups();
+  if(typeof collectPresence==="function")collectPresence();
+  if(typeof paintShare==="function")paintShare();
+  if(typeof sharing!=="undefined"&&sharing&&typeof trackPresence==="function")trackPresence(true);
   if(currentUser)loadNotificacoes();
   if(current==="detalhe"&&detailGroupId)renderGroupMembers(detailGroupId);
  }).catch(function(){});
@@ -4235,7 +4275,7 @@ function creatorLine(row){
 
 <script>
 /* ---------- início: sua semana real ---------- */
-var SHORTCUTS=[["mapa","Mapa ao vivo","Veja onde a comunidade está correndo agora — só aparece quem autorizar.","coral"],
+var SHORTCUTS=[["mapa","Mapa ao vivo","Quem está correndo agora e escolheu compartilhar com você — só durante o treino ou a sessão.","coral"],
  ["grupos","Grupos perto de você","Encontre um grupo na sua cidade ou crie o primeiro.","teal"],
  ["desafios","Desafios","Metas da comunidade com ranking dos treinos salvos de verdade.","sun"]];
 document.getElementById("home-shortcuts").innerHTML=SHORTCUTS.map(function(s){
@@ -4839,8 +4879,52 @@ function placeLabel(city,uf){
 function runnerPlace(r){return {city:cleanCity(r&&r.city),uf:cleanUf(r&&r.uf)}}
 var blockedHere={}; /* ocultar neste aparelho, só nesta sessão */
 var liveChannel=null, liveRunners=[], presenceReady=false;
+/* Compartilhamento só durante o uso: audiência escolhida pela pessoa
+   ("grupo" é o padrão, "todos" ou "ninguem") e uma sessão com prazo.
+   Fora de treino em andamento ou de sessão explicitamente iniciada,
+   nada é publicado; ao terminar, o compartilhamento é cortado.
+   Alcance honesto hoje: a filtragem "só meu grupo" é feita aqui, no
+   aplicativo de quem vê, conferindo os membros dos grupos em comum
+   (group_ids publicados por quem compartilha x meus grupos). A
+   presença trafega pelo canal privado, restrito a pessoas logadas.
+   PENDÊNCIA registrada: fechar o isolamento por grupo também no
+   servidor (política de presença por grupo) antes da divulgação
+   ampla — até lá, não prometemos isolamento no servidor além desta
+   filtragem no cliente. */
+var shareAudience="grupo", shareSession=null;
+var SHARE_SESSION_MS=2*60*60*1000;  /* sessão explícita: até 2 h */
+var SHARE_TREINO_MS=6*60*60*1000;   /* teto do treino: 6 h */
+var SHARE_PAUSE_MS=10*60*1000;      /* pausa longa: corta em 10 min */
+function myGroupIds(){
+ if(!currentUser)return [];
+ var seen={},out=[];
+ (DB.membros||[]).forEach(function(m){
+  if(m.usuario_id===currentUser.id&&!seen[String(m.grupo_id)]){
+   seen[String(m.grupo_id)]=true;out.push(String(m.grupo_id))}});
+ (DB.grupos||[]).forEach(function(g){
+  if(g.dono_id===currentUser.id&&!seen[String(g.id)]){
+   seen[String(g.id)]=true;out.push(String(g.id))}});
+ return out;
+}
+function shareAudienceLabel(a){
+ return a==="todos"?"todos os logados":a==="ninguem"?"ninguém":"só o seu grupo";
+}
+function runnerVisibleToMe(r){
+ if(!r)return false;
+ if(r.expires_at&&Date.now()>r.expires_at)return false;
+ if(currentUser&&r.user_id===currentUser.id)return true;
+ if(!currentUser)return false;
+ if(r.audience==="todos")return true;
+ if(r.audience==="grupo"){
+  var mine=myGroupIds();
+  var theirs=Array.isArray(r.group_ids)?r.group_ids.map(String):[];
+  return theirs.some(function(id){return mine.indexOf(id)>-1});
+ }
+ return false; /* "ninguem" ou registro antigo sem audiência: não exibir */
+}
 function visibleRunners(){
- return liveRunners.filter(function(r){return !blockedHere[r.user_id]});
+ return liveRunners.filter(function(r){
+  return !blockedHere[r.user_id]&&runnerVisibleToMe(r)});
 }
 function renderCityCounts(){
  var el=document.getElementById("region-list");
@@ -4859,8 +4943,8 @@ function renderCityCounts(){
   if(b.count!==a.count)return b.count-a.count;
   return placeLabel(a.city,a.uf).localeCompare(placeLabel(b.city,b.uf),"pt-BR")});
  if(!list.length){
-  el.innerHTML='<div class="city-empty">Ninguém compartilhando agora, então ainda não há cidade para mostrar. '+
-   'Entre ou crie sua conta e ligue o compartilhamento: sua cidade aparece aqui, com a quantidade de corredores nela.</div>';
+  el.innerHTML='<div class="city-empty">Ninguém visível para você agora, então ainda não há cidade para mostrar. '+
+   'Inicie um treino ou uma sessão de compartilhamento: sua cidade aparece aqui só enquanto durar.</div>';
   return;
  }
  var html=list.map(function(g){
@@ -4879,6 +4963,43 @@ function renderCityCounts(){
  }
  el.innerHTML=html;
 }
+function senderGroupIds(uid){
+ var seen={},out=[];
+ (DB.membros||[]).forEach(function(m){
+  if(m.usuario_id===uid&&!seen[String(m.grupo_id)]){
+   seen[String(m.grupo_id)]=true;out.push(String(m.grupo_id))}});
+ (DB.grupos||[]).forEach(function(g){
+  if(g.dono_id===uid&&!seen[String(g.id)]){
+   seen[String(g.id)]=true;out.push(String(g.id))}});
+ return out;
+}
+/* Descarta registro fora do formato que o aplicativo publica: audiência
+   válida, prazo presente e dentro do teto, posição já arredondada,
+   grupos conferidos com a membresia real de quem publica e nome/foto
+   vindos do perfil cadastrado, não do payload. */
+function sanitizePresence(e){
+ var now=Date.now();
+ if(e.audience!=="grupo"&&e.audience!=="todos")return null;
+ if(typeof e.expires_at!=="number"||e.expires_at<=now||
+    e.expires_at>now+SHARE_TREINO_MS+60000)return null;
+ if(typeof e.updated_at!=="number"||e.updated_at>now+60000||
+    now-e.updated_at>180000)return null;
+ if(!isFinite(e.lat)||!isFinite(e.lng)||Math.abs(e.lat)>90||Math.abs(e.lng)>180)return null;
+ if(Math.abs(e.lat*100-Math.round(e.lat*100))>0.001||
+    Math.abs(e.lng*100-Math.round(e.lng*100))>0.001)return null;
+ var reais=senderGroupIds(e.user_id);
+ var claimed=Array.isArray(e.group_ids)?e.group_ids.map(String).slice(0,50):[];
+ var groups=claimed.filter(function(id){return reais.indexOf(id)>-1});
+ if(e.audience==="grupo"&&!groups.length)return null;
+ var perfil=(typeof perfilOf==="function")?perfilOf(e.user_id):null;
+ return {user_id:e.user_id,
+  name:perfil?perfil.name:"Corredor",
+  foto_url:perfil?perfil.avatar:null,
+  lat:e.lat,lng:e.lng,precision:"aprox",audience:e.audience,
+  group_ids:groups,session_kind:e.session_kind==="treino"?"treino":"sessao",
+  expires_at:e.expires_at,
+  city:cleanCity(e.city),uf:cleanUf(e.uf),updated_at:e.updated_at};
+}
 function collectPresence(){
  var byId={};
  if(liveChannel){
@@ -4890,8 +5011,10 @@ function collectPresence(){
        logado (canal privado): registro com identidade divergente da
        chave é descartado, nunca exibido como corredor real. */
     if(key!==e.user_id)return;
-    if(e.updated_at&&Date.now()-e.updated_at>180000)return;
-    if(!byId[e.user_id]||(e.updated_at||0)>(byId[e.user_id].updated_at||0))byId[e.user_id]=e;
+    var clean=sanitizePresence(e);
+    if(!clean)return;
+    if(!byId[clean.user_id]||clean.updated_at>(byId[clean.user_id].updated_at||0))
+     byId[clean.user_id]=clean;
    });
   });
  }
@@ -4899,7 +5022,10 @@ function collectPresence(){
   var p=profile(),c=roundedCoords();
   var mine=byId[currentUser.id];
   byId[currentUser.id]={user_id:currentUser.id,name:p.name,foto_url:p.avatar,
-   lat:c.lat,lng:c.lng,precision:precision,
+   lat:c.lat,lng:c.lng,precision:"aprox",audience:shareAudience,
+   group_ids:myGroupIds(),
+   session_kind:shareSession?shareSession.kind:"sessao",
+   expires_at:shareSession?shareSession.expiresAt:null,
    city:myPlace?myPlace.city:(mine?mine.city:null),
    uf:myPlace?myPlace.uf:(mine?mine.uf:""),
    updated_at:lastPosAt||Date.now()};
@@ -4919,7 +5045,7 @@ function renderLive(){
  var runners=visibleRunners(),n=runners.length;
  document.getElementById("hero-live").textContent=n;
  document.getElementById("map-live").textContent=n;
- var lab=n===1?"corredor compartilhando agora":"corredores compartilhando agora";
+ var lab=n===1?"corredor visível para você agora":"corredores visíveis para você agora";
  if(!presenceReady)lab="conectando ao mapa ao vivo…";
  document.getElementById("hero-live-lab").textContent=lab;
  document.getElementById("map-live-lab").textContent=lab;
@@ -4927,8 +5053,8 @@ function renderLive(){
  if(chip)chip.style.display=n?"none":"block";
  var el=document.getElementById("live-list");
  if(!n){
-  el.innerHTML='<p class="desc" style="padding:8px 0">Ninguém compartilhando neste momento. '+
-   'Entre ou crie sua conta, ligue o compartilhamento e seja a primeira pessoa no mapa.</p>';
+  el.innerHTML='<p class="desc" style="padding:8px 0">Ninguém compartilhando com você neste momento. '+
+   'Quem está em treino ou sessão ativa aparece aqui conforme a escolha de cada pessoa: só o grupo dela ou todos os logados.</p>';
  }else{
   el.innerHTML=runners.map(function(r,i){
    var me=currentUser&&r.user_id===currentUser.id;
@@ -4937,7 +5063,9 @@ function renderLive(){
     avatarHtml({name:r.name,avatar:r.foto_url})+
     '<div class="who"><b>'+esc(r.name||"Corredor")+(me?' <span class="tag violet">você</span>':"")+'</b>'+
     '<span>'+(p.city?esc(placeLabel(p.city,p.uf))+" · ":"")+
-    'Compartilhando '+(r.precision==="exata"?"ponto exato":"região aproximada")+' · '+timeAgo(r.updated_at)+'</span></div>'+
+    'Região aproximada · '+(me?("para "+shareAudienceLabel(r.audience)):
+      (r.audience==="grupo"?"mesmo grupo que você":"todos os logados"))+
+    ' · '+timeAgo(r.updated_at)+'</span></div>'+
     '<span class="dot"></span>'+
     (me?"":'<button class="del" data-hide-runner="'+esc(r.user_id)+'" aria-label="Ocultar '+esc(r.name||"corredor")+' neste aparelho">Ocultar</button>')+
     '</div>'}).join("");
@@ -5190,13 +5318,31 @@ window.addEventListener("online",function(){
  if(current==="mapa"&&mapFailed)retryMap();
 });
 
-/* ---------- compartilhar minha localização (real, com consentimento) ---------- */
+/* ---------- compartilhar minha localização (real, com consentimento) ----------
+   Só durante o uso: treino em andamento ou sessão explicitamente
+   iniciada, sempre com prazo. Terminou o treino (finalizar/cancelar),
+   pausou por muito tempo, saiu da conta, fechou o aplicativo ou o
+   prazo venceu: corta automaticamente, com aviso. Posição sempre
+   aproximada (arredondada no aparelho); não há ponto exato. */
 var sharing=false,precision="aprox";
 var watchId=null,lastPos=null,lastPosAt=0,lastTrackAt=0,lastTrackPos=null,shareError="",heartbeat=null;
 function roundedCoords(){
  if(!lastPos)return null;
- var f=precision==="aprox"?100:1000000;
- return {lat:Math.round(lastPos.lat*f)/f,lng:Math.round(lastPos.lng*f)/f};
+ return {lat:Math.round(lastPos.lat*100)/100,lng:Math.round(lastPos.lng*100)/100};
+}
+function shareExpiryLabel(){
+ if(!shareSession)return "";
+ try{return new Date(shareSession.expiresAt).toLocaleTimeString("pt-BR",
+  {hour:"2-digit",minute:"2-digit"})}catch(e){return ""}
+}
+function shareAudienceDesc(){
+ if(shareAudience==="ninguem")
+  return "<b>Ninguém vê você.</b> A gravação continua privada, só no seu histórico — é o modo mais seguro.";
+ if(shareAudience==="todos")
+  return "<b>Todos os logados</b> veem sua região aproximada enquanto o treino ou a sessão durar. Bom para ser descoberto por corredores da região.";
+ var n=myGroupIds().length;
+ return "<b>Só o seu grupo</b> (padrão): quem corre com você vê sua região aproximada durante o uso."+
+  (currentUser&&!n?" <b>Você ainda não participa de nenhum grupo</b>, então ninguém verá até entrar em um — ou escolha Todos logados.":"");
 }
 function fetchJson(url,ms){
  return new Promise(function(resolve,reject){
@@ -5253,28 +5399,37 @@ function identifyCity(){
 function paintShare(){
  document.querySelectorAll("#sw-share,.share-mirror").forEach(function(s){
    s.setAttribute("aria-checked",sharing?"true":"false")});
- var sw=document.getElementById("sw-precision");
- if(sw)sw.setAttribute("aria-checked",precision==="aprox"?"true":"false");
- document.querySelectorAll("#seg-precision button").forEach(function(b){
-   b.classList.toggle("on",b.dataset.v===precision)});
+ document.querySelectorAll(".seg-audience button[data-audience]").forEach(function(b){
+   var on=b.dataset.audience===shareAudience;
+   b.classList.toggle("on",on);
+   b.setAttribute("aria-pressed",on?"true":"false")});
+ document.querySelectorAll(".share-audience-desc").forEach(function(el){
+   el.innerHTML=shareAudienceDesc()});
  var st=document.getElementById("share-status");
  if(!st)return;
  if(shareError){st.innerHTML=shareError;return}
  if(sharing&&lastPos){
   st.innerHTML="Você está <b>no mapa ao vivo</b>"+
    (myPlace?" em <b>"+esc(placeLabel(myPlace.city,myPlace.uf))+"</b>":" (identificando sua cidade…)")+
-   " ("+(precision==="aprox"?"região aproximada":"ponto exato")+
-   "), atualizado "+timeAgo(lastPosAt)+". Desligue a qualquer momento — some na hora e o GPS para.";
+   " (região aproximada, para <b>"+esc(shareAudienceLabel(shareAudience))+"</b>), atualizado "+
+   timeAgo(lastPosAt)+". "+
+   (shareSession&&shareSession.kind==="treino"
+     ?"Vale só neste treino: ao finalizar ou cancelar, o compartilhamento é encerrado automaticamente."
+     :"Sessão temporária: expira às <b>"+esc(shareExpiryLabel())+"</b> ou antes, se você desligar, sair ou fechar o aplicativo.");
  }else if(sharing){
-  st.innerHTML="Pedindo sua localização ao aparelho… autorize o GPS para aparecer no mapa.";
+  st.innerHTML="Pedindo sua localização ao aparelho… autorize o GPS para aparecer no mapa, para <b>"+
+   esc(shareAudienceLabel(shareAudience))+"</b>, só durante o uso.";
+ }else if(shareAudience==="ninguem"){
+  st.innerHTML="Você está invisível no mapa — <b>ninguém</b> vê sua localização. A gravação do treino continua privada.";
  }else if(currentUser){
-  st.innerHTML="Você está invisível no mapa. Ligue o compartilhamento quando for correr.";
+  st.innerHTML="Você está invisível no mapa. Inicie uma sessão aqui ou ligue na gravação, durante a corrida — terminou, corta automaticamente.";
  }else{
-  st.innerHTML="Você está invisível no mapa. Entre ou crie sua conta e ligue o compartilhamento para aparecer.";
+  st.innerHTML="Você está invisível no mapa. Entre ou crie sua conta e inicie o compartilhamento só quando for correr ou caminhar.";
  }
 }
 function trackPresence(force){
- if(!sharing||!liveChannel||!currentUser||!lastPos)return;
+ if(!sharing||shareAudience==="ninguem"||!liveChannel||!currentUser||!lastPos)return;
+ if(checkShareExpiry())return;
  var now=Date.now(),c=roundedCoords();
  var moved=!lastTrackPos||Math.abs(c.lat-lastTrackPos.lat)>0.0002||
            Math.abs(c.lng-lastTrackPos.lng)>0.0002;
@@ -5282,11 +5437,16 @@ function trackPresence(force){
  lastTrackAt=now;lastTrackPos=c;
  var p=profile();
  liveChannel.track({user_id:p.id,name:p.name,foto_url:p.avatar||null,
-   lat:c.lat,lng:c.lng,precision:precision,
+   lat:c.lat,lng:c.lng,precision:"aprox",audience:shareAudience,
+   group_ids:myGroupIds(),
+   session_kind:shareSession?shareSession.kind:"sessao",
+   expires_at:shareSession?shareSession.expiresAt:null,
    city:myPlace?myPlace.city:null,uf:myPlace?myPlace.uf:"",
    updated_at:now});
 }
 function onPosition(pos){
+ if(!sharing)return;
+ if(checkShareExpiry())return;
  lastPos={lat:pos.coords.latitude,lng:pos.coords.longitude};
  lastPosAt=Date.now();shareError="";
  identifyCity();
@@ -5294,38 +5454,54 @@ function onPosition(pos){
 }
 function onGeoError(err){
  var msg;
- if(err&&err.code===1)msg="<b>Permissão de localização negada.</b> Para aparecer no mapa, autorize o GPS nas configurações do navegador/aplicativo e ligue o compartilhamento de novo.";
+ if(err&&err.code===1)msg="<b>Permissão de localização negada.</b> Para aparecer no mapa, autorize o GPS nas configurações do navegador/aplicativo e inicie o compartilhamento de novo.";
  else if(err&&err.code===3)msg="<b>O GPS demorou para responder.</b> Tente de novo, de preferência a céu aberto.";
  else msg="<b>Não foi possível obter sua localização agora.</b> Confira se o GPS está ligado e tente de novo.";
  stopSharing(null);
  shareError=msg;paintShare();
- toast("Localização não compartilhada. Veja a explicação no cartão do mapa.");
+ toast("Compartilhamento encerrado: localização não obtida. Veja a explicação no cartão do mapa.");
 }
 function startWatch(){
  if(watchId!==null)navigator.geolocation.clearWatch(watchId);
  watchId=navigator.geolocation.watchPosition(onPosition,onGeoError,
-  {enableHighAccuracy:precision==="exata",maximumAge:5000,timeout:20000});
+  {enableHighAccuracy:false,maximumAge:5000,timeout:20000});
+}
+function recAtivo(){
+ return typeof rec!=="undefined"&&rec&&(rec.state==="recording"||rec.state==="paused");
 }
 function startSharing(){
+ if(shareAudience==="ninguem"){
+  toast("Você escolheu “Ninguém”: ninguém vê sua localização. Para compartilhar, escolha Só meu grupo ou Todos logados.");
+  paintShare();return;
+ }
  if(!currentUser){
-openAuth({reason:"Entre ou crie sua conta para aparecer no mapa ao vivo. Depois do login, ligue o compartilhamento."});
+  openAuth({reason:"Entre ou crie sua conta para aparecer no mapa ao vivo. Depois do login, inicie o compartilhamento só durante o treino ou a sessão."});
   return;
  }
  if(!navigator.geolocation){
   shareError="<b>Este aparelho/navegador não oferece geolocalização.</b> Tente pelo celular, com o GPS ligado.";
   paintShare();return;
  }
+ var now=Date.now(),treino=recAtivo();
+ shareSession={kind:treino?"treino":"sessao",startedAt:now,
+  expiresAt:now+(treino?SHARE_TREINO_MS:SHARE_SESSION_MS),
+  pausedAt:(treino&&rec.state==="paused")?now:null};
  shareError="";sharing=true;lastPos=null;lastTrackPos=null;
  myPlace=null;myPlaceKey="";myPlacePending=false;myPlaceAt=0;
  paintShare();startWatch();
  clearInterval(heartbeat);
- heartbeat=setInterval(function(){identifyCity();trackPresence(true)},30000);
- toast("Compartilhamento ligado. Você aparece no mapa enquanto estiver ativo.");
+ heartbeat=setInterval(function(){
+  if(checkShareExpiry())return;
+  identifyCity();trackPresence(true);paintShare();
+ },15000);
+ toast(treino
+  ?"Compartilhamento ligado neste treino, para "+shareAudienceLabel(shareAudience)+". Ao finalizar ou cancelar, ele é encerrado automaticamente."
+  :"Compartilhamento ligado nesta sessão, para "+shareAudienceLabel(shareAudience)+", até às "+shareExpiryLabel()+". Depois expira sozinho.");
  if(typeof recPaint==="function")recPaint();
 }
 function stopSharing(msg){
  var was=sharing;
- sharing=false;
+ sharing=false;shareSession=null;
  if(watchId!==null&&navigator.geolocation){navigator.geolocation.clearWatch(watchId);watchId=null}
  clearInterval(heartbeat);heartbeat=null;
  lastPos=null;lastTrackPos=null;
@@ -5335,28 +5511,82 @@ function stopSharing(msg){
  if(msg&&was)toast(msg);
  if(typeof recPaint==="function")recPaint();
 }
+/* Corte automático: prazo vencido, pausa longa ou treino que acabou
+   sem passar pelos botões. Retorna true se encerrou agora. */
+function checkShareExpiry(){
+ if(!sharing||!shareSession)return false;
+ var now=Date.now();
+ if(shareSession.kind==="treino"&&typeof rec!=="undefined"&&rec&&
+    rec.state!=="recording"&&rec.state!=="paused"){
+  stopSharing("Compartilhamento encerrado: o treino terminou. Você sumiu do mapa.");
+  return true;
+ }
+ if(shareSession.pausedAt&&now-shareSession.pausedAt>=SHARE_PAUSE_MS){
+  stopSharing("Compartilhamento encerrado automaticamente: o treino ficou pausado por mais de 10 minutos. Você sumiu do mapa.");
+  if(typeof recStatus==="function"&&typeof rec!=="undefined"&&rec&&rec.state==="paused")
+   recStatus("<b>Pausado.</b> O compartilhamento foi <b>encerrado automaticamente</b> após 10 minutos de pausa — você sumiu do mapa. Ao retomar, ligue de novo se quiser aparecer; a gravação continua privada até lá.");
+  return true;
+ }
+ if(now>=shareSession.expiresAt){
+  stopSharing("Compartilhamento encerrado automaticamente: o prazo da sessão terminou. Você sumiu do mapa.");
+  if(typeof recStatus==="function"&&typeof rec!=="undefined"&&rec&&
+     (rec.state==="recording"||rec.state==="paused"))
+   recStatus("<b>Compartilhamento encerrado automaticamente</b> pelo prazo da sessão — você sumiu do mapa. A gravação do treino continua privada; ligue de novo se quiser aparecer.");
+  return true;
+ }
+ return false;
+}
+/* Ligado antes e iniciou a corrida: a sessão vira "deste treino" e
+   morre junto com ele, sem ficar fixa para depois. */
+function bindSharingToTreino(){
+ if(!sharing)return;
+ var now=Date.now();
+ shareSession={kind:"treino",
+  startedAt:shareSession?shareSession.startedAt:now,
+  expiresAt:now+SHARE_TREINO_MS,pausedAt:null};
+ trackPresence(true);paintShare();
+ toast("Compartilhamento valendo só neste treino, para "+shareAudienceLabel(shareAudience)+". Terminou a corrida, ele é cortado.");
+}
+function shareTreinoPaused(){
+ if(sharing&&shareSession&&shareSession.kind==="treino")
+  shareSession.pausedAt=Date.now();
+}
+function shareTreinoResumed(){
+ if(!sharing)return;
+ if(checkShareExpiry())return;
+ if(shareSession)shareSession.pausedAt=null;
+ trackPresence(true);paintShare();
+}
+function endSharingForTreino(motivo){
+ if(sharing)stopSharing("Compartilhamento encerrado: "+motivo+" Você sumiu do mapa.");
+}
+function setShareAudience(v){
+ if(v!=="grupo"&&v!=="todos"&&v!=="ninguem")return;
+ shareAudience=v;
+ if(v==="ninguem"&&sharing){
+  stopSharing("Compartilhamento encerrado: você escolheu “Ninguém”. Você sumiu do mapa; a gravação, se houver, continua privada.");
+  return;
+ }
+ paintShare();
+ if(sharing){trackPresence(true);collectPresence();
+  toast("Agora quem vê você no mapa: "+shareAudienceLabel(v)+", só durante o uso.")}
+ if(typeof recPaint==="function")recPaint();
+}
 function toggleShare(){
- if(sharing)stopSharing("Compartilhamento desligado. Você sumiu do mapa.");
+ if(sharing)stopSharing("Compartilhamento encerrado. Você sumiu do mapa.");
  else startSharing();
 }
 document.getElementById("sw-share").addEventListener("click",toggleShare);
 document.querySelectorAll(".share-mirror").forEach(function(s){
  s.addEventListener("click",function(){toggleShare()})});
-function setPrecision(v){
- precision=v;paintShare();
- if(sharing){startWatch();trackPresence(true);collectPresence();
-  toast(v==="aprox"?"Agora você aparece só pela região aproximada.":
-                     "Agora você aparece com o ponto exato.")}
-}
-document.getElementById("seg-precision").addEventListener("click",function(e){
- var b=e.target.closest("button[data-v]");if(!b)return;
- setPrecision(b.dataset.v);
+document.addEventListener("click",function(e){
+ var b=e.target.closest&&e.target.closest(".seg-audience button[data-audience]");
+ if(b)setShareAudience(b.dataset.audience);
 });
-document.getElementById("sw-precision").addEventListener("click",function(){
- setPrecision(precision==="aprox"?"exata":"aprox");
-});
+/* Fechar o aplicativo/página corta na hora; o registro também tem
+   prazo (expires_at), então some da tela dos outros mesmo se o
+   aparelho desligar sem avisar. */
 window.addEventListener("pagehide",function(){stopSharing(null)});
-window.addEventListener("beforeunload",function(){stopSharing(null)});
 
 /* ---------- SOS real + baixar/apagar meus dados ---------- */
 document.getElementById("sos-btn").addEventListener("click",function(){
@@ -5503,7 +5733,7 @@ function performDeleteAccount(confirmBtn){
  confirmBtn.disabled=true;confirmBtn.textContent="Excluindo…";
  var cancelBtn=panel?panel.querySelector(".js-delete-cancel"):null;
  if(cancelBtn)cancelBtn.disabled=true;
- stopSharing(null);
+ stopSharing("Compartilhamento encerrado: você pediu a exclusão da conta.");
  /* Ordem importa: primeiro vínculos e confirmações, depois conteúdos
     e por fim o perfil interno. A conta de login em si só pode ser
     encerrada pelo responsável (sem chave administrativa no navegador),
@@ -6633,6 +6863,7 @@ function recPaceNow(){
 }
 function recStatus(msg){document.getElementById("rec-status").innerHTML=msg}
 function recPaint(){
+ if(typeof checkShareExpiry==="function")checkShareExpiry();
  var sec=recElapsedMs()/1000;
  document.getElementById("rec-timer").textContent=fmtClock(recElapsedMs());
  document.getElementById("rec-dist").textContent=fmtKm(rec.distM);
@@ -6657,9 +6888,14 @@ function recPaint(){
   return '<span class="split-chip">km '+(i+1)+' · '+fmtTime(sp)+'</span>'}).join("");
  var note=document.getElementById("rec-share-note");
  if(typeof sharing!=="undefined"&&sharing)
-  note.innerHTML="Compartilhamento no <b>mapa ao vivo ligado</b>: esta corrida também alimenta sua presença lá"+(typeof myPlace!=="undefined"&&myPlace?" ("+esc(placeLabel(myPlace.city,myPlace.uf))+")":"")+", na precisão que você escolheu.";
+  note.innerHTML="Compartilhamento <b>ligado só durante o uso</b>, para <b>"+
+   esc(shareAudienceLabel(shareAudience))+"</b>, com posição aproximada"+
+   (typeof myPlace!=="undefined"&&myPlace?" em "+esc(placeLabel(myPlace.city,myPlace.uf)):"")+
+   ". <b>Finalizar ou cancelar corta automaticamente</b> — nada fica fixo no mapa depois do treino.";
+ else if(typeof shareAudience!=="undefined"&&shareAudience==="ninguem")
+  note.innerHTML="Modo privado: <b>ninguém</b> vê sua localização. Gravar o percurso completo funciona igual, só no seu histórico.";
  else
-  note.innerHTML="Mapa ao vivo desligado: esta gravação fica só no seu histórico. Para aparecer para a comunidade, ligue o compartilhamento na tela Mapa ao vivo.";
+  note.innerHTML="Compartilhamento desligado: esta gravação fica só no seu histórico, mesmo gravando o percurso completo. Para aparecer durante o treino, ligue o interruptor acima — ele desliga sozinho ao terminar.";
  recPendingPanel();
  recActions();
  if(typeof recExportPanel==="function")recExportPanel();
@@ -6814,13 +7050,16 @@ function recStart(){
  rec.timerId=setInterval(recPaint,250);
  recPaint();
  toast("Corrida iniciada. Boa corrida!");
+ if(typeof bindSharingToTreino==="function")bindSharingToTreino();
 }
 function recPause(){
  if(rec.state!=="recording")return;
  rec.accumMs=recElapsedMs();rec.state="paused";rec.confirmDiscard=false;rec.shortFinish=false;
  if(rec.watchId!==null){navigator.geolocation.clearWatch(rec.watchId);rec.watchId=null}
  rec.lastAcc=null;rec.jumpCand=null;recWakeRelease();
- recStatus("<b>Pausado.</b> Cronômetro e GPS parados — o trecho da pausa não entra na distância. Toque em Retomar para continuar, ou em <b>Cancelar corrida</b> para encerrar sem registrar nada, qualquer que seja o percurso.");
+ if(typeof shareTreinoPaused==="function")shareTreinoPaused();
+ recStatus("<b>Pausado.</b> Cronômetro e GPS parados — o trecho da pausa não entra na distância. Toque em Retomar para continuar, ou em <b>Cancelar corrida</b> para encerrar sem registrar nada, qualquer que seja o percurso."+
+  (typeof sharing!=="undefined"&&sharing?" O compartilhamento continua por até <b>10 minutos de pausa</b>; depois disso é encerrado automaticamente.":""));
  recPaint();recRenderMap(true);
 }
 function recResume(){
@@ -6828,7 +7067,9 @@ function recResume(){
  rec.state="recording";rec.startStamp=Date.now();rec.confirmDiscard=false;rec.shortFinish=false;
  rec.lastAcc=null;rec.jumpCand=null;
  recStatus("<b>Gravando de novo.</b> Esperando o próximo ponto do GPS para continuar o trajeto.");
- recWatch();recWakeLock();recPaint();
+ recWatch();recWakeLock();
+ if(typeof shareTreinoResumed==="function")shareTreinoResumed();
+ recPaint();
 }
 function recRequestCancel(){
  if(rec.state!=="recording"&&rec.state!=="paused")return;
@@ -6846,6 +7087,7 @@ function recKeepRunning(){
 function recCancelRun(){
  if(rec.state!=="recording"&&rec.state!=="paused")return;
  recStopWatch();
+ if(typeof endSharingForTreino==="function")endSharingForTreino("a corrida foi cancelada.");
  if(rec.mapHandle){try{if(rec.mapHandle.remove)rec.mapHandle.remove();
    else if(rec.mapHandle.destroy)rec.mapHandle.destroy()}catch(e){}rec.mapHandle=null}
  rec.state="idle";rec.points=[];rec.distM=0;rec.splits=[];rec.nextSplitM=1000;
@@ -6857,7 +7099,7 @@ function recCancelRun(){
  document.getElementById("run-route-svg").style.display="none";
  var box=document.getElementById("run-map-box");box.style.height="";
  box.innerHTML='<div class="run-map-empty">Corrida cancelada. Seu trajeto aparece aqui na próxima corrida, desenhado no mapa em tempo real.</div>';
- recStatus("<b>Corrida cancelada.</b> Nada foi registrado — nem na sua conta, nem no histórico — e nenhum login foi pedido. Quando quiser, toque em Iniciar corrida.");
+ recStatus("<b>Corrida cancelada.</b> Nada foi registrado — nem na sua conta, nem no histórico —, nenhum login foi pedido e o <b>compartilhamento foi encerrado</b>. Quando quiser, toque em Iniciar corrida.");
  recPaint();
  toast("Corrida cancelada. Nada foi registrado.");
  var start=document.getElementById("rec-start");
@@ -6881,6 +7123,7 @@ function recFinish(){
   return;
  }
  recStopWatch();
+ if(typeof endSharingForTreino==="function")endSharingForTreino("a corrida terminou.");
  rec.state="finished";rec.accumMs=sec*1000;rec.confirmDiscard=false;rec.shortFinish=false;
  rec.discarded=false;rec.pendingRefused=false;rec.confirmDiscardPending=false;
  var d=rec.startedAt||new Date();
@@ -6889,7 +7132,7 @@ function recFinish(){
   origem:"gps",parciais:rec.splits.slice(),
   percurso:rec.points.map(function(p){return{lat:p.lat,lng:p.lng,t:Math.round(p.t)}})};
  recStatus("<b>Corrida finalizada:</b> "+fmtKm(rec.distM)+" km em "+fmtClock(sec*1000)+
-  ", pace médio "+fmtPace(sec/km)+" /km. "+
+  ", pace médio "+fmtPace(sec/km)+" /km. <b>Compartilhamento encerrado</b> — você sumiu do mapa. "+
   (currentUser?"Registrando na sua conta…":"Falta só o login para registrar."));
  recPaint();recRenderMap(true);
  saveWorkout(row,function(ok,err){
@@ -6913,7 +7156,9 @@ function recFinish(){
 function recOnErr(err){
  if(rec.state!=="recording")return;
  if(err&&err.code===1){
-  recStopWatch();rec.state="idle";rec.accumMs=0;rec.points=[];rec.distM=0;rec.splits=[];
+  recStopWatch();
+  if(typeof endSharingForTreino==="function")endSharingForTreino("a gravação foi interrompida.");
+  rec.state="idle";rec.accumMs=0;rec.points=[];rec.distM=0;rec.splits=[];
   recStatus("<b>Permissão de localização negada.</b> Sem GPS não dá para gravar automático. Autorize a localização nas configurações do navegador/aplicativo e toque em Iniciar corrida de novo — ou use o registro manual abaixo.");
   toast("Permissão de GPS negada. Veja a explicação no gravador.");
   recPaint();return;
@@ -6922,6 +7167,7 @@ function recOnErr(err){
 }
 function recFeedPresence(lat,lng){
  if(typeof sharing==="undefined"||!sharing)return;
+ if(typeof checkShareExpiry==="function"&&checkShareExpiry())return;
  lastPos={lat:lat,lng:lng};lastPosAt=Date.now();
  if(typeof identifyCity==="function")identifyCity();
  if(typeof trackPresence==="function")trackPresence(false);
