@@ -1060,6 +1060,37 @@ html[data-theme="dark"] .theme-btn .ic-moon{display:none}
 .theme-seg button.on{background:var(--coral);color:#fff;box-shadow:0 4px 12px rgba(109,40,217,.3)}
 html[data-theme="dark"] .theme-seg button.on{background:var(--sun);color:#2a1454;box-shadow:none}
 .theme-card .desc{color:var(--muted);font-weight:600;line-height:1.55;margin-top:12px}
+/* ===== navegação inferior: página atual bem destacada =====
+   Quem está na página vê de relance onde está: ícone e texto em roxo forte
+   (lilás claro no noturno), pílula lilás atrás do ícone e barrinha amarela
+   no topo do botão. Telas secundárias (mapa, rotas, música, segurança…)
+   destacam o Perfil, de onde elas abrem; detalhe de grupo destaca Grupos.
+   O Gravar mantém o círculo amarelo e ganha anel roxo quando está ativo. */
+.bottom-nav{--nav-on:#5b21b6;--nav-pill:#ede9fe;--nav-ring:#c4b5fd}
+@media(prefers-color-scheme:dark){.bottom-nav{--nav-on:#e9d5ff;--nav-pill:#3b1478;--nav-ring:#7c3aed}}
+html[data-theme="light"] .bottom-nav{--nav-on:#5b21b6;--nav-pill:#ede9fe;--nav-ring:#c4b5fd}
+html[data-theme="dark"] .bottom-nav{--nav-on:#e9d5ff;--nav-pill:#3b1478;--nav-ring:#7c3aed}
+.bottom-nav button{transition:color .2s ease}
+.bottom-nav .nav-ico{display:grid;place-items:center;width:56px;max-width:92%;height:32px;
+ border-radius:999px;transition:background-color .2s ease,box-shadow .2s ease}
+.bottom-nav button.on,html[data-theme="dark"] .bottom-nav button.on{
+ color:var(--nav-on);font-weight:900}
+.bottom-nav button.on .nav-ico{background:var(--nav-pill);
+ box-shadow:inset 0 0 0 1.5px var(--nav-ring)}
+.bottom-nav button:not(.record)::after{content:"";position:absolute;top:0;left:50%;
+ width:30px;height:4px;border-radius:0 0 4px 4px;background:var(--sun);
+ transform:translateX(-50%) scaleX(0);transition:transform .2s ease}
+.bottom-nav button:not(.record).on::after{transform:translateX(-50%) scaleX(1)}
+.bottom-nav button.record .rec-circle{transition:background-color .2s ease,box-shadow .2s ease,transform .2s ease}
+.bottom-nav button.record.on .rec-circle{background:#f5b800;transform:scale(1.05);
+ box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--nav-on),0 8px 20px rgba(255,201,20,.55)}
+@media(hover:hover){.bottom-nav button:not(.on):hover{color:var(--ink)}
+ .bottom-nav button:not(.on):hover .nav-ico{background:var(--bg2)}}
+.bottom-nav button:focus-visible{outline:3px solid var(--sun);outline-offset:-3px;border-radius:14px}
+@media(prefers-reduced-motion:reduce){
+ .bottom-nav button,.bottom-nav .nav-ico,.bottom-nav button:not(.record)::after,
+ .bottom-nav button.record .rec-circle{transition:none}
+ .bottom-nav button.record.on .rec-circle{transform:none}}
 @media(min-width:900px) and (max-width:1180px){
  nav.desk button{padding:8px 6px;font-size:.8rem}.top-in{gap:8px}}
 @media(max-width:560px){.top-in{gap:8px}.theme-btn{width:40px;height:40px}.bell-btn{width:40px;height:40px}}
@@ -2592,10 +2623,20 @@ var current="inicio", detailReturn="inicio";
 function go(v){
  current=v;
  document.querySelectorAll(".view").forEach(function(s){s.classList.toggle("on",s.id==="view-"+v)});
- document.querySelectorAll("#desk-nav button").forEach(function(b){b.classList.toggle("on",b.dataset.go===v)});
+ document.querySelectorAll("#desk-nav button").forEach(function(b){
+  var on=b.dataset.go===v;
+  b.classList.toggle("on",on);
+  if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+ /* destaque da barra inferior: a própria página quando ela está na barra;
+    detalhe de grupo destaca Grupos; as demais telas secundárias (mapa,
+    rotas, música, segurança…) destacam o Perfil, de onde elas abrem */
+ var navAtivo=["inicio","grupos","treinos","desafios","perfil"].indexOf(v)>-1?v
+  :(v==="detalhe"&&detailReturn==="grupos"?"grupos":"perfil");
  document.querySelectorAll("#bottom-row button").forEach(function(b){
-  var main=["inicio","grupos","treinos","desafios","perfil"].indexOf(v)>-1;
-  b.classList.toggle("on", main? b.dataset.go===v : b.dataset.go==="perfil")});
+  var on=b.dataset.go===navAtivo;
+  b.classList.toggle("on",on);
+  if(on)b.setAttribute("aria-current",b.dataset.go===v?"page":"true");
+  else b.removeAttribute("aria-current")});
  document.getElementById("more-sheet").classList.remove("on");
  if(v==="mapa") initMap();
  if(v==="notificacoes"&&typeof loadNotificacoes==="function")loadNotificacoes();
@@ -2618,15 +2659,15 @@ function openCreate(type){
 }
 var desk=document.getElementById("desk-nav");
 VIEWS.forEach(function(v){var b=document.createElement("button");b.textContent=v[1];b.dataset.go=v[0];
- if(v[0]==="inicio")b.classList.add("on");desk.appendChild(b)});
+ if(v[0]==="inicio"){b.classList.add("on");b.setAttribute("aria-current","page")}desk.appendChild(b)});
 var bottomMain=[["inicio","Início"],["grupos","Grupos"],["treinos","Gravar"],["desafios","Desafios"],["perfil","Perfil"]];
 var brow=document.getElementById("bottom-row");
 bottomMain.forEach(function(v){var b=document.createElement("button");
  if(v[0]==="treinos"){b.classList.add("record");b.setAttribute("aria-label","Gravar corrida");
   b.innerHTML='<span class="rec-circle">'+icon("treinos")+'</span><span>'+v[1]+'</span>'}
- else b.innerHTML=icon(v[0])+"<span>"+v[1]+"</span>";
+ else b.innerHTML='<span class="nav-ico">'+icon(v[0])+'</span><span>'+v[1]+"</span>";
  b.dataset.go=v[0];
- if(v[0]==="inicio")b.classList.add("on");
+ if(v[0]==="inicio"){b.classList.add("on");b.setAttribute("aria-current","page")}
  brow.appendChild(b)});
 var sheet=document.getElementById("more-sheet");
 [["mapa","Mapa ao vivo"],["rotas","Rotas seguras"],["ritmo","Calculadora de ritmo"],["musica","Música para correr"],["treinos","Meus treinos"],
