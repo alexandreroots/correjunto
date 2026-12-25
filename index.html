@@ -1509,6 +1509,58 @@ body.playlist-open{overflow:hidden}
       </div>
     </div>
 
+    <div class="sec-head"><div><h2>Segurança e proteção dos dados</h2>
+      <p>Quais proteções o CorreJunto usa hoje — na aplicação, na hospedagem, no banco de dados e na sua conta — e o que está previsto para evoluir. Não publicamos detalhes internos que possam facilitar ataques.</p></div></div>
+
+    <div class="grid c2">
+      <div class="card">
+        <span class="tag teal">Aplicação, hospedagem e banco</span>
+        <h3>Conexão e armazenamento protegidos</h3>
+        <ul class="never" style="padding-left:20px;margin:12px 0 0">
+          <li><b>Conexão criptografada (HTTPS):</b> os dados viajam protegidos entre o seu aparelho e o servidor.</li>
+          <li><b>Hospedagem na Vercel:</b> é quem entrega o aplicativo no seu navegador, com a infraestrutura e as atualizações de segurança do provedor.</li>
+          <li><b>Banco de dados Supabase, na região de São Paulo:</b> onde ficam conta, perfil, treinos e conteúdos.</li>
+          <li><b>Controle de acesso por linha (RLS):</b> regras no próprio banco fazem cada pessoa acessar só os próprios dados privados — treinos e trajetos são só seus. Conteúdos públicos (grupos, rotas, desafios e provas) podem ser lidos pela comunidade, mas só o dono logado cria, altera ou exclui o que é dele.</li>
+          <li><b>Backups e atualizações dos provedores</b> e acesso administrativo limitado a quem mantém o projeto, com dever de sigilo.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <span class="tag violet">Sua conta</span>
+        <h3>Senha protegida e MFA</h3>
+        <ul class="never" style="padding-left:20px;margin:12px 0 0">
+          <li><b>Sua senha nunca fica guardada em texto aberto</b> nem é vista pelo CorreJunto: na conta própria, ela fica protegida (hash) no provedor de autenticação.</li>
+          <li><b>Login com o Google</b> acontece na tela oficial do Google, com a proteção da sua conta Google — recomendamos manter a verificação em duas etapas ativada lá também. Sua senha do Google nunca passa pelo CorreJunto.</li>
+          <li><b>MFA opcional para conta própria:</b> quem entra com e-mail e senha pode ativar a verificação em duas etapas por aplicativo autenticador (código de 6 dígitos) no cartão “Sua conta e seus dados”, acima. <b>Recomendamos ativar</b>: mesmo que alguém descubra sua senha, não entra sem o código do seu aparelho.</li>
+          <li>Nunca compartilhe senha nem código de verificação com ninguém — nem com quem se disser do CorreJunto.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <span class="tag coral">Anonimização e minimização</span>
+        <h3>Só o necessário, pelo menor tempo</h3>
+        <ul class="never" style="padding-left:20px;margin:12px 0 0">
+          <li><b>Contador de acessos anonimizado:</b> “pessoas no CorreJunto agora” usa um identificador aleatório e temporário por aba, sem nome, e-mail ou localização, e nada fica gravado.</li>
+          <li><b>Localização ao vivo só com o seu consentimento</b>, enquanto estiver ligada, aproximada por padrão e <b>temporária</b>: desligou ou fechou a página, o ponto some e não vira histórico.</li>
+          <li><b>Playlists de música só no seu aparelho:</b> nome e link não são enviados para a conta nem para o servidor.</li>
+          <li><b>Minimização:</b> coletamos só os dados necessários para o aplicativo funcionar — sem endereço de casa, documentos, dados bancários ou de saúde — e não vendemos dados nem usamos para publicidade comportamental.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <span class="tag sun">Seus direitos e o futuro</span>
+        <h3>Controle, incidente e melhorias</h3>
+        <ul class="never" style="padding-left:20px;margin:12px 0 0">
+          <li><b>Registro de aceite:</b> guardamos a versão dos Termos e da Política que você aceitou e a data, para comprovar sua ciência.</li>
+          <li><b>Portabilidade e exclusão:</b> você baixa seus dados em JSON e seus treinos em GPX e pode solicitar a exclusão da conta e dos dados pelo perfil, conforme a Política de Privacidade.</li>
+          <li><b>Plano de resposta a incidente:</b> se houver incidente com risco ou dano relevante, comunicaremos a ANPD e as pessoas afetadas quando exigido pela LGPD e pela regulamentação da ANPD, com as medidas adotadas e como se proteger.</li>
+          <li><b>Melhorias futuras previstas:</b> fechar ainda mais a política de presença no servidor, captcha contra abuso automatizado e, se um dia houver notificação push, fazê-la de forma segura e só com o seu consentimento.</li>
+        </ul>
+        <p class="desc" style="margin-top:12px"><b>Nenhum sistema é 100% seguro e não prometemos segurança absoluta.</b> O compromisso é manter essas proteções, evoluir com o projeto e ser transparente se algo acontecer.</p>
+        <div class="card-foot"><button class="btn small ghost" data-go="privacidade">Ler a Política de Privacidade (LGPD)</button></div>
+      </div>
+    </div>
+
     <details class="tech">
       <summary>Por baixo do capô (resumo técnico)</summary>
       <ul>
@@ -1585,14 +1637,14 @@ body.playlist-open{overflow:hidden}
       <h3>6. Com quem os dados são compartilhados</h3>
       <ul>
         <li><b>Comunidade do CorreJunto:</b> seu nome, foto e o conteúdo que você publicar (grupos, rotas, desafios, provas, treinos marcados) são públicos no aplicativo. Membros dos seus grupos veem seu nome e foto e suas confirmações de presença. Sua posição ao vivo só aparece enquanto você compartilhar. Seus treinos e percursos salvos são privados.</li>
-        <li><b>Supabase:</b> provedor de banco de dados, autenticação e tempo real onde os dados do CorreJunto ficam armazenados, com regras de acesso por usuário (RLS). Atua como operador, seguindo nossas instruções.</li>
-        <li><b>Vercel:</b> provedor de hospedagem que entrega o aplicativo no seu navegador. Atua como operador.</li>
+        <li><b>Supabase:</b> provedor de banco de dados, autenticação e tempo real onde os dados do CorreJunto ficam armazenados — banco principal na <b>região de São Paulo</b> — com controle de acesso por linha (RLS), para cada pessoa acessar só os próprios dados privados. Atua como operador, seguindo nossas instruções.</li>
+        <li><b>Vercel:</b> provedor de hospedagem que entrega o aplicativo no seu navegador por conexão criptografada (HTTPS). Atua como operador.</li>
         <li><b>Google:</b> se você escolher entrar com o Google, ele processa seu login na tela oficial dele e nos envia nome, e-mail e foto, conforme a política de privacidade do Google.</li>
         <li><b>Serviços de mapas:</b> para identificar sua cidade no mapa ao vivo, coordenadas arredondadas (sem o ponto exato, na precisão aproximada) são consultadas em serviços de geocodificação baseados no OpenStreetMap.</li>
         <li><b>Spotify, Deezer e outros serviços de música:</b> só quando você toca num botão para abrir uma playlist ou música; aí vale a política do serviço escolhido. O CorreJunto não recebe seus dados de escuta.</li>
         <li><b>Autoridades:</b> somente se houver obrigação legal ou ordem válida.</li>
       </ul>
-      <p><b>Transferência internacional:</b> Supabase, Vercel e Google podem armazenar ou processar dados em servidores fora do Brasil. Quando isso acontece, a transferência deve se apoiar nas hipóteses do art. 33 da LGPD — por exemplo, cláusulas contratuais e compromissos de proteção de dados do provedor, ou o seu consentimento específico no login com o Google. Não transferimos seus dados para venda ou publicidade em nenhum país.</p>
+      <p><b>Transferência internacional:</b> embora o banco principal fique na região de São Paulo, Supabase, Vercel e Google podem armazenar ou processar alguns dados em servidores fora do Brasil. Quando isso acontece, a transferência deve se apoiar nas hipóteses do art. 33 da LGPD — por exemplo, cláusulas contratuais e compromissos de proteção de dados do provedor, ou o seu consentimento específico no login com o Google. Não transferimos seus dados para venda ou publicidade em nenhum país.</p>
 
       <h3>7. Por quanto tempo guardamos</h3>
       <ul>
@@ -1618,9 +1670,19 @@ body.playlist-open{overflow:hidden}
       </ul>
       <p>Para pedidos que não estiverem nos botões do aplicativo, use o canal do encarregado indicado na seção 1. Podemos pedir uma confirmação de identidade proporcional ao pedido, para não entregar seus dados a outra pessoa. Respondemos de forma simplificada e imediata quando possível; pedidos que exigirem declaração completa são atendidos em até <b>15 dias corridos</b>.</p>
 
-      <h3>9. Segurança</h3>
-      <p>Adotamos medidas técnicas e administrativas proporcionais ao tamanho do projeto: dados em trânsito criptografados entre seu aparelho e o servidor; regras de acesso no banco (RLS) para que só o dono altere ou exclua o que criou e para que treinos e trajetos sejam privados; senhas protegidas por hash no provedor de autenticação; MFA opcional por aplicativo autenticador; e acesso administrativo limitado a quem mantém o projeto, com dever de sigilo. <b>Nenhum sistema é 100% seguro e não prometemos segurança absoluta.</b></p>
-      <p><b>Incidente de segurança:</b> se ocorrer um incidente que possa acarretar risco ou dano relevante aos titulares — por exemplo, acesso não autorizado a dados da conta —, comunicaremos a ANPD e os titulares afetados nos prazos e na forma da regulamentação da ANPD, informando a natureza dos dados, as medidas adotadas e como você pode se proteger. Se você suspeitar de acesso indevido à sua conta, troque a senha, ative o MFA e avise pelo canal do encarregado.</p>
+      <h3>9. Segurança e proteção dos dados</h3>
+      <p>Conforme o art. 46 da LGPD, adotamos medidas técnicas e administrativas proporcionais ao tamanho do projeto para proteger seus dados contra acessos não autorizados e situações acidentais ou ilícitas de destruição, perda, alteração, comunicação ou difusão. Em linguagem simples, são estas as proteções de hoje — sem publicar detalhes internos que possam facilitar ataques:</p>
+      <ul>
+        <li><b>Na aplicação e na conexão:</b> o CorreJunto é entregue por <b>conexão criptografada (HTTPS)</b>, de modo que os dados viajam protegidos entre o seu aparelho e o servidor. Só coletamos o necessário para o aplicativo funcionar (<b>minimização</b>): sem endereço de casa, documentos, dados bancários ou de saúde, sem venda de dados e sem publicidade comportamental.</li>
+        <li><b>Na hospedagem:</b> o aplicativo é hospedado na <b>Vercel</b>, com a infraestrutura, os backups e as atualizações de segurança do provedor.</li>
+        <li><b>No banco de dados:</b> os dados ficam no <b>Supabase, na região de São Paulo</b>, com <b>controle de acesso por linha (RLS)</b>: regras no próprio banco fazem cada pessoa acessar só os próprios dados privados — treinos e trajetos são só seus — e só o dono logado cria, altera ou exclui o conteúdo que publicou. O acesso administrativo é limitado a quem mantém o projeto, com dever de sigilo, e contamos com os backups e as atualizações do provedor.</li>
+        <li><b>Na sua conta:</b> sua senha <b>nunca fica guardada em texto aberto</b> nem é vista pelo CorreJunto; na conta própria, ela fica protegida (hash) no provedor de autenticação. No <b>login com o Google</b>, a autenticação acontece na tela oficial dele, com a proteção da sua conta Google, e sua senha do Google nunca passa pelo CorreJunto. Para a conta própria, oferecemos <b>MFA opcional por aplicativo autenticador</b> (verificação em duas etapas com código de 6 dígitos), ativável na tela de Segurança — <b>recomendamos ativar</b>, assim como manter a verificação em duas etapas na sua conta Google.</li>
+        <li><b>Anonimização e dados temporários:</b> o contador de pessoas no aplicativo é <b>anonimizado</b> (identificador aleatório e temporário por aba, sem nome, e-mail ou localização, sem gravação). A <b>localização ao vivo só aparece com o seu consentimento</b>, enquanto estiver ligada, aproximada por padrão e de forma temporária, sem virar histórico. Suas <b>playlists de música ficam só no seu aparelho</b> e não são enviadas para a conta nem para o servidor.</li>
+        <li><b>Registro e controle:</b> guardamos a <b>versão dos Termos e desta política que você aceitou e a data do aceite</b>. Você pode baixar seus dados (JSON) e treinos (GPX) — <b>portabilidade</b> — e solicitar a <b>exclusão da conta e dos dados</b> pelo perfil, nos prazos da seção 7.</li>
+      </ul>
+      <p><b>Nenhum sistema é 100% seguro e não prometemos segurança absoluta.</b> O compromisso é manter essas medidas, revisá-las conforme o projeto cresce e ser transparente se algo acontecer.</p>
+      <p><b>Plano de resposta a incidente:</b> se ocorrer um incidente de segurança que possa acarretar risco ou dano relevante aos titulares — por exemplo, acesso não autorizado a dados da conta —, adotaremos medidas para conter e remediar o ocorrido e comunicaremos a <b>ANPD e os titulares afetados</b> nos prazos e na forma da regulamentação da ANPD (art. 48 da LGPD), informando a natureza dos dados envolvidos, as medidas adotadas e como você pode se proteger. Se você suspeitar de acesso indevido à sua conta, troque a senha, ative o MFA e avise pelo canal do encarregado.</p>
+      <p><b>Melhorias futuras previstas:</b> fechar ainda mais a política de presença no servidor (para ninguém forjar presença no mapa ou no contador), captcha contra abuso automatizado e, se um dia houver notificação push no celular, implementá-la de forma segura e somente com o seu consentimento específico. Quando uma melhoria mudar o tratamento dos seus dados, esta política será atualizada conforme a seção 11.</p>
 
       <h3>10. Crianças e adolescentes</h3>
       <p>O CorreJunto é voltado a pessoas maiores de 18 anos. Crianças e adolescentes <b>somente com consentimento específico e em destaque de pelo menos um dos pais ou responsável legal</b> (art. 14 da LGPD), com acompanhamento do responsável, no melhor interesse do menor e com o mínimo de dados necessário. Menores nunca devem compartilhar localização ao vivo sem essa supervisão. Se identificarmos conta de menor sem esse consentimento, poderemos suspender a conta e apagar os dados.</p>
