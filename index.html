@@ -413,6 +413,16 @@ border-radius:999px;padding:10px 14px;font-weight:800;font-size:.88rem;box-shado
 .btn.rec-start:hover{background:var(--coral-d)}
 .btn.rec-finish{background:var(--navy)}
 .btn.rec-ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.btn.rec-cancel{flex:1 1 100%;background:var(--pink-bg);color:#b42318;border:1.5px solid var(--coral);box-shadow:none}
+.btn.rec-cancel:hover{background:var(--pink-bg);border-color:var(--coral-d)}
+@media(prefers-color-scheme:dark){.btn.rec-cancel{color:#ffb59f}}
+.rec-cancel-confirm{flex:1 1 100%;background:var(--pink-bg);border:1.5px solid var(--coral);
+border-radius:16px;padding:16px}
+.rec-cancel-q{font-size:1.08rem;font-weight:800;line-height:1.45;margin:0 0 12px}
+.rec-cancel-actions{display:flex;gap:10px;flex-wrap:wrap}
+.rec-cancel-actions .btn{flex:1 1 150px;justify-content:center;min-height:54px;border-radius:999px}
+.btn.rec-cancel-yes{background:var(--coral-d);color:#fff;box-shadow:none}
+.btn.rec-cancel-yes:hover{background:var(--coral-d)}
 .rec-status{background:var(--bg2);margin:14px 20px 0}
 .recorder #rec-share-note{padding:0 20px 18px}
 /* perfil */
@@ -831,7 +841,7 @@ body.auth-open{overflow:hidden}
   <!-- TREINOS -->
   <section class="view" id="view-treinos">
     <div class="sec-head"><div><h2>Gravar corrida</h2>
-      <p>Toque em <b>Iniciar corrida</b>: cronômetro, distância, ritmo e trajeto no mapa, gravados automaticamente. <b>Gravar funciona sem login</b> — ao finalizar, pedimos o login — conta no aplicativo ou Google — só para registrar o treino na sua conta.</p></div></div>
+      <p>Toque em <b>Iniciar corrida</b>: cronômetro, distância, ritmo e trajeto no mapa, gravados automaticamente. <b>Gravar funciona sem login</b> — ao finalizar, pedimos o login — conta no aplicativo ou Google — só para registrar o treino na sua conta. Começou e mudou de ideia? <b>Pode cancelar em qualquer momento</b>, mesmo com poucos metros ou segundos — nada fica registrado.</p></div></div>
 
     <div class="card recorder" id="recorder">
       <div class="rec-head">
@@ -4810,7 +4820,7 @@ var rec={state:"idle",watchId:null,timerId:null,startStamp:0,accumMs:0,
  points:[],distM:0,splits:[],nextSplitM:1000,lastSplitSec:0,
  lastAcc:null,jumpCand:null,gpsAcc:null,lastFixAt:0,confirmDiscard:false,
  mapHandle:null,mapAt:0,mapFailed:false,wakeLock:null,startedAt:null,saveFailed:false,
- discarded:false,pendingRefused:false,confirmDiscardPending:false};
+ discarded:false,pendingRefused:false,confirmDiscardPending:false,shortFinish:false};
 function recElapsedMs(){
  return rec.accumMs+(rec.state==="recording"?Date.now()-rec.startStamp:0);
 }
@@ -4914,7 +4924,7 @@ var recActionsKey="";
 function recActions(){
  var hasPending=(typeof pendingWorkout!=="undefined"&&pendingWorkout)?"1":"0";
  var key=[rec.state,rec.confirmDiscard,rec.saveFailed,rec.discarded,rec.pendingRefused,
-  rec.confirmDiscardPending,currentUser?"1":"0",hasPending].join("|");
+  rec.confirmDiscardPending,rec.shortFinish,currentUser?"1":"0",hasPending].join("|");
  if(key===recActionsKey)return;
  recActionsKey=key;
  var box=document.getElementById("rec-actions"),html="";
@@ -4940,13 +4950,31 @@ function recActions(){
        '<button class="btn rec-finish" id="rec-finish">■ Finalizar</button>';
  }
  if(rec.state==="recording"||rec.state==="paused"){
-  html+='<button class="btn rec-ghost" id="rec-discard" style="flex:0 1 auto">'+
-   (rec.confirmDiscard?"Confirmar descarte?":"Descartar")+'</button>';
+  if(rec.shortFinish){
+   html+='<div class="rec-cancel-confirm" role="alertdialog" aria-label="Percurso muito curto para registrar">'+
+    '<p class="rec-cancel-q">Percurso muito curto para registrar ('+fmtKm(rec.distM)+' km em '+
+    fmtClock(recElapsedMs())+'). Quer cancelar sem registrar nada, ou continuar correndo?</p>'+
+    '<div class="rec-cancel-actions">'+
+    '<button class="btn rec-cancel-yes" id="rec-short-cancel" type="button">Cancelar corrida</button>'+
+    '<button class="btn rec-ghost" id="rec-short-keep" type="button">Continuar correndo</button>'+
+    '</div></div>';
+  }else if(rec.confirmDiscard){
+   html+='<div class="rec-cancel-confirm" role="alertdialog" aria-label="Confirmar cancelamento da corrida">'+
+    '<p class="rec-cancel-q">Cancelar esta corrida? Ela não será registrada.</p>'+
+    '<div class="rec-cancel-actions">'+
+    '<button class="btn rec-cancel-yes" id="rec-cancel-yes" type="button">Cancelar corrida</button>'+
+    '<button class="btn rec-ghost" id="rec-cancel-keep" type="button">Continuar correndo</button>'+
+    '</div></div>';
+  }else{
+   html+='<button class="btn rec-cancel" id="rec-cancel" type="button">✕ Cancelar corrida</button>';
+  }
  }
  box.innerHTML=html;
  var on=function(id,fn){var b=document.getElementById(id);if(b)b.addEventListener("click",fn)};
  on("rec-start",recStart);on("rec-pause",recPause);on("rec-resume",recResume);
- on("rec-finish",recFinish);on("rec-discard",recDiscard);
+ on("rec-finish",recFinish);on("rec-cancel",recRequestCancel);
+ on("rec-cancel-yes",recCancelRun);on("rec-cancel-keep",recKeepRunning);
+ on("rec-short-cancel",recCancelRun);on("rec-short-keep",recKeepRunning);
  on("rec-retry-save",function(){maybeSavePending()});
  on("rec-refuse-login",function(){
   rec.pendingRefused=true;rec.confirmDiscardPending=false;recActionsKey="";
@@ -4993,11 +5021,11 @@ function recStart(){
  rec.lastSplitSec=0;rec.lastAcc=null;rec.jumpCand=null;rec.gpsAcc=null;
  rec.accumMs=0;rec.startStamp=Date.now();rec.startedAt=new Date();
  rec.confirmDiscard=false;rec.mapFailed=false;rec.mapAt=0;rec.saveFailed=false;
- rec.discarded=false;rec.pendingRefused=false;rec.confirmDiscardPending=false;
+ rec.discarded=false;rec.pendingRefused=false;rec.confirmDiscardPending=false;rec.shortFinish=false;
  document.getElementById("run-route-svg").style.display="none";
  var box=document.getElementById("run-map-box");box.style.height="";
  box.innerHTML='<div class="run-map-empty">Procurando sua posição… autorize o GPS e, se puder, fique a céu aberto.</div>';
- recStatus("<b>Gravando.</b> Cronômetro rodando e trajeto sendo desenhado. Mantenha a tela ligada — com ela desligada o navegador pode pausar o GPS."+
+ recStatus("<b>Gravando.</b> Pode cancelar em qualquer momento, mesmo com poucos metros ou segundos, no botão <b>Cancelar corrida</b> — nada fica registrado. Cronômetro rodando e trajeto sendo desenhado. Mantenha a tela ligada — com ela desligada o navegador pode pausar o GPS."+
   (currentUser?" Ao finalizar, o treino é registrado automaticamente na sua conta.":
    " Você está sem login e pode gravar assim mesmo: ao finalizar, pediremos o login — conta no aplicativo ou Google — para registrar o treino, sem perder os dados desta corrida."));
  recWatch();recWakeLock();
@@ -5008,31 +5036,51 @@ function recStart(){
 }
 function recPause(){
  if(rec.state!=="recording")return;
- rec.accumMs=recElapsedMs();rec.state="paused";rec.confirmDiscard=false;
+ rec.accumMs=recElapsedMs();rec.state="paused";rec.confirmDiscard=false;rec.shortFinish=false;
  if(rec.watchId!==null){navigator.geolocation.clearWatch(rec.watchId);rec.watchId=null}
  rec.lastAcc=null;rec.jumpCand=null;recWakeRelease();
- recStatus("<b>Pausado.</b> Cronômetro e GPS parados — o trecho da pausa não entra na distância. Toque em Retomar para continuar.");
+ recStatus("<b>Pausado.</b> Cronômetro e GPS parados — o trecho da pausa não entra na distância. Toque em Retomar para continuar, ou em <b>Cancelar corrida</b> para encerrar sem registrar nada, qualquer que seja o percurso.");
  recPaint();recRenderMap(true);
 }
 function recResume(){
  if(rec.state!=="paused")return;
- rec.state="recording";rec.startStamp=Date.now();rec.confirmDiscard=false;
+ rec.state="recording";rec.startStamp=Date.now();rec.confirmDiscard=false;rec.shortFinish=false;
  rec.lastAcc=null;rec.jumpCand=null;
  recStatus("<b>Gravando de novo.</b> Esperando o próximo ponto do GPS para continuar o trajeto.");
  recWatch();recWakeLock();recPaint();
 }
-function recDiscard(){
- if(!rec.confirmDiscard){rec.confirmDiscard=true;recActions();
-  toast("Toque de novo em Confirmar descarte para apagar esta gravação.");return}
+function recRequestCancel(){
+ if(rec.state!=="recording"&&rec.state!=="paused")return;
+ /* A gravação continua enquanto a confirmação está aberta: escolher
+    "Continuar correndo" não perde tempo nem distância. */
+ rec.confirmDiscard=true;rec.shortFinish=false;recActions();
+ var keep=document.getElementById("rec-cancel-keep");
+ if(keep)keep.focus();
+}
+function recKeepRunning(){
+ rec.confirmDiscard=false;rec.shortFinish=false;recActions();
+ var b=document.getElementById("rec-cancel");
+ if(b)b.focus();
+}
+function recCancelRun(){
+ if(rec.state!=="recording"&&rec.state!=="paused")return;
  recStopWatch();
- rec.state="idle";rec.points=[];rec.distM=0;rec.splits=[];rec.accumMs=0;
- rec.gpsAcc=null;rec.confirmDiscard=false;rec.saveFailed=false;
- rec.discarded=false;rec.pendingRefused=false;rec.confirmDiscardPending=false;
+ if(rec.mapHandle){try{if(rec.mapHandle.remove)rec.mapHandle.remove();
+   else if(rec.mapHandle.destroy)rec.mapHandle.destroy()}catch(e){}rec.mapHandle=null}
+ rec.state="idle";rec.points=[];rec.distM=0;rec.splits=[];rec.nextSplitM=1000;
+ rec.lastSplitSec=0;rec.lastAcc=null;rec.jumpCand=null;rec.gpsAcc=null;rec.lastFixAt=0;
+ rec.accumMs=0;rec.startStamp=0;rec.startedAt=null;rec.mapAt=0;rec.mapFailed=false;
+ rec.confirmDiscard=false;rec.saveFailed=false;
+ rec.discarded=false;rec.pendingRefused=false;rec.confirmDiscardPending=false;rec.shortFinish=false;
+ if(typeof clearPending==="function")clearPending();
  document.getElementById("run-route-svg").style.display="none";
  var box=document.getElementById("run-map-box");box.style.height="";
- box.innerHTML='<div class="run-map-empty">Gravação descartada. Seu trajeto aparece aqui na próxima corrida.</div>';
- recStatus("Gravação descartada, nada foi salvo. Quando quiser, toque em Iniciar corrida.");
+ box.innerHTML='<div class="run-map-empty">Corrida cancelada. Seu trajeto aparece aqui na próxima corrida, desenhado no mapa em tempo real.</div>';
+ recStatus("<b>Corrida cancelada.</b> Nada foi registrado — nem na sua conta, nem no histórico — e nenhum login foi pedido. Quando quiser, toque em Iniciar corrida.");
  recPaint();
+ toast("Corrida cancelada. Nada foi registrado.");
+ var start=document.getElementById("rec-start");
+ if(start)start.focus();
 }
 function recStopWatch(){
  if(rec.watchId!==null&&navigator.geolocation)navigator.geolocation.clearWatch(rec.watchId);
@@ -5042,12 +5090,17 @@ function recFinish(){
  if(rec.state!=="recording"&&rec.state!=="paused")return;
  var sec=recElapsedMs()/1000,km=rec.distM/1000;
  if(km<0.05||sec<10){
-  recStatus("<b>Percurso ainda muito curto para salvar</b> ("+fmtKm(rec.distM)+" km). Continue correndo um pouco mais — ou descarte a gravação.");
-  toast("Percurso muito curto para salvar ainda.");
+  /* Curto demais para registrar nunca prende a pessoa na gravação:
+     oferece cancelar (qualquer percurso, inclusive zero) ou continuar. */
+  rec.shortFinish=true;rec.confirmDiscard=false;recActions();
+  recStatus("<b>Percurso muito curto para registrar</b> ("+fmtKm(rec.distM)+" km em "+fmtClock(sec*1000)+
+   "). Você pode <b>cancelar agora</b>, sem registrar nada, ou <b>continuar correndo</b> — a gravação segue aberta enquanto decide.");
+  var keep=document.getElementById("rec-short-keep");
+  if(keep)keep.focus();
   return;
  }
  recStopWatch();
- rec.state="finished";rec.accumMs=sec*1000;rec.confirmDiscard=false;
+ rec.state="finished";rec.accumMs=sec*1000;rec.confirmDiscard=false;rec.shortFinish=false;
  rec.discarded=false;rec.pendingRefused=false;rec.confirmDiscardPending=false;
  var d=rec.startedAt||new Date();
  var iso=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
