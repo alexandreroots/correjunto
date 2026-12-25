@@ -551,6 +551,8 @@ body.auth-open{overflow:hidden}
 .auth-msg.success{background:var(--teal-bg)}
 .auth-msg.info{background:var(--violet-bg)}
 .auth-msg .btn{margin-top:10px}
+.captcha-slot{margin:14px 0 4px;display:flex;justify-content:center;min-height:0}
+.captcha-slot[hidden]{display:none!important}
 .auth-legal{color:var(--muted);font-size:.86rem;font-weight:600;line-height:1.55;margin-top:14px;text-align:center}
 .auth-legal-links{display:flex;gap:4px 14px;flex-wrap:wrap;justify-content:center;margin-top:14px;
   color:var(--muted);font-size:.88rem;font-weight:700;line-height:1.5;text-align:center}
@@ -1757,9 +1759,9 @@ html[data-theme="dark"] .bottom-nav{--nav-on:#e9d5ff;--nav-pill:#3b1478;--nav-ri
           <li><b>Expiração:</b> sessão iniciada fora da gravação dura no máximo 2 horas; no treino, o limite é o fim do treino (teto de 6 horas).</li>
           <li><b>Sempre aproximada:</b> só a região, arredondada no aparelho antes de enviar — nunca o ponto exato.</li>
         </ul>
-        <p class="desc" style="margin-top:12px"><b>Alcance real hoje:</b> “Só meu grupo” é filtrado pelo aplicativo de quem vê, usando os membros dos grupos em comum, e a presença trafega por canal restrito a pessoas logadas. Fechar esse isolamento também no servidor é pendência registrada antes da divulgação ampla; não prometemos isolamento no servidor além do que o aplicativo garante hoje.</p>
+        <p class="desc" style="margin-top:12px"><b>Alcance real hoje:</b> a presença trafega por <b>canal privado, restrito a pessoas logadas</b>, com a identidade de quem compartilha amarrada à conta — registro que não bate com a conta é ignorado pelo aplicativo de quem vê. “Só meu grupo” é filtrado pelo aplicativo de quem vê, usando os membros dos grupos em comum. Fechar esse isolamento por grupo também no servidor é pendência registrada antes da divulgação ampla; <b>não prometemos isolamento absoluto no servidor</b> além do canal privado e do que o aplicativo garante hoje. Se esse alcance não te basta, escolha “Ninguém”.</p>
         <p class="desc" style="margin-top:12px">E o aplicativo <b>nunca mostra onde você mora</b> nem a sua rotina: nada de revelar o endereço de casa ou os horários em que você costuma sair.</p>
-        <p class="desc" style="margin-top:12px">O contador no topo — “pessoas no CorreJunto agora” — é outra coisa: ele conta só <b>quantas pessoas estão com o aplicativo aberto</b>, com ou sem login, sem nome e sem localização. Estar contada ali não coloca ninguém no mapa: no mapa, só aparece quem está em treino ou sessão ativa e escolheu compartilhar com você.</p>
+        <p class="desc" style="margin-top:12px">O contador no topo — “pessoas no CorreJunto agora” — é outra coisa: ele conta só <b>quantas pessoas estão com o aplicativo aberto</b>, com ou sem login, por um canal privado e anônimo, sem nome, sem conta e sem localização. Estar contada ali não coloca ninguém no mapa: no mapa, só aparece quem está logado, em treino ou sessão ativa, e escolheu compartilhar com você. Sem login, ninguém vê corredores no mapa nem compartilha localização.</p>
         <div class="card-foot"><button class="btn small ghost" data-go="mapa">Abrir o mapa ao vivo</button></div>
       </div>
 
@@ -1801,6 +1803,26 @@ html[data-theme="dark"] .bottom-nav{--nav-on:#e9d5ff;--nav-pill:#3b1478;--nav-ri
             <button class="btn small ghost js-delete-cancel">Cancelar</button>
           </div>
         </div>
+        <div class="mfa-box" id="change-pass-box">
+          <span class="tag violet">Trocar senha</span>
+          <h3>Troque sua senha confirmando a atual</h3>
+          <p class="desc" id="change-pass-note">Entre com sua conta de e-mail e senha para trocar a senha aqui, confirmando a senha atual.</p>
+          <form id="change-pass-form" novalidate hidden>
+            <div class="field" style="margin-top:14px"><label for="cp-current">Senha atual</label>
+              <div class="pw-wrap"><input id="cp-current" type="password" autocomplete="current-password" placeholder="Sua senha de hoje">
+              <button type="button" class="pw-toggle" data-pw-toggle="cp-current" aria-pressed="false">Mostrar</button></div></div>
+            <div class="field"><label for="cp-new">Nova senha</label>
+              <div class="pw-wrap"><input id="cp-new" type="password" autocomplete="new-password" placeholder="Pelo menos 8 caracteres, com letras e números">
+              <button type="button" class="pw-toggle" data-pw-toggle="cp-new" aria-pressed="false">Mostrar</button></div></div>
+            <div class="field"><label for="cp-new2">Repita a nova senha</label>
+              <div class="pw-wrap"><input id="cp-new2" type="password" autocomplete="new-password" placeholder="Digite a senha nova de novo">
+              <button type="button" class="pw-toggle" data-pw-toggle="cp-new2" aria-pressed="false">Mostrar</button></div></div>
+            <div class="captcha-slot" data-captcha-slot="trocar-senha" hidden></div>
+            <div class="mfa-msg" id="change-pass-msg" role="alert" hidden></div>
+            <button class="btn auth-submit" type="submit" id="change-pass-submit" style="margin-top:14px">Trocar minha senha</button>
+            <p class="desc" style="margin-top:10px">Ao trocar, encerramos as sessões da sua conta nos outros aparelhos. Esqueceu a senha atual? Use “Esqueci minha senha” na tela de entrada — o link de recuperação dispensa a senha atual.</p>
+          </form>
+        </div>
         <div class="mfa-box" id="mfa-box"></div>
         <h3 style="margin-top:20px">O que nunca faremos</h3>
         <ul class="never" style="padding-left:20px;margin:10px 0 0">
@@ -1839,6 +1861,8 @@ html[data-theme="dark"] .bottom-nav{--nav-on:#e9d5ff;--nav-pill:#3b1478;--nav-ri
           <li><b>Sua senha nunca fica guardada em texto aberto</b> nem é vista pelo CorreJunto: na conta própria, ela fica protegida (hash) no provedor de autenticação.</li>
           <li><b>Login com o Google</b> acontece na tela oficial do Google, com a proteção da sua conta Google — recomendamos manter a verificação em duas etapas ativada lá também. Sua senha do Google nunca passa pelo CorreJunto.</li>
           <li><b>MFA opcional para conta própria:</b> quem entra com e-mail e senha pode ativar a verificação em duas etapas por aplicativo autenticador (código de 6 dígitos) no cartão “Sua conta e seus dados”, acima. <b>Recomendamos ativar</b>: mesmo que alguém descubra sua senha, não entra sem o código do seu aparelho.</li>
+          <li><b>Trocar a senha pede a senha atual:</b> quem está logado com e-mail e senha troca a senha no cartão “Sua conta e seus dados”, acima, confirmando a senha de hoje — e as sessões nos outros aparelhos são encerradas. Pelo link “Esqueci minha senha”, a prova é o e-mail, sem pedir a senha esquecida.</li>
+          <li><b>Proteção contra robôs (captcha) preparada</b> no entrar, criar conta e recuperar senha, para ser ativada no servidor junto com o aplicativo quando o abuso automatizado aparecer — sem travar quem usa de verdade.</li>
           <li>Nunca compartilhe senha nem código de verificação com ninguém — nem com quem se disser do CorreJunto.</li>
         </ul>
       </div>
@@ -1847,7 +1871,8 @@ html[data-theme="dark"] .bottom-nav{--nav-on:#e9d5ff;--nav-pill:#3b1478;--nav-ri
         <span class="tag coral">Anonimização e minimização</span>
         <h3>Só o necessário, pelo menor tempo</h3>
         <ul class="never" style="padding-left:20px;margin:12px 0 0">
-          <li><b>Contador de acessos anonimizado:</b> “pessoas no CorreJunto agora” usa um identificador aleatório e temporário por aba, sem nome, e-mail ou localização, e nada fica gravado.</li>
+          <li><b>Contador de acessos anonimizado:</b> “pessoas no CorreJunto agora” usa um canal privado com um identificador aleatório e temporário por aba, sem nome, e-mail, conta ou localização, e nada fica gravado.</li>
+          <li><b>Mapa ao vivo em canal privado:</b> só pessoas logadas entram; a presença de cada corredor é amarrada à conta dele e registros com identidade divergente são ignorados. Nome, foto e cidade exibidos são conferidos e limpos antes de aparecer.</li>
           <li><b>Localização ao vivo só durante o uso</b>, com o seu consentimento, sempre aproximada e <b>temporária</b>: terminou ou cancelou a corrida, pausou por mais de 10 minutos, saiu da conta, fechou o aplicativo ou venceu o prazo da sessão (2 horas fora do treino), o compartilhamento é cortado automaticamente e não vira histórico.</li>
           <li><b>Playlists de música só no seu aparelho:</b> nome e link não são enviados para a conta nem para o servidor.</li>
           <li><b>Minimização:</b> coletamos só os dados necessários para o aplicativo funcionar — sem endereço de casa, documentos, dados bancários ou de saúde — e não vendemos dados nem usamos para publicidade comportamental.</li>
@@ -1861,7 +1886,7 @@ html[data-theme="dark"] .bottom-nav{--nav-on:#e9d5ff;--nav-pill:#3b1478;--nav-ri
           <li><b>Registro de aceite:</b> guardamos a versão dos Termos e da Política que você aceitou e a data, para comprovar sua ciência.</li>
           <li><b>Portabilidade e exclusão:</b> você baixa seus dados em JSON e seus treinos em GPX e pode solicitar a exclusão da conta e dos dados pelo perfil, conforme a Política de Privacidade.</li>
           <li><b>Plano de resposta a incidente:</b> se houver incidente com risco ou dano relevante, comunicaremos a ANPD e as pessoas afetadas quando exigido pela LGPD e pela regulamentação da ANPD, com as medidas adotadas e como se proteger.</li>
-          <li><b>Melhorias futuras previstas:</b> fechar a política de presença <b>no servidor</b> — inclusive o isolamento “só meu grupo” também no servidor, hoje filtrado no aplicativo de quem vê —, captcha contra abuso automatizado e, se um dia houver notificação push, fazê-la de forma segura e só com o seu consentimento.</li>
+          <li><b>Melhorias futuras previstas:</b> fechar o isolamento “só meu grupo” também <b>no servidor</b> (hoje o canal é privado e restrito a logados, e a filtragem por grupo é feita no aplicativo de quem vê), ativar o captcha já preparado no aplicativo junto com o servidor e, se um dia houver notificação push, fazê-la de forma segura e só com o seu consentimento.</li>
         </ul>
         <p class="desc" style="margin-top:12px"><b>Nenhum sistema é 100% seguro e não prometemos segurança absoluta.</b> O compromisso é manter essas proteções, evoluir com o projeto e ser transparente se algo acontecer.</p>
         <div class="card-foot"><button class="btn small ghost" data-go="privacidade">Ler a Política de Privacidade (LGPD)</button></div>
@@ -1874,8 +1899,9 @@ html[data-theme="dark"] .bottom-nav{--nav-on:#e9d5ff;--nav-pill:#3b1478;--nav-ri
         <li><b>Login com conta no aplicativo ou Google</b> via Supabase Auth: com o Google, a autenticação acontece na tela oficial dele; com e-mail e senha, a senha é verificada pelo provedor de autenticação e nunca fica guardada no aplicativo. Contas de e-mail e senha podem ativar <b>MFA opcional por aplicativo autenticador (TOTP)</b> na tela de Segurança; quem entra com o Google conta com a proteção da própria conta Google.</li>
         <li><b>Regras de acesso no banco (RLS):</b> grupos, rotas, desafios, provas e perfis são públicos para leitura; criar, alterar e excluir só o dono logado. Seus treinos e trajetos só você lê e altera.</li>
         <li><b>Criptografia em trânsito:</b> os dados viajam protegidos entre o celular e o servidor.</li>
-        <li><b>Presença efêmera e com prazo:</b> a posição do mapa ao vivo vive só no canal em tempo real, durante o treino ou a sessão iniciada, com prazo de expiração no próprio registro. Finalizou ou cancelou a corrida, pausou por mais de 10 minutos, desligou, saiu, fechou a página ou venceu o prazo: o ponto some e nada fica gravado como histórico de localização. O contador de pessoas no aplicativo usa um canal separado, com um id aleatório temporário por aba, sem nome nem localização, só para mostrar quantas pessoas estão com o CorreJunto aberto.</li>
-        <li><b>Consentimento na hora e audiência:</b> compartilhar exige login, o seu toque no botão e a escolha de quem vê — <b>só meu grupo (padrão), todos logados ou ninguém</b> — com o aviso do que aparece. A filtragem por grupo é feita no aplicativo de quem vê, conferindo os membros em comum; o isolamento por grupo no servidor é pendência registrada.</li>
+        <li><b>Presença efêmera, privada e com prazo:</b> a posição do mapa ao vivo vive só num canal em tempo real <b>privado</b>, que só pessoas logadas acessam, durante o treino ou a sessão iniciada, com prazo de expiração no próprio registro. A chave de presença é o id da conta e o registro publicado traz esse mesmo id: quem recebe ignora qualquer presença cujo id não bata com a chave, e nome, foto e cidade são sanitizados antes de exibir. Finalizou ou cancelou a corrida, pausou por mais de 10 minutos, desligou, saiu, fechou a página ou venceu o prazo: o ponto some e nada fica gravado como histórico de localização. O contador de pessoas no aplicativo usa outro canal privado, com um id aleatório temporário por aba e nenhum dado pessoal, só para mostrar quantas pessoas estão com o CorreJunto aberto.</li>
+        <li><b>Consentimento na hora e audiência:</b> compartilhar exige login, o seu toque no botão e a escolha de quem vê — <b>só meu grupo (padrão), todos logados ou ninguém</b> — com o aviso do que aparece. A filtragem por grupo é feita no aplicativo de quem vê, conferindo os membros em comum e a membresia real de quem publica; o isolamento por grupo também no servidor é pendência registrada, sem promessa de isolamento absoluto além do canal privado.</li>
+        <li><b>Conta:</b> trocar a senha logado pede a senha atual e encerra as sessões nos outros aparelhos; o captcha anti-robô está preparado no entrar, criar conta e recuperar senha, aguardando ativação conjunta no servidor para não quebrar o login de ninguém.</li>
         <li><b>Localização sempre aproximada:</b> a posição é arredondada no aparelho antes de enviar; não existe opção de ponto exato no mapa ao vivo. Para identificar sua cidade, só coordenadas arredondadas são consultadas no serviço de mapas.</li>
       </ul>
     </details>
@@ -1886,7 +1912,7 @@ html[data-theme="dark"] .bottom-nav{--nav-on:#e9d5ff;--nav-pill:#3b1478;--nav-ri
     <button class="back-btn" data-go="seguranca">← Voltar</button>
     <div class="legal">
       <h2>Política de Privacidade do CorreJunto</h2>
-      <p class="updated">Última atualização: 25 de dezembro de 2026 · Versão 2026-12-25.2</p>
+      <p class="updated">Última atualização: 25 de dezembro de 2026 · Versão 2026-12-25.3</p>
       <p style="margin-top:14px">Esta política explica, em linguagem simples, quais dados o CorreJunto guarda, para que usa, com quem compartilha e quais são os seus direitos, conforme a Lei Geral de Proteção de Dados Pessoais (LGPD, Lei nº 13.709/2018). Você pode ler esta política e os <button class="back-btn" style="padding:0;min-height:0" data-go="termos">Termos de Uso</button> sem criar conta.</p>
 
       <div class="summary">
@@ -1916,8 +1942,8 @@ html[data-theme="dark"] .bottom-nav{--nav-on:#e9d5ff;--nav-pill:#3b1478;--nav-ri
       <h3>3. Dados temporários e dados que ficam só no seu aparelho</h3>
       <ul>
         <li><b>Localização ao vivo — só durante o uso:</b> somente quando você, logado, liga o compartilhamento durante uma corrida/caminhada gravada ou inicia explicitamente uma sessão no mapa, com o seu toque de consentimento e a escolha de quem pode ver: <b>só meu grupo (padrão), todos logados ou ninguém</b> (neste último caso, nada é compartilhado e a gravação segue privada). Nesse caso, seu nome, foto, cidade/região e <b>posição sempre aproximada</b> (arredondada no aparelho antes de enviar; não há ponto exato) aparecem para a audiência escolhida, apenas enquanto o treino ou a sessão estiver ativo. <b>O compartilhamento é encerrado automaticamente</b> — com aviso na tela — ao finalizar ou cancelar a corrida, ao pausar o treino por mais de 10 minutos, ao sair da conta, ao fechar o aplicativo/página e ao vencer o prazo da sessão (até 2 horas fora do treino; no treino, o limite é o fim dele, com teto de 6 horas). Ele não fica ligado nem fixo para a próxima corrida. <b>Não guardamos histórico da sua localização ao vivo.</b></li>
-        <li><b>Alcance real da opção “só meu grupo” hoje:</b> a filtragem é aplicada pelo aplicativo de quem está vendo, conferindo os membros dos grupos em comum a partir dos identificadores de grupo publicados junto da presença temporária; a presença trafega por canal em tempo real restrito a pessoas logadas. <b>Não prometemos isolamento por grupo no servidor além disso</b>: fechar essa política também no servidor é pendência registrada para antes da divulgação ampla. Se esse alcance não te basta, escolha “Ninguém”.</li>
-        <li><b>Contador de acessos:</b> para mostrar quantas pessoas estão com o aplicativo aberto (“pessoas no CorreJunto agora”), cada aba entra num canal em tempo real com um identificador aleatório temporário, com ou sem login. Não enviamos nome, e-mail nem localização nessa contagem e nada fica gravado: fechou a aba, a contagem diminui.</li>
+        <li><b>Alcance real da opção “só meu grupo” hoje:</b> a presença trafega por <b>canal em tempo real privado, restrito a pessoas logadas</b>, com a chave de presença igual ao id da conta de quem compartilha e o mesmo id no registro publicado — o aplicativo de quem vê ignora qualquer presença cujo id não bata com a chave, confere os grupos publicados com a membresia real e sanitiza nome, foto e cidade antes de exibir. A filtragem “só meu grupo” é aplicada pelo aplicativo de quem está vendo, conferindo os membros dos grupos em comum. <b>Não prometemos isolamento por grupo no servidor além do canal privado e dessa filtragem</b>: fechar essa política também no servidor é pendência registrada para antes da divulgação ampla. Se esse alcance não te basta, escolha “Ninguém”.</li>
+        <li><b>Contador de acessos:</b> para mostrar quantas pessoas estão com o aplicativo aberto (“pessoas no CorreJunto agora”), cada aba entra num <b>canal em tempo real privado</b> com um identificador aleatório temporário, com ou sem login, publicando nenhum dado pessoal. Não enviamos nome, e-mail, id de conta nem localização nessa contagem e nada fica gravado: fechou a aba, a contagem diminui.</li>
         <li><b>Playlists de música:</b> as playlists que você salva em “Minhas playlists” (nome e link) ficam <b>só neste aparelho</b>, no armazenamento local do navegador. Não são enviadas para a sua conta nem para o servidor, e você pode excluir qualquer uma na própria seção.</li>
         <li><b>Cookies e armazenamento local:</b> usamos apenas armazenamento essencial no seu aparelho — o token de sessão que mantém seu login, suas playlists de música, sua preferência de tema (dia, noturno ou automático), o registro de que você já aceitou os termos ao entrar com o Google e, só nesta aba, um treino concluído aguardando registro. Não usamos cookies de publicidade, de rastreamento comportamental nem de redes sociais. Você pode apagar esses dados nas configurações do navegador; ao fazer isso, precisará entrar de novo e suas playlists salvas neste aparelho serão perdidas.</li>
       </ul>
@@ -1944,7 +1970,7 @@ html[data-theme="dark"] .bottom-nav{--nav-on:#e9d5ff;--nav-pill:#3b1478;--nav-ri
 
       <h3>6. Com quem os dados são compartilhados</h3>
       <ul>
-        <li><b>Comunidade do CorreJunto:</b> seu nome, foto e o conteúdo que você publicar (grupos, rotas, desafios, provas, treinos marcados) são públicos no aplicativo. Membros dos seus grupos veem seu nome e foto e suas confirmações de presença. Sua posição ao vivo, aproximada, só aparece durante o treino ou a sessão e para a audiência que você escolher (só seu grupo, todos logados ou ninguém), com a filtragem por grupo aplicada no aplicativo de quem vê, conforme a seção 3. Seus treinos e percursos salvos são privados.</li>
+        <li><b>Comunidade do CorreJunto:</b> seu nome, foto e o conteúdo que você publicar (grupos, rotas, desafios, provas, treinos marcados) são públicos no aplicativo. Membros dos seus grupos veem seu nome e foto e suas confirmações de presença. Sua posição ao vivo, aproximada, só aparece durante o treino ou a sessão e para a audiência que você escolher (só seu grupo, todos logados ou ninguém), por canal privado restrito a pessoas logadas, com a filtragem por grupo aplicada no aplicativo de quem vê, conforme a seção 3. Seus treinos e percursos salvos são privados.</li>
         <li><b>Supabase:</b> provedor de banco de dados, autenticação e tempo real onde os dados do CorreJunto ficam armazenados — banco principal na <b>região de São Paulo</b> — com controle de acesso por linha (RLS), para cada pessoa acessar só os próprios dados privados. Atua como operador, seguindo nossas instruções.</li>
         <li><b>Vercel:</b> provedor de hospedagem que entrega o aplicativo no seu navegador por conexão criptografada (HTTPS). Atua como operador.</li>
         <li><b>Google:</b> se você escolher entrar com o Google, ele processa seu login na tela oficial dele e nos envia nome, e-mail e foto, conforme a política de privacidade do Google.</li>
@@ -1984,13 +2010,13 @@ html[data-theme="dark"] .bottom-nav{--nav-on:#e9d5ff;--nav-pill:#3b1478;--nav-ri
         <li><b>Na aplicação e na conexão:</b> o CorreJunto é entregue por <b>conexão criptografada (HTTPS)</b>, de modo que os dados viajam protegidos entre o seu aparelho e o servidor. Só coletamos o necessário para o aplicativo funcionar (<b>minimização</b>): sem endereço de casa, documentos, dados bancários ou de saúde, sem venda de dados e sem publicidade comportamental.</li>
         <li><b>Na hospedagem:</b> o aplicativo é hospedado na <b>Vercel</b>, com a infraestrutura, os backups e as atualizações de segurança do provedor.</li>
         <li><b>No banco de dados:</b> os dados ficam no <b>Supabase, na região de São Paulo</b>, com <b>controle de acesso por linha (RLS)</b>: regras no próprio banco fazem cada pessoa acessar só os próprios dados privados — treinos e trajetos são só seus — e só o dono logado cria, altera ou exclui o conteúdo que publicou. O acesso administrativo é limitado a quem mantém o projeto, com dever de sigilo, e contamos com os backups e as atualizações do provedor.</li>
-        <li><b>Na sua conta:</b> sua senha <b>nunca fica guardada em texto aberto</b> nem é vista pelo CorreJunto; na conta própria, ela fica protegida (hash) no provedor de autenticação. No <b>login com o Google</b>, a autenticação acontece na tela oficial dele, com a proteção da sua conta Google, e sua senha do Google nunca passa pelo CorreJunto. Para a conta própria, oferecemos <b>MFA opcional por aplicativo autenticador</b> (verificação em duas etapas com código de 6 dígitos), ativável na tela de Segurança — <b>recomendamos ativar</b>, assim como manter a verificação em duas etapas na sua conta Google.</li>
-        <li><b>Anonimização e dados temporários:</b> o contador de pessoas no aplicativo é <b>anonimizado</b> (identificador aleatório e temporário por aba, sem nome, e-mail ou localização, sem gravação). A <b>localização ao vivo só aparece durante o uso, com o seu consentimento</b>, sempre aproximada, para a audiência escolhida e de forma temporária com expiração automática, sem virar histórico. Suas <b>playlists de música ficam só no seu aparelho</b> e não são enviadas para a conta nem para o servidor.</li>
+        <li><b>Na sua conta:</b> sua senha <b>nunca fica guardada em texto aberto</b> nem é vista pelo CorreJunto; na conta própria, ela fica protegida (hash) no provedor de autenticação. No <b>login com o Google</b>, a autenticação acontece na tela oficial dele, com a proteção da sua conta Google, e sua senha do Google nunca passa pelo CorreJunto. Para a conta própria, oferecemos <b>MFA opcional por aplicativo autenticador</b> (verificação em duas etapas com código de 6 dígitos), ativável na tela de Segurança — <b>recomendamos ativar</b>, assim como manter a verificação em duas etapas na sua conta Google. Trocar a senha estando logado pede a <b>senha atual</b> e encerra as sessões nos outros aparelhos; pelo link de recuperação, a prova é o acesso ao e-mail. A proteção contra abuso automatizado (<b>captcha</b>) está preparada no aplicativo para entrar, criar conta e recuperar senha, e será ativada junto com o servidor, sem quebrar o acesso de quem usa de verdade.</li>
+        <li><b>Anonimização e dados temporários:</b> o contador de pessoas no aplicativo é <b>anonimizado</b> (canal privado, identificador aleatório e temporário por aba, sem nome, e-mail, conta ou localização, sem gravação). A <b>localização ao vivo só aparece durante o uso, com o seu consentimento</b>, sempre aproximada, para a audiência escolhida, por canal privado restrito a pessoas logadas com a presença amarrada à conta de quem compartilha, e de forma temporária com expiração automática, sem virar histórico. Suas <b>playlists de música ficam só no seu aparelho</b> e não são enviadas para a conta nem para o servidor.</li>
         <li><b>Registro e controle:</b> guardamos a <b>versão dos Termos e desta política que você aceitou e a data do aceite</b>. Você pode baixar seus dados (JSON) e treinos (GPX) — <b>portabilidade</b> — e solicitar a <b>exclusão da conta e dos dados</b> pelo perfil, nos prazos da seção 7.</li>
       </ul>
       <p><b>Nenhum sistema é 100% seguro e não prometemos segurança absoluta.</b> O compromisso é manter essas medidas, revisá-las conforme o projeto cresce e ser transparente se algo acontecer.</p>
       <p><b>Plano de resposta a incidente:</b> se ocorrer um incidente de segurança que possa acarretar risco ou dano relevante aos titulares — por exemplo, acesso não autorizado a dados da conta —, adotaremos medidas para conter e remediar o ocorrido e comunicaremos a <b>ANPD e os titulares afetados</b> nos prazos e na forma da regulamentação da ANPD (art. 48 da LGPD), informando a natureza dos dados envolvidos, as medidas adotadas e como você pode se proteger. Se você suspeitar de acesso indevido à sua conta, troque a senha, ative o MFA e avise pelo canal do encarregado.</p>
-      <p><b>Melhorias futuras previstas:</b> fechar a política de presença no servidor — incluindo o isolamento “só meu grupo” também no servidor (hoje filtrado no aplicativo de quem vê) e impedir presença forjada no mapa ou no contador —, captcha contra abuso automatizado e, se um dia houver notificação push no celular, implementá-la de forma segura e somente com o seu consentimento específico. Quando uma melhoria mudar o tratamento dos seus dados, esta política será atualizada conforme a seção 11.</p>
+      <p><b>Melhorias futuras previstas:</b> fechar o isolamento “só meu grupo” também no servidor (hoje os canais em tempo real são privados — o do mapa, restrito a pessoas logadas com presença amarrada à conta; o do contador, anônimo sem dados pessoais — e a filtragem por grupo é feita no aplicativo de quem vê, sem promessa de isolamento absoluto além disso), ativar o captcha já preparado no aplicativo junto com o servidor e, se um dia houver notificação push no celular, implementá-la de forma segura e somente com o seu consentimento específico. Quando uma melhoria mudar o tratamento dos seus dados, esta política será atualizada conforme a seção 11.</p>
 
       <h3>10. Crianças e adolescentes</h3>
       <p>O CorreJunto é voltado a pessoas maiores de 18 anos. Crianças e adolescentes <b>somente com consentimento específico e em destaque de pelo menos um dos pais ou responsável legal</b> (art. 14 da LGPD), com acompanhamento do responsável, no melhor interesse do menor e com o mínimo de dados necessário. Menores nunca devem compartilhar localização ao vivo sem essa supervisão e, quando compartilharem, só durante o treino acompanhado, para o grupo do responsável. Se identificarmos conta de menor sem esse consentimento, poderemos suspender a conta e apagar os dados.</p>
@@ -2005,7 +2031,7 @@ html[data-theme="dark"] .bottom-nav{--nav-on:#e9d5ff;--nav-pill:#3b1478;--nav-ri
     <button class="back-btn" data-go="seguranca">← Voltar</button>
     <div class="legal">
       <h2>Termos de Uso do CorreJunto</h2>
-      <p class="updated">Última atualização: 25 de dezembro de 2026 · Versão 2026-12-25.2</p>
+      <p class="updated">Última atualização: 25 de dezembro de 2026 · Versão 2026-12-25.3</p>
       <p style="margin-top:14px">Estes termos regulam o uso do CorreJunto. Você pode ler os grupos, rotas, desafios, provas e estes textos <b>sem criar conta</b>. Para criar conta — com e-mail e senha ou com o Google pela primeira vez — pedimos que você marque a caixinha “Li e concordo com os Termos de Uso e a Política de Privacidade”. Se não concordar, não crie a conta; a leitura pública continua liberada.</p>
 
       <h3>1. O que é o CorreJunto</h3>
@@ -2023,7 +2049,7 @@ html[data-theme="dark"] .bottom-nav{--nav-on:#e9d5ff;--nav-pill:#3b1478;--nav-ri
       <h3>3. Localização e mapa ao vivo</h3>
       <ul>
         <li>Sua localização só aparece no mapa <b>durante o uso</b>: numa corrida ou caminhada em andamento, ou numa sessão que você iniciar explicitamente. Desligado é o padrão, ligar exige login e o seu consentimento na hora, e o compartilhamento <b>não fica fixo</b> para depois.</li>
-        <li>Você escolhe quem vê: <b>só meu grupo (padrão), todos logados ou ninguém</b>. Ao compartilhar, essa audiência vê seu nome, foto, cidade/região e <b>posição sempre aproximada</b> — não há ponto exato no mapa ao vivo. Hoje, a filtragem “só meu grupo” é aplicada pelo aplicativo de quem vê, conferindo os membros em comum, sobre um canal restrito a pessoas logadas; o isolamento por grupo também no servidor é pendência registrada, e não prometemos além do alcance descrito na Política de Privacidade.</li>
+        <li>Você escolhe quem vê: <b>só meu grupo (padrão), todos logados ou ninguém</b>. Ao compartilhar, essa audiência vê seu nome, foto, cidade/região e <b>posição sempre aproximada</b> — não há ponto exato no mapa ao vivo. Hoje, a presença trafega por canal privado restrito a pessoas logadas, amarrada à conta de quem compartilha, e a filtragem “só meu grupo” é aplicada pelo aplicativo de quem vê, conferindo os membros em comum; o isolamento por grupo também no servidor é pendência registrada, e não prometemos isolamento absoluto além do alcance descrito na Política de Privacidade. Sem login, ninguém vê corredores no mapa nem compartilha localização.</li>
         <li>Você pode desligar a qualquer momento. Além disso, o compartilhamento é <b>encerrado automaticamente</b>, com aviso na tela, ao finalizar ou cancelar a corrida, ao pausar por mais de 10 minutos, ao sair da conta, ao fechar o aplicativo/página e ao vencer o prazo da sessão (até 2 horas fora do treino; no treino, até o fim dele, com teto de 6 horas). Seu ponto some do mapa e nada fica guardado como histórico de localização ao vivo.</li>
         <li>É proibido usar o mapa ao vivo para perseguir, vigiar ou constranger qualquer pessoa. Quem fizer isso pode ter a conta removida e responder legalmente.</li>
         <li>Localização e percursos podem revelar rotina e locais frequentados: prefira “só meu grupo” ou “ninguém”, evite iniciar ou terminar a gravação na porta de casa se for compartilhar o arquivo e confira qualquer GPX antes de enviar a terceiros.</li>
@@ -2208,6 +2234,7 @@ html[data-theme="dark"] .bottom-nav{--nav-on:#e9d5ff;--nav-pill:#3b1478;--nav-ri
         <div class="field"><label for="auth-login-pass">Senha</label>
           <div class="pw-wrap"><input id="auth-login-pass" type="password" autocomplete="current-password" placeholder="Sua senha">
           <button type="button" class="pw-toggle" data-pw-toggle="auth-login-pass" aria-pressed="false">Mostrar</button></div></div>
+        <div class="captcha-slot" data-captcha-slot="entrar" hidden></div>
         <button class="btn auth-submit" type="submit" id="auth-login-submit">Entrar</button>
       </form>
       <p class="auth-alt"><button type="button" class="auth-link" id="auth-forgot">Esqueci minha senha</button></p>
@@ -2232,6 +2259,7 @@ html[data-theme="dark"] .bottom-nav{--nav-on:#e9d5ff;--nav-pill:#3b1478;--nav-ri
             <button type="button" class="auth-link" data-go="privacidade">Política de Privacidade</button><label for="auth-signup-consent">.</label>
           </div>
         </div>
+        <div class="captcha-slot" data-captcha-slot="criar" hidden></div>
         <button class="btn auth-submit" type="submit" id="auth-signup-submit" style="margin-top:16px">Criar minha conta</button>
       </form>
       <p class="auth-legal">Enviaremos um e-mail para confirmar seu cadastro. Sem criar conta, você continua podendo ler grupos, rotas, desafios, provas e estes textos.</p>
@@ -2243,6 +2271,7 @@ html[data-theme="dark"] .bottom-nav{--nav-on:#e9d5ff;--nav-pill:#3b1478;--nav-ri
         <div class="field"><label for="auth-recover-email">E-mail da sua conta</label>
           <input id="auth-recover-email" type="email" autocomplete="email" inputmode="email" placeholder="voce@exemplo.com">
           <p class="hint">Enviamos um link para você criar uma senha nova. O link vale por tempo limitado.</p></div>
+        <div class="captcha-slot" data-captcha-slot="recuperar" hidden></div>
         <button class="btn auth-submit" type="submit" id="auth-recover-submit">Enviar link de recuperação</button>
       </form>
       <p class="auth-alt"><button type="button" class="auth-link" data-auth-goto="entrar">← Voltar para entrar</button></p>
@@ -2716,6 +2745,17 @@ var sheet=document.getElementById("more-sheet");
 var SUPABASE_URL="https://dhzlmnvhlorggruqkfgo.supabase.co";
 var SUPABASE_KEY="sb_publishable_PH6UbXkD_E2HQkfoxDDzIA_NLxp5a_M";
 var sb=(window.supabase&&window.supabase.createClient)?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
+/* Captcha anti-robô PREPARADO, desligado por padrão: só preencha a chave
+   pública abaixo depois de ativar o captcha no servidor (Supabase Auth >
+   Bot and Abuse Protection, Turnstile ou hCaptcha, com a chave secreta
+   guardada lá). Enquanto CAPTCHA_SITE_KEY estiver vazia, nenhum widget
+   aparece, nenhum token é enviado e entrar / criar conta / recuperar /
+   trocar senha seguem exatamente como hoje — ativar no servidor sem
+   preencher aqui quebraria o login, e preencher aqui sem ativar lá
+   também; os dois lados andam juntos. */
+var CAPTCHA_PROVIDER="turnstile"; /* "turnstile" ou "hcaptcha" */
+var CAPTCHA_SITE_KEY="";
+var captchaWidgets={},captchaTokens={},captchaScriptState="";
 var currentUser=null, authReady=false, presenceToken=null;
 /* ---------- patrocínio: banners discretos + selo oficial ----------
    Como ainda não há patrocinador, cada espaço mostra o cartão institucional
@@ -3032,7 +3072,9 @@ function profile(){
   avatar:m.avatar_url||m.picture||""};
 }
 function avatarHtml(p){
- if(p&&p.avatar)return '<img src="'+esc(p.avatar)+'" alt="" referrerpolicy="no-referrer">';
+ var av=p&&p.avatar?String(p.avatar).trim():"";
+ if(av&&(/^(https:\/\/|assets\/)[^\s"'<>]+$/i.test(av)))
+  return '<img src="'+esc(av)+'" alt="" referrerpolicy="no-referrer">';
  var ini=p&&p.name?p.name.trim().charAt(0).toUpperCase():"?";
  return '<span class="ini">'+esc(ini)+'</span>';
 }
@@ -3079,6 +3121,7 @@ function renderAuth(){
  if(typeof renderProfile==='function')renderProfile();
  if(typeof renderFeed==='function')renderFeed();
  if(typeof renderMfa==='function')renderMfa();
+ if(typeof renderChangePassword==='function')renderChangePassword();
 }
 var GATE_TEXT={
  grupo:"Entre ou crie sua conta no CorreJunto para criar seu grupo. Só você poderá alterar ou excluir o que criar.",
@@ -3113,7 +3156,7 @@ var authIntent=null, authMode="entrar", authBusy=false, lastAuthTrigger=null, re
    registrado (conta antiga ou outro aparelho) confirma uma vez na tela
    de aceite. Leitura pública nunca é bloqueada: recusar sai da conta e
    a pessoa continua lendo sem login. */
-var LEGAL_VERSION="2026-12-25.2";
+var LEGAL_VERSION="2026-12-25.3";
 var LEGAL_GOOGLE_KEY="correjunto:aceite-google";
 var LEGAL_PENDING_KEY="correjunto:aceite-pendente";
 function legalStorageGet(key){try{return window.localStorage.getItem(key)}catch(e){return null}}
@@ -3189,7 +3232,7 @@ function authMsg(html,kind,actionLabel,actionFn){
  box.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 function clearAuthPasswords(){
- ["auth-login-pass","auth-signup-pass","auth-reset-pass","auth-reset-pass2"].forEach(function(id){
+ ["auth-login-pass","auth-signup-pass","auth-reset-pass","auth-reset-pass2","cp-current","cp-new","cp-new2"].forEach(function(id){
   var el=document.getElementById(id);if(el)el.value=""});
 }
 function setAuthBusy(busy,label){
@@ -3233,6 +3276,7 @@ function setAuthMode(mode,keepMsg){
  document.getElementById("auth-subtitle").textContent=t[1];
  if(!keepMsg)authMsg("");
  clearAuthPasswords();
+ if(typeof renderCaptcha==="function")renderCaptcha(mode);
 }
 function openAuth(opts){
  opts=opts||{};
@@ -3306,8 +3350,65 @@ function passwordProblem(v){
  if(!/[A-Za-zÀ-ÿ]/.test(v)||!/\d/.test(v))return "Use letras e números na senha, para ela ficar mais forte.";
  return "";
 }
+/* ---------- captcha anti-robô (só age se configurado) ---------- */
+function captchaConfigured(){
+ return !!(typeof CAPTCHA_SITE_KEY!=="undefined"&&String(CAPTCHA_SITE_KEY).trim());
+}
+function captchaApi(){
+ return CAPTCHA_PROVIDER==="hcaptcha"?window.hcaptcha:window.turnstile;
+}
+function loadCaptchaScript(cb){
+ if(captchaApi()){cb();return}
+ if(captchaScriptState==="loading"){setTimeout(function(){loadCaptchaScript(cb)},300);return}
+ if(captchaScriptState==="failed")return;
+ captchaScriptState="loading";
+ var sc=document.createElement("script");
+ sc.src=CAPTCHA_PROVIDER==="hcaptcha"
+  ?"https://js.hcaptcha.com/1/api.js?render=explicit"
+  :"https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+ sc.async=true;sc.defer=true;
+ sc.onload=function(){captchaScriptState="ready";cb()};
+ sc.onerror=function(){captchaScriptState="failed"};
+ document.head.appendChild(sc);
+}
+function renderCaptcha(mode){
+ if(!captchaConfigured())return;
+ var slot=document.querySelector('[data-captcha-slot="'+mode+'"]');
+ if(!slot)return;
+ slot.hidden=false;
+ if(captchaWidgets[mode]!=null)return;
+ loadCaptchaScript(function(){
+  var api=captchaApi();
+  if(!api||captchaWidgets[mode]!=null)return;
+  try{
+   captchaWidgets[mode]=api.render(slot,{
+    sitekey:String(CAPTCHA_SITE_KEY).trim(),
+    theme:(document.documentElement.dataset.theme==="dark")?"dark":"light",
+    callback:function(token){captchaTokens[mode]=token},
+    "expired-callback":function(){delete captchaTokens[mode]},
+    "error-callback":function(){delete captchaTokens[mode]}
+   });
+  }catch(e){}
+ });
+}
+function captchaTokenFor(mode){
+ return captchaConfigured()?(captchaTokens[mode]||null):null;
+}
+function captchaProblem(mode){
+ if(!captchaConfigured())return "";
+ if(captchaTokens[mode])return "";
+ renderCaptcha(mode);
+ return "Complete a verificação anti-robô acima e tente de novo.";
+}
+function resetCaptcha(mode){
+ delete captchaTokens[mode];
+ var api=captchaConfigured()?captchaApi():null;
+ if(api&&captchaWidgets[mode]!=null){try{api.reset(captchaWidgets[mode])}catch(e){}}
+}
 function friendlyAuthError(err,fallback){
  var m=String((err&&err.message)||err||"").toLowerCase();
+ if(m.indexOf("captcha")>-1)
+  return "A verificação anti-robô não foi aceita. Complete a verificação de novo e tente outra vez.";
  if(m.indexOf("invalid login credentials")>-1)
   return "E-mail ou senha incorretos. Confira se digitou certo — ou toque em “Esqueci minha senha”. Se você criou a conta com o Google, use o botão “Continuar com Google”.";
  if(m.indexOf("email not confirmed")>-1||m.indexOf("not confirmed")>-1)
@@ -3432,15 +3533,25 @@ document.getElementById("auth-form-entrar").addEventListener("submit",function(e
   document.getElementById("auth-login-email").focus();return}
  if(!pass){authMsg("Digite sua senha para entrar.","error");
   document.getElementById("auth-login-pass").focus();return}
+ var capProb=captchaProblem("entrar");
+ if(capProb){authMsg(esc(capProb),"error");return}
+ var capToken=captchaTokenFor("entrar");
  setAuthBusy(true,"Entrando…");
- sb.auth.signInWithPassword({email:email,password:pass}).then(function(res){
-  setAuthBusy(false);clearAuthPasswords();
+ sb.auth.signInWithPassword({email:email,password:pass,
+  options:capToken?{captchaToken:capToken}:{}}).then(function(res){
+  setAuthBusy(false);clearAuthPasswords();resetCaptcha("entrar");
   if(res.error){
    var msg=friendlyAuthError(res.error);
    if(String(res.error.message||"").toLowerCase().indexOf("not confirmed")>-1){
     authMsg(esc(msg),"error","Reenviar e-mail de confirmação",function(){
+     var capProb2=captchaProblem("entrar");
+     if(capProb2){authMsg(esc(capProb2),"error");return}
+     var capToken2=captchaTokenFor("entrar");
+     var resendOpts={emailRedirectTo:authRedirectUrl()};
+     if(capToken2)resendOpts.captchaToken=capToken2;
      sb.auth.resend({type:"signup",email:email,
-      options:{emailRedirectTo:authRedirectUrl()}}).then(function(r){
+      options:resendOpts}).then(function(r){
+       resetCaptcha("entrar");
        authMsg(r.error?esc(friendlyAuthError(r.error)):
         "Enviamos um novo e-mail de confirmação para <b>"+esc(email)+"</b>. Confira também a caixa de spam.",
         r.error?"error":"success");
@@ -3454,7 +3565,7 @@ document.getElementById("auth-form-entrar").addEventListener("submit",function(e
      tela, volta ao ponto onde a pessoa estava e conclui treino
      pendente/convite. */
  }).catch(function(){
-  setAuthBusy(false);clearAuthPasswords();
+  setAuthBusy(false);clearAuthPasswords();resetCaptcha("entrar");
   authMsg("Não foi possível entrar agora. Confira sua conexão e tente de novo.","error");
  });
 });
@@ -3473,13 +3584,17 @@ document.getElementById("auth-form-criar").addEventListener("submit",function(e)
   document.getElementById("auth-signup-pass").focus();return}
  var consentErr=consentProblem("auth-signup-consent","auth-signup-consent-wrap");
  if(consentErr){authMsg(esc(consentErr),"error");return}
- setAuthBusy(true,"Criando sua conta…");
- sb.auth.signUp({email:email,password:pass,
-  options:{data:{full_name:name,name:name,
+ var capProb=captchaProblem("criar");
+ if(capProb){authMsg(esc(capProb),"error");return}
+ var capToken=captchaTokenFor("criar");
+ var signupOpts={data:{full_name:name,name:name,
    aceite_termos_versao:LEGAL_VERSION,aceite_termos_em:new Date().toISOString()},
-   emailRedirectTo:authRedirectUrl()}})
+   emailRedirectTo:authRedirectUrl()};
+ if(capToken)signupOpts.captchaToken=capToken;
+ setAuthBusy(true,"Criando sua conta…");
+ sb.auth.signUp({email:email,password:pass,options:signupOpts})
  .then(function(res){
-  setAuthBusy(false);clearAuthPasswords();
+  setAuthBusy(false);clearAuthPasswords();resetCaptcha("criar");
   if(res.error){authMsg(esc(friendlyAuthError(res.error,
    "Não foi possível criar sua conta agora. Tente de novo em instantes.")),"error");return}
   var user=res.data&&res.data.user;
@@ -3502,7 +3617,7 @@ document.getElementById("auth-form-criar").addEventListener("submit",function(e)
    "success","Já confirmei — entrar",function(){setAuthMode("entrar",true);
     setTimeout(function(){document.getElementById("auth-login-pass").focus()},60)});
  }).catch(function(){
-  setAuthBusy(false);clearAuthPasswords();
+  setAuthBusy(false);clearAuthPasswords();resetCaptcha("criar");
   authMsg("Não foi possível criar sua conta agora. Confira sua conexão e tente de novo.","error");
  });
 });
@@ -3512,13 +3627,17 @@ document.getElementById("auth-form-recuperar").addEventListener("submit",functio
  var email=authEmailValue("auth-recover-email");
  if(!validEmail(email)){authMsg("Digite o e-mail da sua conta, com @ e o final completo.","error");
   document.getElementById("auth-recover-email").focus();return}
+ var capProb=captchaProblem("recuperar");
+ if(capProb){authMsg(esc(capProb),"error");return}
+ var capToken=captchaTokenFor("recuperar");
  setAuthBusy(true,"Enviando…");
  var params=["recuperar=1"];
  if(typeof pendingInvite!=="undefined"&&pendingInvite)params.push("convite="+encodeURIComponent(pendingInvite));
- sb.auth.resetPasswordForEmail(email,
-  {redirectTo:"https://correjunto.vercel.app/?"+params.join("&")})
+ var recoverOpts={redirectTo:"https://correjunto.vercel.app/?"+params.join("&")};
+ if(capToken)recoverOpts.captchaToken=capToken;
+ sb.auth.resetPasswordForEmail(email,recoverOpts)
  .then(function(res){
-  setAuthBusy(false);
+  setAuthBusy(false);resetCaptcha("recuperar");
   if(res.error&&/rate limit|too many/i.test(res.error.message||"")){
    authMsg(esc(friendlyAuthError(res.error)),"error");return;
   }
@@ -3528,7 +3647,7 @@ document.getElementById("auth-form-recuperar").addEventListener("submit",functio
     setAuthMode("entrar");
    });
  }).catch(function(){
-  setAuthBusy(false);
+  setAuthBusy(false);resetCaptcha("recuperar");
   authMsg("Não foi possível enviar agora. Confira sua conexão e tente de novo.","error");
  });
 });
@@ -3611,6 +3730,114 @@ document.getElementById("auth-aceite-cancel").addEventListener("click",function(
  signOut();
  toast("Tudo bem: você continua lendo o CorreJunto sem conta.");
 });
+/* ---------- trocar senha logado, confirmando a senha atual ----------
+   Só para conta de e-mail e senha. A senha atual é conferida no
+   provedor de autenticação antes de gravar a nova (e também enviada
+   como current_password, para o servidor conferir quando ele exigir).
+   Quem está com MFA já confirmado nesta sessão (aal2) não é
+   reautenticado por senha, para não rebaixar a sessão. Pelo link de
+   recuperação ("esqueci minha senha") a senha atual não é pedida,
+   porque a pessoa justamente não a sabe — o link no e-mail é a prova. */
+function changePassMsg(kind,html){
+ var m=document.getElementById("change-pass-msg");
+ if(!m)return;
+ if(!html){m.hidden=true;m.innerHTML="";return}
+ m.className="mfa-msg "+kind;m.innerHTML=html;m.hidden=false;
+}
+function renderChangePassword(){
+ var note=document.getElementById("change-pass-note");
+ var form=document.getElementById("change-pass-form");
+ if(!note||!form)return;
+ if(!currentUser){
+  form.hidden=true;
+  note.textContent="Entre com sua conta de e-mail e senha para trocar a senha aqui, confirmando a senha atual.";
+  return;
+ }
+ if(typeof hasEmailIdentity==="function"&&!hasEmailIdentity()){
+  form.hidden=true;
+  note.textContent="Você entra com o Google: sua senha é a da sua conta Google e se troca lá, nas configurações do Google. O CorreJunto nunca vê essa senha.";
+  return;
+ }
+ note.textContent="Confirme sua senha atual e escolha a nova. Use pelo menos 8 caracteres, com letras e números.";
+ form.hidden=false;
+ if(typeof renderCaptcha==="function")renderCaptcha("trocar-senha");
+}
+(function(){
+ var form=document.getElementById("change-pass-form");
+ if(!form)return;
+ form.addEventListener("submit",function(e){
+  e.preventDefault();
+  if(!sb||!currentUser)return;
+  var atual=document.getElementById("cp-current").value;
+  var nova=document.getElementById("cp-new").value;
+  var nova2=document.getElementById("cp-new2").value;
+  if(!atual){changePassMsg("error","Digite sua <b>senha atual</b> para confirmar que é você.");
+   document.getElementById("cp-current").focus();return}
+  var prob=passwordProblem(nova);
+  if(prob){changePassMsg("error",esc(prob));
+   document.getElementById("cp-new").focus();return}
+  if(nova===atual){changePassMsg("error","A senha nova precisa ser <b>diferente</b> da atual.");
+   document.getElementById("cp-new").focus();return}
+  if(nova!==nova2){changePassMsg("error","As senhas novas não conferem. Digite a mesma nos dois campos.");
+   document.getElementById("cp-new2").focus();return}
+  var capProb=captchaProblem("trocar-senha");
+  if(capProb){changePassMsg("error",esc(capProb));return}
+  var capToken=captchaTokenFor("trocar-senha");
+  var btn=document.getElementById("change-pass-submit");
+  btn.disabled=true;btn.textContent="Trocando…";
+  changePassMsg("","");
+  function done(kind,html){
+   btn.disabled=false;btn.textContent="Trocar minha senha";
+   resetCaptcha("trocar-senha");
+   if(kind==="success"){
+    ["cp-current","cp-new","cp-new2"].forEach(function(id){
+     var el=document.getElementById(id);if(el)el.value=""});
+   }
+   changePassMsg(kind,html);
+  }
+  function gravarNova(){
+   sb.auth.updateUser({password:nova,current_password:atual}).then(function(res){
+    if(res.error){
+     var m=String(res.error.message||"").toLowerCase();
+     if(m.indexOf("current password")>-1||m.indexOf("invalid login")>-1)
+      done("error","<b>Senha atual incorreta.</b> Confira e tente de novo.");
+     else if(m.indexOf("aal2")>-1||m.indexOf("assurance")>-1)
+      done("error","Para trocar a senha, saia e entre de novo confirmando o código do autenticador (MFA).");
+     else done("error",esc(friendlyAuthError(res.error,
+      "Não foi possível trocar a senha agora. Tente de novo em instantes.")));
+     return;
+    }
+    /* Encerra as sessões nos outros aparelhos; se isso falhar, a
+       troca já valeu e não desfazemos nada. */
+    try{sb.auth.signOut({scope:"others"})}catch(err){}
+    done("success","<b>Senha trocada.</b> Encerramos as sessões da sua conta nos outros aparelhos — neles, será preciso entrar com a senha nova.");
+    toast("Senha trocada ✓");
+   }).catch(function(){
+    done("error","Não foi possível trocar agora. Confira sua conexão e tente de novo.");
+   });
+  }
+  function conferirAtual(){
+   sb.auth.signInWithPassword({email:currentUser.email,password:atual,
+    options:capToken?{captchaToken:capToken}:{}}).then(function(res){
+    if(res.error){
+     done("error","<b>Senha atual incorreta.</b> Confira e tente de novo — ou use “Esqueci minha senha” na tela de entrada.");
+     document.getElementById("cp-current").focus();
+     return;
+    }
+    gravarNova();
+   }).catch(function(){
+    done("error","Não foi possível conferir agora. Confira sua conexão e tente de novo.");
+   });
+  }
+  if(sb.auth.mfa&&sb.auth.mfa.getAuthenticatorAssuranceLevel){
+   sb.auth.mfa.getAuthenticatorAssuranceLevel().then(function(res){
+    if(!res.error&&res.data&&res.data.currentLevel==="aal2")gravarNova();
+    else conferirAtual();
+   }).catch(conferirAtual);
+  }else conferirAtual();
+ });
+})();
+
 /* ---------- MFA opcional (TOTP) para contas de e-mail e senha ---------- */
 /* Verificação em duas etapas com aplicativo autenticador (Google
    Authenticator, Authy etc.) via Supabase Auth MFA. Quem entra com o
@@ -3938,9 +4165,12 @@ if(sb){
   var was=currentUser;
   currentUser=session?session.user:null;
   presenceToken=session?session.access_token:null;
-  if(typeof joinPresence==="function"&&(!was)!==(!currentUser))joinPresence();
-  else if(typeof joinPresence==="function"&&currentUser&&sb.realtime&&sb.realtime.setAuth){
+  if(typeof joinPresence==="function"&&
+     (typeof liveChannelKey==="undefined"||liveChannelKey!==(currentUser?currentUser.id:null)))joinPresence();
+  else if(sb.realtime&&sb.realtime.setAuth){
    try{sb.realtime.setAuth(presenceToken||undefined)}catch(e){}}
+  if(currentUser&&typeof joinAccessPresence==="function"&&
+     typeof accessTracked!=="undefined"&&!accessTracked)joinAccessPresence();
   authReady=true;
   if(!currentUser&&typeof sharing!=="undefined"&&sharing&&typeof stopSharing==="function")stopSharing("Compartilhamento encerrado: a sessão da conta terminou. Você sumiu do mapa.");
   renderAuth();if(typeof paintShare==="function")paintShare();if(typeof renderAll==="function")renderAll();
@@ -3961,7 +4191,10 @@ var DB={grupos:[],rotas:[],desafios:[],provas:[],treinos:[],perfis:{},membros:[]
  loaded:{},errors:{},treinosLoaded:false,treinosError:false};
 function perfilOf(id){
  var p=DB.perfis[id];
- if(p)return {name:p.nome||"Corredor",avatar:p.foto_url||"",cidade:p.cidade||"",uf:p.uf||""};
+ if(p)return {name:String(p.nome||"Corredor").replace(/[<>"'`]/g,"").replace(/\s+/g," ").trim().slice(0,80)||"Corredor",
+  avatar:(p.foto_url&&/^https:\/\/[^\s"'<>]+$/i.test(String(p.foto_url).trim()))?String(p.foto_url).trim().slice(0,500):"",
+  cidade:String(p.cidade||"").replace(/[<>"'`]/g,"").trim().slice(0,60),
+  uf:String(p.uf||"").replace(/[^A-Za-z-]/g,"").slice(0,10)};
  if(currentUser&&id===currentUser.id){var me=profile();return{name:me.name,avatar:me.avatar,cidade:"",uf:""}}
  return {name:"Corredor",avatar:"",cidade:"",uf:""};
 }
@@ -4866,7 +5099,19 @@ document.addEventListener("click",function(e){
 <script>
 /* ---------- mapa ao vivo: presença real, sem nenhum marcador inventado ---------- */
 var myPlace=null, myPlaceKey="", myPlacePending=false, myPlaceAt=0;
-function cleanCity(v){v=String(v==null?"":v).trim().slice(0,60);return v||null}
+/* Nome, foto e cidade que chegam pela presença (ou do perfil) são texto
+   de outra pessoa: sempre sanitizados antes de exibir ou publicar —
+   sem marcação, sem aspas, com tamanho limitado e foto só por https. */
+function cleanPresenceText(v,max){
+ return String(v==null?"":v).replace(/[<>"'`]/g,"")
+  .replace(/[\u0000-\u001f\u007f]/g," ").replace(/\s+/g," ").trim().slice(0,max||60);
+}
+function cleanCity(v){var t=cleanPresenceText(v,60);return t||null}
+function cleanPresenceName(v){return cleanPresenceText(v,60)||"Corredor"}
+function cleanPresenceFoto(v){
+ var t=String(v==null?"":v).trim().slice(0,500);
+ return /^https:\/\/[^\s"'<>]+$/i.test(t)?t:null;
+}
 function cleanUf(v){
  v=String(v==null?"":v).trim().toUpperCase();
  var m=v.match(/(?:^|-)([A-Z]{2})$/);
@@ -4878,19 +5123,22 @@ function placeLabel(city,uf){
 }
 function runnerPlace(r){return {city:cleanCity(r&&r.city),uf:cleanUf(r&&r.uf)}}
 var blockedHere={}; /* ocultar neste aparelho, só nesta sessão */
-var liveChannel=null, liveRunners=[], presenceReady=false;
+var liveChannel=null, liveRunners=[], presenceReady=false, liveChannelKey=null;
 /* Compartilhamento só durante o uso: audiência escolhida pela pessoa
    ("grupo" é o padrão, "todos" ou "ninguem") e uma sessão com prazo.
    Fora de treino em andamento ou de sessão explicitamente iniciada,
    nada é publicado; ao terminar, o compartilhamento é cortado.
-   Alcance honesto hoje: a filtragem "só meu grupo" é feita aqui, no
-   aplicativo de quem vê, conferindo os membros dos grupos em comum
-   (group_ids publicados por quem compartilha x meus grupos). A
-   presença trafega pelo canal privado, restrito a pessoas logadas.
-   PENDÊNCIA registrada: fechar o isolamento por grupo também no
-   servidor (política de presença por grupo) antes da divulgação
-   ampla — até lá, não prometemos isolamento no servidor além desta
-   filtragem no cliente. */
+   Alcance honesto hoje: a presença trafega por canal PRIVADO
+   (private:true), restrito a pessoas logadas, com a chave de presença
+   igual ao id da conta (auth.uid()) e o payload trazendo esse mesmo
+   id — registro cujo id não bate com a chave é ignorado por quem vê.
+   A filtragem "só meu grupo" é feita aqui, no aplicativo de quem vê,
+   conferindo os membros dos grupos em comum (group_ids publicados
+   por quem compartilha x meus grupos, conferidos com a membresia
+   real). PENDÊNCIA registrada: fechar o isolamento por grupo também
+   no servidor (política de presença por grupo) antes da divulgação
+   ampla — até lá, não prometemos isolamento no servidor além do
+   canal privado e desta filtragem no cliente. */
 var shareAudience="grupo", shareSession=null;
 var SHARE_SESSION_MS=2*60*60*1000;  /* sessão explícita: até 2 h */
 var SHARE_TREINO_MS=6*60*60*1000;   /* teto do treino: 6 h */
@@ -4956,7 +5204,7 @@ function renderCityCounts(){
    '<div class="who"><b>'+esc(label)+(g.mine?' <span class="tag violet">sua cidade</span>':"")+'</b>'+
    '<span>'+q+'</span></div>'+
    '<span class="city-count">'+g.count+'</span></div>'}).join("");
- if(sharing&&!myPlace){
+ if(typeof sharing!=="undefined"&&sharing&&!myPlace){
   html+='<p class="desc" style="padding:10px 4px 2px">'+
    (myPlacePending?"Identificando sua cidade a partir do GPS…":
     "Não foi possível identificar sua cidade agora — você aparece no mapa, e a cidade entra assim que a identificação funcionar.")+'</p>';
@@ -4977,8 +5225,12 @@ function senderGroupIds(uid){
    válida, prazo presente e dentro do teto, posição já arredondada,
    grupos conferidos com a membresia real de quem publica e nome/foto
    vindos do perfil cadastrado, não do payload. */
-function sanitizePresence(e){
+function sanitizePresence(e,key){
  var now=Date.now();
+ /* Identidade amarrada: a chave de presença é o id da conta logada e
+    o payload precisa trazer o mesmo id (e user_id igual). Divergiu,
+    o registro é ignorado — nunca exibido como corredor real. */
+ if(!e||!key||e.id!==key||e.user_id!==key)return null;
  if(e.audience!=="grupo"&&e.audience!=="todos")return null;
  if(typeof e.expires_at!=="number"||e.expires_at<=now||
     e.expires_at>now+SHARE_TREINO_MS+60000)return null;
@@ -4991,10 +5243,11 @@ function sanitizePresence(e){
  var claimed=Array.isArray(e.group_ids)?e.group_ids.map(String).slice(0,50):[];
  var groups=claimed.filter(function(id){return reais.indexOf(id)>-1});
  if(e.audience==="grupo"&&!groups.length)return null;
- var perfil=(typeof perfilOf==="function")?perfilOf(e.user_id):null;
- return {user_id:e.user_id,
-  name:perfil?perfil.name:"Corredor",
-  foto_url:perfil?perfil.avatar:null,
+ var temPerfil=!!(typeof DB!=="undefined"&&DB.perfis&&DB.perfis[e.id]);
+ var perfil=temPerfil&&typeof perfilOf==="function"?perfilOf(e.id):null;
+ return {id:e.id,user_id:e.id,
+  name:cleanPresenceName(perfil?perfil.name:e.name),
+  foto_url:cleanPresenceFoto(perfil?perfil.avatar:e.foto_url),
   lat:e.lat,lng:e.lng,precision:"aprox",audience:e.audience,
   group_ids:groups,session_kind:e.session_kind==="treino"?"treino":"sessao",
   expires_at:e.expires_at,
@@ -5006,22 +5259,19 @@ function collectPresence(){
   var state=liveChannel.presenceState();
   Object.keys(state).forEach(function(key){
    (state[key]||[]).forEach(function(e){
-    if(!e||typeof e.lat!=="number"||typeof e.lng!=="number"||!e.user_id)return;
-    /* A chave de presença de quem compartilha é o próprio id do usuário
-       logado (canal privado): registro com identidade divergente da
-       chave é descartado, nunca exibido como corredor real. */
-    if(key!==e.user_id)return;
-    var clean=sanitizePresence(e);
+    if(!e||typeof e.lat!=="number"||typeof e.lng!=="number")return;
+    var clean=sanitizePresence(e,key);
     if(!clean)return;
     if(!byId[clean.user_id]||clean.updated_at>(byId[clean.user_id].updated_at||0))
      byId[clean.user_id]=clean;
    });
   });
  }
- if(sharing&&lastPos&&currentUser){
+ if(typeof sharing!=="undefined"&&sharing&&typeof lastPos!=="undefined"&&lastPos&&currentUser){
   var p=profile(),c=roundedCoords();
   var mine=byId[currentUser.id];
-  byId[currentUser.id]={user_id:currentUser.id,name:p.name,foto_url:p.avatar,
+  byId[currentUser.id]={id:currentUser.id,user_id:currentUser.id,
+   name:cleanPresenceName(p.name),foto_url:cleanPresenceFoto(p.avatar),
    lat:c.lat,lng:c.lng,precision:"aprox",audience:shareAudience,
    group_ids:myGroupIds(),
    session_kind:shareSession?shareSession.kind:"sessao",
@@ -5046,7 +5296,8 @@ function renderLive(){
  document.getElementById("hero-live").textContent=n;
  document.getElementById("map-live").textContent=n;
  var lab=n===1?"corredor visível para você agora":"corredores visíveis para você agora";
- if(!presenceReady)lab="conectando ao mapa ao vivo…";
+ if(!currentUser)lab="entre ou crie conta para ver quem está no mapa";
+ else if(!presenceReady)lab="conectando ao mapa ao vivo…";
  document.getElementById("hero-live-lab").textContent=lab;
  document.getElementById("map-live-lab").textContent=lab;
  var chip=document.getElementById("map-empty-chip");
@@ -5100,19 +5351,21 @@ document.addEventListener("keydown",function(e){
 function joinPresence(){
  if(!sb)return;
  if(liveChannel){try{sb.removeChannel(liveChannel)}catch(e){}liveChannel=null}
+ liveChannelKey=null;
  presenceReady=false;
  if(sb.realtime&&sb.realtime.setAuth){
   try{sb.realtime.setAuth(presenceToken||undefined)}catch(e){}
  }
- /* Canal privado: o servidor Supabase exige autorização para este tópico
-    (verificado em 24/12/2026: entrada anônima recebe CHANNEL_ERROR
-    "Unauthorized: You do not have permissions to read from this Channel
-    topic"). Sem login válido ninguém entra, lê ou publica presença;
-    quem compartilha usa o próprio id como chave de presença e registros
-    com identidade divergente da chave são descartados ao exibir. */
+ /* Sem login, nem entra no canal: quem não está logado não vê
+    corredores no mapa ao vivo nem compartilha localização. */
+ if(!currentUser){liveRunners=[];collectPresence();return}
+ /* Canal privado: o servidor Supabase exige autorização para este
+    tópico. A chave de presença é o próprio id da conta logada
+    (auth.uid()) e o payload publicado traz esse mesmo id; registros
+    com identidade divergente da chave são ignorados ao exibir. */
+ liveChannelKey=currentUser.id;
  liveChannel=sb.channel("correjunto-mapa-ao-vivo",
-  {config:{private:true,
-   presence:{key:currentUser?currentUser.id:"visitante-"+Math.random().toString(36).slice(2,10)}}});
+  {config:{private:true,presence:{key:currentUser.id}}});
  liveChannel
   .on("presence",{event:"sync"},function(){presenceReady=true;collectPresence()})
   .on("presence",{event:"join"},function(){collectPresence()})
@@ -5136,22 +5389,40 @@ if(sb){
 setInterval(function(){if(liveRunners.length)renderLive()},30000);
 
 /* ---------- contador de acessos: pessoas com o aplicativo aberto ----------
-   Canal público e separado do mapa ao vivo ("correjunto-acessos"), para
-   contar todo mundo que está com o CorreJunto aberto neste momento, com
-   ou sem login. Cada aba entra com um id aleatório temporário, criado na
-   hora e descartado ao fechar: nenhum nome, e-mail, localização ou dado
-   pessoal é enviado, e nada fica gravado. É diferente do mapa ao vivo,
-   que continua privado e só mostra quem fez login e ligou o
-   compartilhamento de localização. Se a conexão falhar, o contador some
-   do topo em vez de mostrar um número errado, e tenta voltar sozinho. */
+   Canal PRIVADO (private:true) e separado do mapa ao vivo
+   ("correjunto-acessos"), para contar todo mundo que está com o
+   CorreJunto aberto neste momento, com ou sem login — a autorização
+   de quem pode entrar nesse tópico é regra do servidor. Cada aba
+   entra com um id aleatório temporário, criado na hora e descartado
+   ao fechar, e publica payload vazio: nenhum nome, e-mail, id de
+   conta, localização ou dado pessoal é enviado, e nada fica
+   gravado. É diferente do mapa ao vivo, que só mostra quem fez
+   login e ligou o compartilhamento de localização. Se a conexão
+   falhar, o contador some do topo em vez de mostrar um número
+   errado, e tenta voltar sozinho. */
 var accessChannel=null,accessTracked=false,accessGen=0,accessRetryTimer=null,accessFails=0;
-var accessKey="acesso-"+Math.random().toString(36).slice(2,10)+"-"+Date.now().toString(36);
+var accessKey=(function(){
+ var rnd="";
+ try{
+  var buf=new Uint8Array(9);
+  (window.crypto||window.msCrypto).getRandomValues(buf);
+  rnd=Array.prototype.map.call(buf,function(b){return b.toString(36)}).join("");
+ }catch(e){rnd=Math.random().toString(36).slice(2,14)}
+ return "acesso-"+rnd+"-"+Date.now().toString(36);
+})();
 function paintAccessNow(){
  var el=document.getElementById("access-now");
  if(!el)return;
  if(!accessChannel||!accessTracked){el.hidden=true;return}
  var state=accessChannel.presenceState();
- var n=Object.keys(state).filter(function(k){return (state[k]||[]).length>0}).length;
+ /* Só conta presença no formato do contador (chave temporária e
+    payload sem dados pessoais); qualquer outra coisa é ignorada. */
+ var n=Object.keys(state).filter(function(k){
+  if(!/^acesso-[a-z0-9]+-[a-z0-9]+$/.test(k))return false;
+  return (state[k]||[]).some(function(e){
+   return e&&!e.id&&!e.user_id&&!e.name&&!e.email&&
+    typeof e.lat!=="number"&&typeof e.lng!=="number"});
+ }).length;
  if(n<1)n=1; /* já estamos contados; a sincronização confirma em seguida */
  document.getElementById("access-now-n").textContent=n;
  document.getElementById("access-now-lab").textContent=
@@ -5177,7 +5448,7 @@ function joinAccessPresence(){
  if(accessChannel){try{sb.removeChannel(accessChannel)}catch(e){}accessChannel=null}
  hideAccessNow();
  accessChannel=sb.channel("correjunto-acessos",
-  {config:{private:false,presence:{key:accessKey}}});
+  {config:{private:true,presence:{key:accessKey}}});
  var ch=accessChannel;
  ch.on("presence",{event:"sync"},function(){if(gen===accessGen)paintAccessNow()})
   .on("presence",{event:"join"},function(){if(gen===accessGen)paintAccessNow()})
@@ -5436,12 +5707,15 @@ function trackPresence(force){
  if(!force&&now-lastTrackAt<4000&&!moved)return;
  lastTrackAt=now;lastTrackPos=c;
  var p=profile();
- liveChannel.track({user_id:p.id,name:p.name,foto_url:p.avatar||null,
+ /* id igual à chave de presença (id da conta logada); nome, foto e
+    cidade já saem sanitizados daqui. */
+ liveChannel.track({id:p.id,user_id:p.id,
+   name:cleanPresenceName(p.name),foto_url:cleanPresenceFoto(p.avatar),
    lat:c.lat,lng:c.lng,precision:"aprox",audience:shareAudience,
    group_ids:myGroupIds(),
    session_kind:shareSession?shareSession.kind:"sessao",
    expires_at:shareSession?shareSession.expiresAt:null,
-   city:myPlace?myPlace.city:null,uf:myPlace?myPlace.uf:"",
+   city:myPlace?cleanCity(myPlace.city):null,uf:myPlace?cleanUf(myPlace.uf):"",
    updated_at:now});
 }
 function onPosition(pos){
