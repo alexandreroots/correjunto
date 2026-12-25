@@ -360,6 +360,11 @@ input,select,textarea{border-radius:8px}
 .home-head p{color:var(--muted);font-weight:600;margin-top:4px;max-width:34rem}
 .live-pill{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);
 border-radius:999px;padding:10px 14px;font-weight:800;font-size:.88rem;box-shadow:var(--shadow)}
+.access-now{display:inline-flex;align-items:center;gap:7px;font-size:.82rem;font-weight:800;
+color:var(--muted);padding:1px 0 9px}
+.access-now[hidden]{display:none!important}
+.access-now .dot{width:8px;height:8px}
+.access-now b{color:var(--ink);font-variant-numeric:tabular-nums}
 .week-card{padding:20px}
 .week-card .stat-row{gap:0;margin-top:14px}
 .week-card .stat{border:0;box-shadow:none;border-radius:0;padding:4px 14px;border-left:1px solid var(--line)}
@@ -627,6 +632,8 @@ a.tag.sponsor-seal{text-decoration:none}
     </button>
     <div class="auth-area" id="auth-area"></div>
   </div>
+  <div class="wrap"><span class="access-now" id="access-now" hidden
+    title="Pessoas com o aplicativo aberto neste momento, com ou sem login. É só a contagem: sem nome e sem localização. No mapa ao vivo, só aparece quem ligou o compartilhamento."><span class="dot" aria-hidden="true"></span><span><b id="access-now-n">1</b> <span id="access-now-lab">pessoa no CorreJunto agora</span></span></span></div>
 </header>
 
 <main>
@@ -1076,6 +1083,7 @@ a.tag.sponsor-seal{text-decoration:none}
         <div class="switch-row"><div class="txt"><b>Localização aproximada</b><span>Ligado: mostra só a região, arredondada no seu aparelho antes de enviar. Desligado: mostra o ponto exato.</span></div>
           <button class="switch" id="sw-precision" role="switch" aria-checked="true" aria-label="Localização aproximada"></button></div>
         <p class="desc" style="margin-top:12px">Quem abre o mapa ao vivo vê quem está compartilhando naquele momento. E o aplicativo <b>nunca mostra onde você mora</b> nem a sua rotina: nada de revelar o endereço de casa ou os horários em que você costuma sair.</p>
+        <p class="desc" style="margin-top:12px">O contador no topo — “pessoas no CorreJunto agora” — é outra coisa: ele conta só <b>quantas pessoas estão com o aplicativo aberto</b>, com ou sem login, sem nome e sem localização. Estar contada ali não coloca ninguém no mapa: no mapa, só aparece quem ligou o compartilhamento.</p>
         <div class="card-foot"><button class="btn small ghost" data-go="mapa">Abrir o mapa ao vivo</button></div>
       </div>
 
@@ -1130,7 +1138,7 @@ a.tag.sponsor-seal{text-decoration:none}
         <li><b>Login com conta no aplicativo ou Google</b> via Supabase Auth: com o Google, a autenticação acontece na tela oficial dele; com e-mail e senha, a senha é verificada pelo provedor de autenticação e nunca fica guardada no aplicativo. Contas de e-mail e senha podem ativar <b>MFA opcional por aplicativo autenticador (TOTP)</b> na tela de Segurança; quem entra com o Google conta com a proteção da própria conta Google.</li>
         <li><b>Regras de acesso no banco (RLS):</b> grupos, rotas, desafios, provas e perfis são públicos para leitura; criar, alterar e excluir só o dono logado. Seus treinos e trajetos só você lê e altera.</li>
         <li><b>Criptografia em trânsito:</b> os dados viajam protegidos entre o celular e o servidor.</li>
-        <li><b>Presença efêmera:</b> a posição do mapa ao vivo vive só no canal em tempo real enquanto você compartilha. Desligou, saiu ou fechou a página, o ponto some e nada fica gravado como histórico de localização.</li>
+        <li><b>Presença efêmera:</b> a posição do mapa ao vivo vive só no canal em tempo real enquanto você compartilha. Desligou, saiu ou fechou a página, o ponto some e nada fica gravado como histórico de localização. O contador de pessoas no aplicativo usa um canal separado, com um id aleatório temporário por aba, sem nome nem localização, só para mostrar quantas pessoas estão com o CorreJunto aberto.</li>
         <li><b>Consentimento na hora:</b> compartilhar exige login e o seu toque no botão, com o aviso do que aparece.</li>
         <li><b>Localização aproximada por padrão:</b> a posição é arredondada no aparelho antes de enviar, salvo se você escolher o ponto exato. Para identificar sua cidade, só coordenadas arredondadas são consultadas no serviço de mapas.</li>
       </ul>
@@ -1156,6 +1164,7 @@ a.tag.sponsor-seal{text-decoration:none}
         <li><b>Treinos:</b> data, distância, duração, parciais por km e, nas corridas gravadas por GPS, o trajeto percorrido. Treinos são privados: só você lê, altera e exclui os seus.</li>
         <li><b>Interesse em patrocínio:</b> se você preencher o formulário “Quero patrocinar”, guardamos nome, empresa, e-mail ou telefone, cidade e a mensagem que você enviar, só para responder sobre patrocínio. Esses dados não aparecem no aplicativo nem são compartilhados com a comunidade.</li>
         <li><b>Localização ao vivo:</b> somente quando você liga o compartilhamento no mapa. Nesse caso, seu nome, foto, cidade/região e posição (aproximada por padrão, ou exata se você escolher) aparecem para quem abrir o mapa, apenas enquanto o compartilhamento estiver ligado.</li>
+        <li><b>Contagem de acessos:</b> para mostrar quantas pessoas estão com o aplicativo aberto (“pessoas no CorreJunto agora”, no topo), cada aba entra num canal em tempo real com um id aleatório temporário, com ou sem login. Não enviamos nome, e-mail nem localização nessa contagem, e nada fica gravado: fechou a aba, a contagem diminui.</li>
       </ul>
 
       <h3>3. O que não coletamos</h3>
@@ -1172,6 +1181,7 @@ a.tag.sponsor-seal{text-decoration:none}
         <li>Mostrar grupos, rotas, desafios, provas e rankings criados pela comunidade;</li>
         <li>Salvar seus treinos e calcular seu progresso, sua semana e os rankings dos desafios de que você participa;</li>
         <li>Mostrar, no mapa ao vivo, somente quem autorizou compartilhar a localização naquele momento;</li>
+        <li>Mostrar, no topo do aplicativo, quantas pessoas estão com o CorreJunto aberto naquele momento, sem identificar ninguém;</li>
         <li>Responder a quem manifestou interesse em patrocinar o CorreJunto, pelo contato informado no formulário;</li>
         <li>Proteger a comunidade contra abuso, fraude e conteúdo enganoso.</li>
       </ul>
@@ -3912,6 +3922,76 @@ if(sb){
  document.getElementById("map-live-lab").textContent="mapa ao vivo indisponível agora";
 }
 setInterval(function(){if(liveRunners.length)renderLive()},30000);
+
+/* ---------- contador de acessos: pessoas com o aplicativo aberto ----------
+   Canal público e separado do mapa ao vivo ("correjunto-acessos"), para
+   contar todo mundo que está com o CorreJunto aberto neste momento, com
+   ou sem login. Cada aba entra com um id aleatório temporário, criado na
+   hora e descartado ao fechar: nenhum nome, e-mail, localização ou dado
+   pessoal é enviado, e nada fica gravado. É diferente do mapa ao vivo,
+   que continua privado e só mostra quem fez login e ligou o
+   compartilhamento de localização. Se a conexão falhar, o contador some
+   do topo em vez de mostrar um número errado, e tenta voltar sozinho. */
+var accessChannel=null,accessTracked=false,accessGen=0,accessRetryTimer=null,accessFails=0;
+var accessKey="acesso-"+Math.random().toString(36).slice(2,10)+"-"+Date.now().toString(36);
+function paintAccessNow(){
+ var el=document.getElementById("access-now");
+ if(!el)return;
+ if(!accessChannel||!accessTracked){el.hidden=true;return}
+ var state=accessChannel.presenceState();
+ var n=Object.keys(state).filter(function(k){return (state[k]||[]).length>0}).length;
+ if(n<1)n=1; /* já estamos contados; a sincronização confirma em seguida */
+ document.getElementById("access-now-n").textContent=n;
+ document.getElementById("access-now-lab").textContent=
+  n===1?"pessoa no CorreJunto agora":"pessoas no CorreJunto agora";
+ el.hidden=false;
+}
+function hideAccessNow(){
+ accessTracked=false;
+ var el=document.getElementById("access-now");
+ if(el)el.hidden=true;
+}
+function scheduleAccessRetry(){
+ if(accessRetryTimer)return;
+ accessFails++;
+ var wait=Math.min(30000,4000*accessFails);
+ accessRetryTimer=setTimeout(function(){
+  accessRetryTimer=null;joinAccessPresence();
+ },wait);
+}
+function joinAccessPresence(){
+ if(!sb)return;
+ var gen=++accessGen;
+ if(accessChannel){try{sb.removeChannel(accessChannel)}catch(e){}accessChannel=null}
+ hideAccessNow();
+ accessChannel=sb.channel("correjunto-acessos",
+  {config:{private:false,presence:{key:accessKey}}});
+ var ch=accessChannel;
+ ch.on("presence",{event:"sync"},function(){if(gen===accessGen)paintAccessNow()})
+  .on("presence",{event:"join"},function(){if(gen===accessGen)paintAccessNow()})
+  .on("presence",{event:"leave"},function(){if(gen===accessGen)paintAccessNow()})
+  .subscribe(function(status){
+   if(gen!==accessGen)return;
+   if(status==="SUBSCRIBED"){
+    ch.track({}).then(function(res){
+     if(gen!==accessGen)return;
+     if(res==="ok"){accessFails=0;accessTracked=true;paintAccessNow()}
+     else{hideAccessNow();scheduleAccessRetry()}
+    }).catch(function(){if(gen===accessGen){hideAccessNow();scheduleAccessRetry()}});
+   }
+   if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED"){
+    hideAccessNow();scheduleAccessRetry();
+   }
+  });
+}
+joinAccessPresence();
+window.addEventListener("offline",hideAccessNow);
+window.addEventListener("online",function(){
+ if(!accessTracked){
+  if(accessRetryTimer){clearTimeout(accessRetryTimer);accessRetryTimer=null}
+  joinAccessPresence();
+ }
+});
 
 /* mapa: só corredores reais; vazio mostra o mapa sem marcador nenhum.
    Correção de 24/12/2026 ("o mapa não carregou neste aparelho"): o centro
