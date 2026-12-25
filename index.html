@@ -234,6 +234,36 @@ svg.ic{width:22px;height:22px;flex:none}
 .live-row .who span{color:var(--muted);font-size:.84rem;font-weight:700}
 .seg button:disabled{opacity:.55;cursor:not-allowed}
 .consent{background:var(--violet-bg);border-radius:16px;padding:13px 15px;font-weight:700;font-size:.92rem;margin-top:14px}
+.city-row{display:flex;align-items:center;gap:12px;padding:12px 10px;border-bottom:1px solid var(--line);border-radius:14px}
+.city-row:last-child{border-bottom:0}
+.city-row .who{flex:1;min-width:0}.city-row .who b{display:block}
+.city-row .who span{color:var(--muted);font-size:.85rem;font-weight:700}
+.city-row .city-count{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.25rem;white-space:nowrap}
+.city-row.mine{background:var(--violet-bg);border:1.5px solid var(--violet);margin-bottom:8px}
+.city-empty{background:var(--bg2);border:1px dashed var(--line);border-radius:16px;padding:14px 16px;font-weight:700;font-size:.93rem;color:var(--muted)}
+.recorder{background:linear-gradient(150deg,#241b38,#3b2566 55%,#6c4bd8);color:#fff;border:0}
+.recorder .desc{color:rgba(255,255,255,.85)}
+.rec-timer{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(3rem,13vw,4.6rem);line-height:1;letter-spacing:-.01em;font-variant-numeric:tabular-nums;text-align:center;margin:8px 0 2px}
+.rec-dist{text-align:center;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.7rem}
+.rec-dist small{font-size:1rem;opacity:.8}
+.rec-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.rec-stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:12px 14px;text-align:center}
+.rec-stat .v{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.45rem;font-variant-numeric:tabular-nums}
+.rec-stat .l{font-size:.8rem;font-weight:800;opacity:.85}
+#run-map-wrap{position:relative;border-radius:18px;overflow:hidden;background:var(--teal-bg);min-height:120px}
+#run-map-box{height:300px;position:relative}
+@media(max-width:640px){#run-map-box{height:260px}}
+.run-map-empty{display:grid;place-items:center;height:100%;min-height:180px;padding:20px;text-align:center;color:var(--muted);font-weight:800;background:var(--bg2)}
+#run-route-svg{display:none;width:100%;height:220px;background:var(--bg2)}
+.rec-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.rec-actions .btn{flex:1;justify-content:center;min-height:56px;font-size:1.05rem}
+.btn.rec-start{background:var(--teal);box-shadow:0 10px 24px rgba(0,158,143,.45);font-size:1.15rem}
+.btn.rec-finish{background:var(--coral)}
+.btn.rec-ghost{background:rgba(255,255,255,.14);color:#fff;border:1.5px solid rgba(255,255,255,.45);box-shadow:none}
+.rec-status{margin-top:12px;font-weight:700;font-size:.92rem;background:rgba(255,255,255,.12);border-radius:14px;padding:11px 14px}
+.splits{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.split-chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:7px 12px;font-weight:800;font-size:.88rem;font-variant-numeric:tabular-nums}
+.workout-splits{margin-top:6px;color:var(--muted);font-weight:700;font-size:.86rem;line-height:1.6}
 </style>
 </head>
 <body>
@@ -271,7 +301,7 @@ svg.ic{width:22px;height:22px;flex:none}
     </div>
 
     <div class="sec-head"><div><h2>Sua semana</h2><p>Resumo de exemplo de como ficaria o seu painel.</p></div>
-      <button class="btn small teal" data-go="treinos">+ Registrar treino</button></div>
+      <button class="btn small teal" data-go="treinos">▶ Iniciar corrida</button></div>
     <div class="stat-row">
       <div class="stat a"><div class="num" id="st-km">18,4 km</div><div class="lab">corridos na semana</div></div>
       <div class="stat b"><div class="num" id="st-treinos">3</div><div class="lab">treinos feitos</div></div>
@@ -328,17 +358,22 @@ svg.ic{width:22px;height:22px;flex:none}
         <p class="desc">Pessoas de verdade, com login feito e localização ligada neste momento. Toque num nome para destacar no mapa.</p>
         <div id="live-list" style="margin-top:8px"></div>
         <div style="border-top:1px solid var(--line);margin-top:16px;padding-top:14px">
-          <span class="tag coral">Demonstração</span>
-          <h3>Corredores por região (simulado)</h3>
-          <p class="desc">Exemplo de como ficaria com a comunidade cheia. Estes números <b>não</b> são pessoas reais.</p>
-          <div id="region-list" style="margin-top:8px"></div>
+          <span class="tag teal">Ao vivo · real</span>
+          <h3>Corredores por região</h3>
+          <p class="desc">Cidade/região e quantidade de corredores compartilhando agora, em tempo real. Ao ligar o compartilhamento, <b>sua cidade aparece aqui em destaque</b> com quantos corredores estão nela.</p>
+          <div id="region-list" style="margin-top:8px" aria-live="polite"></div>
+          <details class="tech" style="margin-top:14px">
+            <summary>Ver exemplo simulado (demonstração)</summary>
+            <p class="desc" style="padding-bottom:6px">Exemplo de como ficaria com a comunidade cheia. Estes números <b>não</b> são pessoas reais.</p>
+            <div id="demo-region-list" style="margin:4px 0 12px"></div>
+          </details>
         </div>
       </div>
       <div class="card">
         <h3 style="margin-top:0">Você no mapa: só se você quiser</h3>
         <p class="desc">Ninguém é rastreado sem autorização. Para aparecer no mapa, entre com sua conta Google e ligue o compartilhamento:</p>
         <div id="share-auth" style="margin-top:14px"></div>
-        <div class="consent">Ao ligar, seu <b>nome, foto e posição</b> aparecem para quem abrir este mapa, só enquanto o compartilhamento estiver ligado. Desligou, saiu ou fechou a página: você some do mapa e o GPS para. Não guardamos histórico da sua localização.</div>
+        <div class="consent">Ao ligar, seu <b>nome, foto, cidade/região e posição</b> aparecem para quem abrir este mapa, só enquanto o compartilhamento estiver ligado. A cidade é identificada no seu aparelho a partir de coordenadas arredondadas — na precisão aproximada, seu ponto exato não sai do celular. Desligou, saiu ou fechou a página: você some do mapa e o GPS para. Não guardamos histórico da sua localização.</div>
         <div class="switch-row">
           <div class="txt"><b>Compartilhar minha localização</b><span>Desligado por padrão. Você liga e desliga quando quiser.</span></div>
           <button class="switch" id="sw-share" role="switch" aria-checked="false" aria-label="Compartilhar minha localização"></button>
@@ -400,7 +435,7 @@ svg.ic{width:22px;height:22px;flex:none}
         <p class="desc" id="chal-left">Faltam 38 km. No seu ritmo atual, você fecha o desafio com folga.</p>
         <div class="card-foot">
           <button class="btn small" id="chal-join">Participar do desafio</button>
-          <button class="btn small ghost" data-go="treinos">Registrar treino</button>
+          <button class="btn small ghost" data-go="treinos">▶ Iniciar corrida</button>
         </div>
         <div style="margin-top:18px">
           <span class="tag teal">Sequência</span>
@@ -450,32 +485,58 @@ svg.ic{width:22px;height:22px;flex:none}
   <!-- TREINOS -->
   <section class="view" id="view-treinos">
     <div class="sec-head"><div><h2>Meus treinos</h2>
-      <p>Registro manual, sem GPS nesta fase. Neste protótipo, os treinos ficam só nesta sessão — no app real, salvos na sua conta.</p></div></div>
-    <div class="stat-row" style="margin-bottom:14px">
+      <p>Toque em <b>Iniciar corrida</b> e o CorreJunto grava sozinho: cronômetro, distância, ritmo e o trajeto no mapa. Ao finalizar, o treino entra automaticamente no histórico abaixo.</p></div></div>
+
+    <div class="card recorder" id="recorder">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <span class="tag teal" id="rec-badge">GPS · gravação automática</span>
+        <span id="rec-gps" style="font-weight:800;font-size:.88rem;opacity:.9">Pronto para começar</span>
+      </div>
+      <div class="rec-timer" id="rec-timer" aria-label="Cronômetro da corrida">00:00:00</div>
+      <div class="rec-dist"><span id="rec-dist">0,00</span> <small>km</small></div>
+      <div class="rec-grid">
+        <div class="rec-stat"><div class="v" id="rec-pace-now">—</div><div class="l">ritmo atual /km</div></div>
+        <div class="rec-stat"><div class="v" id="rec-pace-avg">—</div><div class="l">ritmo médio /km</div></div>
+      </div>
+      <div id="run-map-wrap">
+        <div id="run-map-box"><div class="run-map-empty" id="run-map-empty">Seu trajeto aparece aqui, desenhado no mapa em tempo real, assim que o GPS pegar sua posição.</div></div>
+        <svg id="run-route-svg" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Desenho esquemático do trajeto gravado"></svg>
+      </div>
+      <div class="splits" id="rec-splits" aria-live="polite"></div>
+      <div class="rec-actions" id="rec-actions"></div>
+      <div class="rec-status" id="rec-status">Ao iniciar, o aparelho pede permissão de localização. Mantenha a tela ligada durante a corrida: com a tela desligada, o navegador pode pausar o GPS — gravação contínua em segundo plano é função do aplicativo instalado (APK).</div>
+      <p class="desc" style="margin-top:12px" id="rec-share-note"></p>
+    </div>
+
+    <div class="stat-row" style="margin:14px 0">
       <div class="stat a"><div class="num" id="tr-total-km">0 km</div><div class="lab">total registrado</div></div>
       <div class="stat b"><div class="num" id="tr-total-n">0</div><div class="lab">treinos</div></div>
       <div class="stat c"><div class="num" id="tr-avg-pace">—</div><div class="lab">pace médio /km</div></div>
       <div class="stat d"><div class="num" id="tr-best">—</div><div class="lab">maior distância</div></div>
     </div>
     <div class="grid c2">
-      <form class="card" id="workout-form">
-        <h3 style="margin-top:0">Registrar treino</h3>
-        <div class="form-grid">
-          <div class="field"><label for="w-date">Data</label><input id="w-date" type="date" required></div>
-          <div class="field"><label for="w-km">Distância (km)</label>
-            <input id="w-km" type="number" inputmode="decimal" step="0.1" min="0.1" placeholder="Ex.: 5" required></div>
-          <div class="field"><label for="w-min">Tempo (minutos)</label>
-            <input id="w-min" type="number" inputmode="decimal" step="1" min="1" placeholder="Ex.: 31" required></div>
-          <div class="field"><label for="w-feel">Como foi?</label>
-            <select id="w-feel"><option>Leve</option><option selected>Moderado</option><option>Forte</option><option>Muito forte</option></select></div>
-        </div>
-        <button class="btn teal" type="submit" style="width:100%;justify-content:center">Salvar treino</button>
-      </form>
       <div class="card">
         <h3 style="margin-top:0">Evolução</h3>
         <p class="desc">Km dos treinos mais recentes (os primeiros são exemplos).</p>
         <div class="bars" id="evo-bars"></div>
+        <p class="desc" style="margin-top:10px">Nesta fase, o histórico fica nesta sessão do aparelho. Salvar na sua conta, para ver em qualquer celular, é a próxima fase.</p>
       </div>
+      <details class="tech" style="margin-top:0">
+        <summary>Registrar manualmente (sem GPS)</summary>
+        <p class="desc" style="padding-bottom:10px">Alternativa para treino em esteira ou quando o GPS não pegou. O caminho principal é o botão Iniciar corrida, acima.</p>
+        <form id="workout-form" style="padding-bottom:16px">
+          <div class="form-grid">
+            <div class="field"><label for="w-date">Data</label><input id="w-date" type="date" required></div>
+            <div class="field"><label for="w-km">Distância (km)</label>
+              <input id="w-km" type="number" inputmode="decimal" step="0.1" min="0.1" placeholder="Ex.: 5" required></div>
+            <div class="field"><label for="w-min">Tempo (minutos)</label>
+              <input id="w-min" type="number" inputmode="decimal" step="1" min="1" placeholder="Ex.: 31" required></div>
+            <div class="field"><label for="w-feel">Como foi?</label>
+              <select id="w-feel"><option>Leve</option><option selected>Moderado</option><option>Forte</option><option>Muito forte</option></select></div>
+          </div>
+          <button class="btn teal" type="submit" style="width:100%;justify-content:center">Salvar treino manual</button>
+        </form>
+      </details>
     </div>
     <div class="card" style="margin-top:14px">
       <h3 style="margin-top:0">Histórico</h3>
@@ -928,9 +989,9 @@ var REGIONS=[
  {label:"Parque da Cidade",locality:"Brasília",region:"DF",country:"Brasil",lat:-15.80418,lng:-47.90992,online:17},
  {label:"Eixo Monumental",locality:"Brasília",region:"DF",country:"Brasil",lat:-15.80046,lng:-47.8607,online:12}];
 function renderRegions(){
- document.getElementById("region-list").innerHTML=REGIONS.map(function(r,i){
+ document.getElementById("demo-region-list").innerHTML=REGIONS.map(function(r,i){
   return '<div class="rank-row region-row" data-i="'+i+'" role="button" tabindex="0" style="cursor:pointer;border-radius:12px;padding-left:8px;padding-right:8px">'+
-  '<span class="rank-pos">'+(i+1)+'</span><div class="who"><b>'+r.label+'</b>'+
+  '<span class="rank-pos">'+(i+1)+'</span><div class="who"><b>'+r.label+' · '+r.region+'</b>'+
   '<span class="region-count" data-i="'+i+'">'+r.online+' corredores (simulado)</span></div>'+
   '<span class="tag coral">exemplo</span></div>'}).join("");
 }
@@ -946,6 +1007,64 @@ setInterval(function(){
  r.online=Math.max(4,r.online+(Math.random()<0.5?-1:1)*(1+Math.floor(Math.random()*3)));
  paintSimulated()},3500);
 
+/* ---------- cidade/região real de quem compartilha ---------- */
+/* myPlace = {city, uf} identificado no aparelho; publicado na presença ao vivo. */
+var myPlace=null, myPlaceKey="", myPlacePending=false, myPlaceAt=0;
+function cleanCity(v){
+ v=String(v==null?"":v).trim().slice(0,60);
+ return v||null;
+}
+function cleanUf(v){
+ v=String(v==null?"":v).trim().toUpperCase();
+ var m=v.match(/(?:^|-)([A-Z]{2})$/);
+ return m?m[1]:"";
+}
+function placeLabel(city,uf){
+ if(!city)return "Cidade não identificada";
+ return city+(uf?" · "+uf:"");
+}
+function runnerPlace(r){
+ return {city:cleanCity(r&&r.city),uf:cleanUf(r&&r.uf)};
+}
+/* Agrega os corredores reais por cidade e mostra a sua em destaque. */
+function renderCityCounts(){
+ var el=document.getElementById("region-list");
+ if(!el)return;
+ var groups={},order=[];
+ liveRunners.forEach(function(r,i){
+  var p=runnerPlace(r);
+  var key=(p.city?p.city.toLowerCase():"")+"|"+p.uf;
+  if(!groups[key]){groups[key]={city:p.city,uf:p.uf,count:0,first:i,mine:false};order.push(key)}
+  groups[key].count++;
+  if(currentUser&&r.user_id===currentUser.id)groups[key].mine=true;
+ });
+ var list=order.map(function(k){return groups[k]});
+ list.sort(function(a,b){
+  if(a.mine!==b.mine)return a.mine?-1:1;
+  if(b.count!==a.count)return b.count-a.count;
+  return placeLabel(a.city,a.uf).localeCompare(placeLabel(b.city,b.uf),"pt-BR")});
+ if(!list.length){
+  el.innerHTML='<div class="city-empty">Ninguém compartilhando agora, então ainda não há cidade para mostrar. '+
+   'Entre com Google e ligue o compartilhamento: sua cidade aparece aqui, com a quantidade de corredores nela.</div>';
+  return;
+ }
+ var html=list.map(function(g){
+  var label=placeLabel(g.city,g.uf);
+  var q=g.count===1?"1 corredor agora":g.count+" corredores agora";
+  return '<div class="city-row'+(g.mine?" mine":"")+'" data-city-first="'+g.first+'" role="button" tabindex="0" style="cursor:pointer" '+
+   'aria-label="'+esc(label)+", "+q+(g.mine?", sua cidade":"")+'">'+
+   '<span class="rank-pos'+(g.mine?" p1":"")+'">'+icon("mapa")+'</span>'+
+   '<div class="who"><b>'+esc(label)+(g.mine?' <span class="tag violet">sua cidade</span>':"")+'</b>'+
+   '<span>'+q+'</span></div>'+
+   '<span class="city-count">'+g.count+'</span></div>'}).join("");
+ if(sharing&&!myPlace){
+  html+='<p class="desc" style="padding:10px 4px 2px">'+
+   (myPlacePending?"Identificando sua cidade a partir do GPS…":
+    "Não foi possível identificar sua cidade agora — você aparece no mapa, e a cidade entra assim que a identificação funcionar.")+'</p>';
+ }
+ el.innerHTML=html;
+}
+
 /* ---------- presença ao vivo real ---------- */
 var liveChannel=null, liveRunners=[], presenceReady=false;
 function collectPresence(){
@@ -960,10 +1079,15 @@ function collectPresence(){
    });
   });
  }
- if(sharing&&lastPos&&currentUser&&!byId[currentUser.id]){
+ if(sharing&&lastPos&&currentUser){
   var p=profile(),c=roundedCoords();
+  var mine=byId[currentUser.id];
+  /* A cópia local manda na sua cidade: aparece na hora, sem esperar o eco da presença. */
   byId[currentUser.id]={user_id:currentUser.id,name:p.name,avatar_url:p.avatar,
-   lat:c.lat,lng:c.lng,precision:precision,updated_at:lastPosAt||Date.now()};
+   lat:c.lat,lng:c.lng,precision:precision,
+   city:myPlace?myPlace.city:(mine?mine.city:null),
+   uf:myPlace?myPlace.uf:(mine?mine.uf:""),
+   updated_at:lastPosAt||Date.now()};
  }
  liveRunners=Object.keys(byId).map(function(k){return byId[k]})
   .sort(function(a,b){return (b.updated_at||0)-(a.updated_at||0)});
@@ -991,12 +1115,15 @@ function renderLive(){
  }else{
   el.innerHTML=liveRunners.map(function(r,i){
    var me=currentUser&&r.user_id===currentUser.id;
+   var p=runnerPlace(r);
    return '<div class="live-row" data-live="'+i+'" role="button" tabindex="0" style="cursor:pointer;border-radius:12px">'+
     avatarHtml({name:r.name,avatar:r.avatar_url})+
     '<div class="who"><b>'+esc(r.name||"Corredor")+(me?' <span class="tag violet">você</span>':"")+'</b>'+
-    '<span>Compartilhando '+(r.precision==="exata"?"ponto exato":"região aproximada")+' · '+timeAgo(r.updated_at)+'</span></div>'+
+    '<span>'+(p.city?esc(placeLabel(p.city,p.uf))+" · ":"")+
+    'Compartilhando '+(r.precision==="exata"?"ponto exato":"região aproximada")+' · '+timeAgo(r.updated_at)+'</span></div>'+
     '<span class="dot"></span></div>'}).join("");
  }
+ renderCityCounts();
  scheduleMapRender();
 }
 if(sb){
@@ -1027,7 +1154,10 @@ var mapHandle=null,mapMounted=false,mapDirty=true,mapUnavailable=false,
 function mapPlaces(){
  if(liveRunners.length){
   return liveRunners.map(function(r){
-   return {label:r.name||"Corredor",lat:r.lat,lng:r.lng,_me:!!(currentUser&&r.user_id===currentUser.id)}});
+   var p=runnerPlace(r);
+   return {label:(r.name||"Corredor")+(p.city?" · "+placeLabel(p.city,p.uf):""),
+    locality:p.city||undefined,region:p.uf||undefined,
+    lat:r.lat,lng:r.lng,_me:!!(currentUser&&r.user_id===currentUser.id)}});
  }
  return REGIONS.map(function(r){return{label:r.label,locality:r.locality,region:r.region,
    country:r.country,lat:r.lat,lng:r.lng}});
@@ -1082,13 +1212,23 @@ function renderMap(){
    mapMounted=true;mapDirty=false;mapMode=mode;lastMapSig=sig;lastMapAt=Date.now();
  }catch(err){unavailable()}
 }
-document.getElementById("region-list").addEventListener("click",function(e){
+document.getElementById("demo-region-list").addEventListener("click",function(e){
  var row=e.target.closest(".region-row");if(!row)return;
  if(mapMode!=="sim"||liveRunners.length){
    toast("O mapa está mostrando corredores reais agora. As regiões são só demonstração.");
    return;
  }
  if(mapHandle&&mapHandle.selectPlace)mapHandle.selectPlace(+row.dataset.i);
+});
+document.getElementById("region-list").addEventListener("click",function(e){
+ var row=e.target.closest("[data-city-first]");if(!row)return;
+ if(mapHandle&&mapHandle.selectPlace)mapHandle.selectPlace(+row.dataset.cityFirst);
+ document.getElementById("map-wrap").scrollIntoView({behavior:"smooth",block:"center"});
+});
+document.addEventListener("keydown",function(e){
+ if(e.key!=="Enter"&&e.key!==" ")return;
+ var row=e.target.closest&&e.target.closest("[data-city-first],[data-live],.region-row");
+ if(row){e.preventDefault();row.click()}
 });
 document.getElementById("live-list").addEventListener("click",function(e){
  var row=e.target.closest("[data-live]");if(!row)return;
@@ -1104,6 +1244,70 @@ function roundedCoords(){
  var f=precision==="aprox"?100:1000000;
  return {lat:Math.round(lastPos.lat*f)/f,lng:Math.round(lastPos.lng*f)/f};
 }
+/* Identifica cidade/região no aparelho. Só coordenadas arredondadas (~1 km)
+   saem para o serviço de geocodificação — nunca o ponto exato. */
+function nearestKnownRegion(lat,lng){
+ var best=null,bestKm=1e9;
+ REGIONS.forEach(function(r){
+  var dLat=(lat-r.lat)*111,dLng=(lng-r.lng)*105;
+  var km=Math.sqrt(dLat*dLat+dLng*dLng);
+  if(km<bestKm){bestKm=km;best=r}});
+ return bestKm<=15?{city:best.locality,uf:best.region}:null;
+}
+function fetchJson(url,ms){
+ return new Promise(function(resolve,reject){
+  var done=false;
+  var t=setTimeout(function(){if(!done){done=true;reject(new Error("timeout"))}},ms||8000);
+  fetch(url,{headers:{"Accept":"application/json"}}).then(function(r){
+   if(!r.ok)throw new Error("http "+r.status);
+   return r.json();
+  }).then(function(j){if(!done){done=true;clearTimeout(t);resolve(j)}}
+  ).catch(function(e){if(!done){done=true;clearTimeout(t);reject(e)}});
+ });
+}
+function identifyCity(){
+ if(!sharing||!lastPos)return;
+ var lat=Math.round(lastPos.lat*100)/100,lng=Math.round(lastPos.lng*100)/100;
+ var key=lat.toFixed(2)+","+lng.toFixed(2);
+ var now=Date.now();
+ if(myPlacePending)return;
+ if(key===myPlaceKey&&myPlace)return;
+ if(key===myPlaceKey&&now-myPlaceAt<60000)return; /* falhou há pouco: não martelar o serviço */
+ myPlaceKey=key;myPlaceAt=now;myPlacePending=true;
+ renderCityCounts();
+ var nomUrl="https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="+lat+"&lon="+lng+
+   "&zoom=14&accept-language=pt-BR&addressdetails=1";
+ fetchJson(nomUrl).then(function(j){
+  var a=(j&&j.address)||{};
+  var city=cleanCity(a.city||a.town||a.municipality||a.village||a.suburb||a.county);
+  var uf=cleanUf(a["ISO3166-2-lvl4"]||"");
+  if(!city)throw new Error("sem cidade");
+  return {city:city,uf:uf};
+ }).catch(function(){
+  var bdcUrl="https://api.bigdatacloud.net/data/reverse-geocode-client?latitude="+lat+
+    "&longitude="+lng+"&localityLanguage=pt";
+  return fetchJson(bdcUrl).then(function(j){
+   var city=cleanCity(j&&(j.city||j.locality));
+   var uf=cleanUf(j&&(j.principalSubdivisionCode||""));
+   if(!city)throw new Error("sem cidade");
+   return {city:city,uf:uf};
+  });
+ }).then(function(place){
+  myPlacePending=false;
+  if(!sharing)return;
+  var changed=!myPlace||myPlace.city!==place.city||myPlace.uf!==place.uf;
+  myPlace=place;
+  if(changed){trackPresence(true);paintShare();collectPresence()}
+  else renderCityCounts();
+ }).catch(function(){
+  myPlacePending=false;
+  if(!sharing)return;
+  var near=nearestKnownRegion(lat,lng);
+  if(near&&(!myPlace||myPlace.city!==near.city)){
+   myPlace=near;trackPresence(true);paintShare();collectPresence();
+  }else renderCityCounts();
+ });
+}
 function paintShare(){
  document.querySelectorAll("#sw-share,.share-mirror").forEach(function(s){
    s.setAttribute("aria-checked",sharing?"true":"false")});
@@ -1111,8 +1315,9 @@ function paintShare(){
  if(!st)return;
  if(shareError){st.innerHTML=shareError;return}
  if(sharing&&lastPos){
-  st.innerHTML="Você está <b>no mapa ao vivo</b> ("+
-   (precision==="aprox"?"região aproximada":"ponto exato")+
+  st.innerHTML="Você está <b>no mapa ao vivo</b>"+
+   (myPlace?" em <b>"+esc(placeLabel(myPlace.city,myPlace.uf))+"</b>":" (identificando sua cidade…)")+
+   " ("+(precision==="aprox"?"região aproximada":"ponto exato")+
    "), atualizado "+timeAgo(lastPosAt)+". Desligue a qualquer momento — some na hora e o GPS para.";
  }else if(sharing){
   st.innerHTML="Pedindo sua localização ao aparelho… autorize o GPS para aparecer no mapa.";
@@ -1131,11 +1336,14 @@ function trackPresence(force){
  lastTrackAt=now;lastTrackPos=c;
  var p=profile();
  liveChannel.track({user_id:p.id,name:p.name,avatar_url:p.avatar||null,
-   lat:c.lat,lng:c.lng,precision:precision,updated_at:now});
+   lat:c.lat,lng:c.lng,precision:precision,
+   city:myPlace?myPlace.city:null,uf:myPlace?myPlace.uf:"",
+   updated_at:now});
 }
 function onPosition(pos){
  lastPos={lat:pos.coords.latitude,lng:pos.coords.longitude};
  lastPosAt=Date.now();shareError="";
+ identifyCity();
  trackPresence(false);paintShare();collectPresence();
 }
 function onGeoError(err){
@@ -1164,9 +1372,10 @@ function startSharing(){
   paintShare();return;
  }
  shareError="";sharing=true;lastPos=null;lastTrackPos=null;
+ myPlace=null;myPlaceKey="";myPlacePending=false;myPlaceAt=0;
  paintShare();startWatch();
  clearInterval(heartbeat);
- heartbeat=setInterval(function(){trackPresence(true)},30000);
+ heartbeat=setInterval(function(){identifyCity();trackPresence(true)},30000);
  toast("Compartilhamento ligado. Você aparece no mapa enquanto estiver ativo.");
 }
 function stopSharing(msg){
@@ -1175,6 +1384,7 @@ function stopSharing(msg){
  if(watchId!==null&&navigator.geolocation){navigator.geolocation.clearWatch(watchId);watchId=null}
  clearInterval(heartbeat);heartbeat=null;
  lastPos=null;lastTrackPos=null;
+ myPlace=null;myPlaceKey="";myPlacePending=false;myPlaceAt=0;
  if(liveChannel&&was){try{liveChannel.untrack()}catch(e){}}
  paintShare();collectPresence();
  if(msg&&was)toast(msg);
@@ -1269,13 +1479,28 @@ function renderWorkouts(){
    '<div class="bar" style="height:'+Math.max(5,w.km/max*72)+'px"></div>'+
    '<span>'+fmtDate(w.date).slice(0,5)+'</span></div>'}).join("");
  document.getElementById("workout-list").innerHTML=workouts.length?workouts.map(function(w,i){
+   var sec=w.sec||w.min*60;
+   var splits=(w.splits&&w.splits.length)?
+     '<div class="workout-splits">Parciais: '+w.splits.map(function(sp,j){
+       return "km "+(j+1)+" · "+fmtTime(sp)}).join(" &nbsp;|&nbsp; ")+'</div>':"";
    return '<div class="workout-row"><span class="w-ico" style="background:'+AV_COLORS[i%AV_COLORS.length]+'">'+icon("treinos")+'</span>'+
-   '<div class="who" style="flex:1"><b>'+String(w.km).replace(".",",")+' km em '+w.min+' min</b>'+
+   '<div class="who" style="flex:1;min-width:0"><b>'+String(Math.round(w.km*100)/100).replace(".",",")+' km em '+fmtTime(sec)+'</b>'+
    (w.example?' <span class="tag sun">exemplo</span>':"")+
+   (w.gps?' <span class="tag teal">GPS · automático</span>':"")+
    '<div style="color:var(--muted);font-weight:700;font-size:.88rem">'+fmtDate(w.date)+' · pace '+
-   fmtPace(w.min*60/w.km)+' /km · '+w.feel.toLowerCase()+'</div></div>'+
+   (w.km?fmtPace(sec/w.km):"—")+' /km'+(w.city?" · "+esc(w.city):"")+
+   (w.gps&&w.points?" · trajeto com "+w.points.length+" pontos":" · "+String(w.feel||"").toLowerCase())+
+   '</div>'+splits+'</div>'+
    '<button class="del" data-del="'+i+'" aria-label="Excluir treino de '+fmtDate(w.date)+'">Excluir</button></div>'}).join(""):
-   '<p class="desc">Nenhum treino ainda. Registre o primeiro ao lado!</p>'}
+   '<p class="desc">Nenhum treino ainda. Toque em Iniciar corrida e grave o primeiro!</p>'}
+function updateChallenge(km){
+ var chal=Math.min(100,62+km);
+ document.getElementById("chal-km").textContent=String(Math.round(chal*10)/10).replace(".",",");
+ document.getElementById("chal-bar").style.width=chal+"%";
+ document.getElementById("chal-left").textContent=chal>=100?
+   "Desafio completo! Você fechou os 100 km.":
+   "Faltam "+String(Math.round((100-chal)*10)/10).replace(".",",")+" km para fechar o desafio.";
+}
 document.getElementById("w-date").value=new Date().toISOString().slice(0,10);
 document.getElementById("workout-form").addEventListener("submit",function(e){
  e.preventDefault();
@@ -1286,18 +1511,317 @@ document.getElementById("workout-form").addEventListener("submit",function(e){
  workouts.unshift({date:date,km:km,min:min,feel:document.getElementById("w-feel").value});
  workouts.sort(function(a,b){return b.date.localeCompare(a.date)});
  renderWorkouts();
- var chal=Math.min(100,62+km);
- document.getElementById("chal-km").textContent=String(Math.round(chal*10)/10).replace(".",",");
- document.getElementById("chal-bar").style.width=chal+"%";
- document.getElementById("chal-left").textContent=chal>=100?
-   "Desafio completo! Você fechou os 100 km. ":
-   "Faltam "+String(Math.round((100-chal)*10)/10).replace(".",",")+" km para fechar o desafio.";
+ updateChallenge(km);
  toast("Treino salvo nesta sessão do protótipo. Pace "+fmtPace(min*60/km)+" /km. Parabéns!");
  e.target.reset();document.getElementById("w-date").value=new Date().toISOString().slice(0,10)});
 document.getElementById("workout-list").addEventListener("click",function(e){
  var b=e.target.closest("[data-del]");if(!b)return;
  workouts.splice(+b.dataset.del,1);renderWorkouts();toast("Treino excluído.")});
 renderWorkouts();
+/* ---------- gravação automática de corrida por GPS ---------- */
+var rec={state:"idle",watchId:null,timerId:null,startStamp:0,accumMs:0,
+ points:[],distM:0,splits:[],nextSplitM:1000,lastSplitSec:0,
+ lastAcc:null,jumpCand:null,gpsAcc:null,lastFixAt:0,confirmDiscard:false,
+ mapHandle:null,mapAt:0,mapFailed:false,wakeLock:null,startedAt:null};
+function recElapsedMs(){
+ return rec.accumMs+(rec.state==="recording"?Date.now()-rec.startStamp:0);
+}
+function fmtClock(ms){
+ var s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),ss=s%60;
+ return (h<10?"0":"")+h+":"+(m<10?"0":"")+m+":"+(ss<10?"0":"")+ss;
+}
+function fmtKm(m){return (m/1000).toFixed(2).replace(".",",")}
+function haversineM(a,b){
+ var R=6371000,dLat=(b.lat-a.lat)*Math.PI/180,dLng=(b.lng-a.lng)*Math.PI/180;
+ var la=a.lat*Math.PI/180,lb=b.lat*Math.PI/180;
+ var h=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(la)*Math.cos(lb)*Math.sin(dLng/2)*Math.sin(dLng/2);
+ return 2*R*Math.asin(Math.min(1,Math.sqrt(h)));
+}
+function recPaceNow(){
+ var pts=rec.points;if(pts.length<2)return null;
+ var now=recElapsedMs()/1000,dist=0,time=0;
+ for(var i=pts.length-1;i>0;i--){
+  var seg=haversineM(pts[i-1],pts[i]),dt=pts[i].t-pts[i-1].t;
+  if(dt<=0||dt>60)break;
+  dist+=seg;time+=dt;
+  if(dist>=80||time>=45)break;
+  if(now-pts[i-1].t>60)break;
+ }
+ if(dist<15||time<5)return null;
+ var speed=dist/time;
+ if(speed<0.5)return null;
+ return 1000/speed;
+}
+function recStatus(msg){document.getElementById("rec-status").innerHTML=msg}
+function recPaint(){
+ var sec=recElapsedMs()/1000;
+ document.getElementById("rec-timer").textContent=fmtClock(recElapsedMs());
+ document.getElementById("rec-dist").textContent=fmtKm(rec.distM);
+ var pn=rec.state==="recording"?recPaceNow():null;
+ document.getElementById("rec-pace-now").textContent=pn?fmtPace(pn):"—";
+ document.getElementById("rec-pace-avg").textContent=
+  rec.distM>=50?fmtPace(sec/(rec.distM/1000)):"—";
+ var badge=document.getElementById("rec-badge"),gps=document.getElementById("rec-gps");
+ if(rec.state==="recording"){badge.textContent="● Gravando";badge.className="tag coral"}
+ else if(rec.state==="paused"){badge.textContent="Pausado";badge.className="tag sun"}
+ else if(rec.state==="finished"){badge.textContent="Corrida salva ✓";badge.className="tag teal"}
+ else{badge.textContent="GPS · gravação automática";badge.className="tag teal"}
+ if(rec.state==="recording"||rec.state==="paused"){
+  gps.textContent=rec.gpsAcc!=null?
+   "GPS ±"+Math.round(rec.gpsAcc)+" m · "+rec.points.length+" pontos do trajeto":
+   "Procurando sinal de GPS…";
+ }else if(rec.state==="finished"){
+  gps.textContent=rec.points.length+" pontos do trajeto gravados";
+ }else gps.textContent="Pronto para começar";
+ document.getElementById("rec-splits").innerHTML=rec.splits.map(function(sp,i){
+  return '<span class="split-chip">km '+(i+1)+' · '+fmtTime(sp)+'</span>'}).join("");
+ var note=document.getElementById("rec-share-note");
+ if(typeof sharing!=="undefined"&&sharing)
+  note.innerHTML="Compartilhamento no <b>mapa ao vivo ligado</b>: esta corrida também alimenta sua presença lá"+(typeof myPlace!=="undefined"&&myPlace?" ("+esc(placeLabel(myPlace.city,myPlace.uf))+")":"")+", na precisão que você escolheu.";
+ else
+  note.innerHTML="Mapa ao vivo desligado: esta gravação fica só no seu histórico. Para aparecer para a comunidade, ligue o compartilhamento na tela Mapa ao vivo.";
+ recActions();
+}
+var recActionsKey="";
+function recActions(){
+ var key=rec.state+"|"+(rec.confirmDiscard?"1":"0");
+ if(key===recActionsKey)return;
+ recActionsKey=key;
+ var box=document.getElementById("rec-actions"),html="";
+ if(rec.state==="idle"||rec.state==="finished"){
+  html='<button class="btn rec-start" id="rec-start">▶ '+(rec.state==="finished"?"Iniciar nova corrida":"Iniciar corrida")+'</button>';
+ }else if(rec.state==="recording"){
+  html='<button class="btn rec-ghost" id="rec-pause">❚❚ Pausar</button>'+
+       '<button class="btn rec-finish" id="rec-finish">■ Finalizar</button>';
+ }else if(rec.state==="paused"){
+  html='<button class="btn rec-start" id="rec-resume">▶ Retomar</button>'+
+       '<button class="btn rec-finish" id="rec-finish">■ Finalizar</button>';
+ }
+ if(rec.state==="recording"||rec.state==="paused"){
+  html+='<button class="btn rec-ghost" id="rec-discard" style="flex:0 1 auto">'+
+   (rec.confirmDiscard?"Confirmar descarte?":"Descartar")+'</button>';
+ }
+ box.innerHTML=html;
+ var on=function(id,fn){var b=document.getElementById(id);if(b)b.addEventListener("click",fn)};
+ on("rec-start",recStart);on("rec-pause",recPause);on("rec-resume",recResume);
+ on("rec-finish",recFinish);on("rec-discard",recDiscard);
+}
+function recWakeLock(){
+ try{
+  if(navigator.wakeLock&&navigator.wakeLock.request)
+   navigator.wakeLock.request("screen").then(function(w){rec.wakeLock=w}).catch(function(){});
+ }catch(e){}
+}
+function recWakeRelease(){
+ try{if(rec.wakeLock){rec.wakeLock.release();rec.wakeLock=null}}catch(e){}
+}
+function recWatch(){
+ if(rec.watchId!==null)navigator.geolocation.clearWatch(rec.watchId);
+ rec.watchId=navigator.geolocation.watchPosition(recOnPos,recOnErr,
+  {enableHighAccuracy:true,maximumAge:1000,timeout:20000});
+}
+function recStart(){
+ if(!navigator.geolocation){
+  recStatus("<b>Este aparelho/navegador não oferece GPS.</b> Tente pelo celular, com a localização ligada — ou use o registro manual abaixo.");
+  return;
+ }
+ rec.state="recording";rec.points=[];rec.distM=0;rec.splits=[];rec.nextSplitM=1000;
+ rec.lastSplitSec=0;rec.lastAcc=null;rec.jumpCand=null;rec.gpsAcc=null;
+ rec.accumMs=0;rec.startStamp=Date.now();rec.startedAt=new Date();
+ rec.confirmDiscard=false;rec.mapFailed=false;rec.mapAt=0;
+ document.getElementById("run-route-svg").style.display="none";
+ document.getElementById("run-map-box").innerHTML=
+  '<div class="run-map-empty">Procurando sua posição… autorize o GPS e, se puder, fique a céu aberto.</div>';
+ recStatus("<b>Gravando.</b> Cronômetro rodando e trajeto sendo desenhado. Mantenha a tela ligada — com ela desligada o navegador pode pausar o GPS.");
+ recWatch();recWakeLock();
+ clearInterval(rec.timerId);
+ rec.timerId=setInterval(recPaint,250);
+ recPaint();
+ toast("Corrida iniciada. Boa corrida!");
+}
+function recPause(){
+ if(rec.state!=="recording")return;
+ rec.accumMs=recElapsedMs();rec.state="paused";rec.confirmDiscard=false;
+ if(rec.watchId!==null){navigator.geolocation.clearWatch(rec.watchId);rec.watchId=null}
+ rec.lastAcc=null;rec.jumpCand=null;recWakeRelease();
+ recStatus("<b>Pausado.</b> Cronômetro e GPS parados — o trecho da pausa não entra na distância. Toque em Retomar para continuar.");
+ recPaint();recRenderMap(true);
+}
+function recResume(){
+ if(rec.state!=="paused")return;
+ rec.state="recording";rec.startStamp=Date.now();rec.confirmDiscard=false;
+ rec.lastAcc=null;rec.jumpCand=null;
+ recStatus("<b>Gravando de novo.</b> Esperando o próximo ponto do GPS para continuar o trajeto.");
+ recWatch();recWakeLock();recPaint();
+}
+function recDiscard(){
+ if(!rec.confirmDiscard){rec.confirmDiscard=true;recActions();
+  toast("Toque de novo em Confirmar descarte para apagar esta gravação.");return}
+ recStopWatch();
+ rec.state="idle";rec.points=[];rec.distM=0;rec.splits=[];rec.accumMs=0;
+ rec.gpsAcc=null;rec.confirmDiscard=false;
+ document.getElementById("run-route-svg").style.display="none";
+ document.getElementById("run-map-box").innerHTML=
+  '<div class="run-map-empty">Gravação descartada. Seu trajeto aparece aqui na próxima corrida.</div>';
+ recStatus("Gravação descartada, nada foi salvo. Quando quiser, toque em Iniciar corrida.");
+ recPaint();
+}
+function recStopWatch(){
+ if(rec.watchId!==null&&navigator.geolocation)navigator.geolocation.clearWatch(rec.watchId);
+ rec.watchId=null;clearInterval(rec.timerId);rec.timerId=null;recWakeRelease();
+}
+function recFinish(){
+ if(rec.state!=="recording"&&rec.state!=="paused")return;
+ var sec=recElapsedMs()/1000,km=rec.distM/1000;
+ if(km<0.05||sec<10){
+  recStatus("<b>Percurso ainda muito curto para salvar</b> ("+fmtKm(rec.distM)+" km). Continue correndo um pouco mais — ou descarte a gravação.");
+  toast("Percurso muito curto para salvar ainda.");
+  return;
+ }
+ recStopWatch();
+ rec.state="finished";rec.accumMs=sec*1000;rec.confirmDiscard=false;
+ var d=rec.startedAt||new Date();
+ var iso=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+ var city=(typeof sharing!=="undefined"&&sharing&&typeof myPlace!=="undefined"&&myPlace)?
+   placeLabel(myPlace.city,myPlace.uf):null;
+ workouts.unshift({date:iso,km:Math.round(km*1000)/1000,min:sec/60,sec:Math.round(sec),
+  feel:"GPS",gps:true,city:city,splits:rec.splits.slice(),
+  points:rec.points.map(function(p){return{lat:p.lat,lng:p.lng,t:Math.round(p.t)}})});
+ workouts.sort(function(a,b){return b.date.localeCompare(a.date)});
+ renderWorkouts();updateChallenge(km);
+ recStatus("<b>Corrida salva automaticamente</b> no histórico abaixo: "+fmtKm(rec.distM)+
+  " km em "+fmtClock(sec*1000)+", pace médio "+fmtPace(sec/km)+" /km"+
+  (rec.splits.length?", com "+rec.splits.length+" parcial(is) por km":"")+
+  ". Nada para anotar na mão.");
+ recPaint();recRenderMap(true);
+ toast("Corrida salva: "+fmtKm(rec.distM)+" km em "+fmtClock(sec*1000)+". Parabéns!");
+ document.getElementById("workout-list").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function recOnErr(err){
+ if(rec.state!=="recording")return;
+ if(err&&err.code===1){
+  recStopWatch();rec.state="idle";rec.accumMs=0;rec.points=[];rec.distM=0;rec.splits=[];
+  recStatus("<b>Permissão de localização negada.</b> Sem GPS não dá para gravar automático. Autorize a localização nas configurações do navegador/aplicativo e toque em Iniciar corrida de novo — ou use o registro manual abaixo.");
+  toast("Permissão de GPS negada. Veja a explicação no gravador.");
+  recPaint();return;
+ }
+ recStatus("<b>Sinal de GPS fraco ou demorado.</b> O cronômetro continua; a distância volta a contar quando o sinal firmar, de preferência a céu aberto.");
+}
+function recFeedPresence(lat,lng){
+ if(typeof sharing==="undefined"||!sharing)return;
+ lastPos={lat:lat,lng:lng};lastPosAt=Date.now();
+ if(typeof identifyCity==="function")identifyCity();
+ if(typeof trackPresence==="function")trackPresence(false);
+ if(typeof collectPresence==="function")collectPresence();
+}
+function recAccept(p,addDist){
+ var prev=rec.points[rec.points.length-1];
+ var prevDist=rec.distM;
+ if(addDist&&prev)rec.distM+=haversineM(prev,p);
+ rec.points.push(p);rec.lastAcc=p;
+ while(rec.distM>=rec.nextSplitM){
+  var frac=prev&&rec.distM>prevDist?
+    (rec.nextSplitM-prevDist)/(rec.distM-prevDist):1;
+  var crossT=prev?prev.t+(p.t-prev.t)*frac:p.t;
+  rec.splits.push(Math.round(crossT-rec.lastSplitSec));
+  rec.lastSplitSec=crossT;rec.nextSplitM+=1000;
+  toast("Km "+rec.splits.length+" fechado em "+fmtTime(rec.splits[rec.splits.length-1])+".");
+ }
+ recRenderMap(false);
+}
+function recOnPos(pos){
+ if(rec.state!=="recording")return;
+ var lat=pos.coords.latitude,lng=pos.coords.longitude;
+ var acc=typeof pos.coords.accuracy==="number"?pos.coords.accuracy:null;
+ rec.gpsAcc=acc;rec.lastFixAt=Date.now();
+ recFeedPresence(lat,lng);
+ var p={lat:lat,lng:lng,t:recElapsedMs()/1000};
+ if(acc!==null&&acc>50){
+  recStatus("<b>GPS fraco agora</b> (precisão de ±"+Math.round(acc)+" m). Ignorando pontos imprecisos para não inventar distância — a céu aberto o sinal firma.");
+  recPaint();return;
+ }
+ if(!rec.lastAcc){recAccept(p,false);recPaint();return}
+ var seg=haversineM(rec.lastAcc,p),dt=p.t-rec.lastAcc.t;
+ if(seg<3){recPaint();return} /* parado ou tremida do GPS: não soma */
+ if(dt>0&&seg/dt>12&&seg>40){
+  /* salto improvável: só aceita se o próximo ponto confirmar a nova posição */
+  if(rec.jumpCand&&haversineM(rec.jumpCand,p)<25){
+   rec.jumpCand=null;recAccept(p,false);
+   recStatus("<b>GPS reposicionou.</b> Retomando o trajeto da nova posição, sem somar o salto na distância.");
+  }else{
+   rec.jumpCand=p;
+   recStatus("<b>Salto de GPS detectado e ignorado</b> ("+Math.round(seg)+" m de uma vez). Aguardando o sinal firmar.");
+  }
+  recPaint();return;
+ }
+ rec.jumpCand=null;
+ if(dt>30)
+  recStatus("<b>GPS retomou</b> após "+Math.round(dt)+" s sem pontos (tela desligada ou sinal perdido). O trecho foi ligado em linha reta — a distância real pode ter sido maior.");
+ recAccept(p,true);
+ recPaint();
+}
+function recRouteSvg(){
+ var svg=document.getElementById("run-route-svg"),pts=rec.points;
+ if(pts.length<2){svg.style.display="none";return}
+ var lats=pts.map(function(p){return p.lat}),lngs=pts.map(function(p){return p.lng});
+ var minLat=Math.min.apply(null,lats),maxLat=Math.max.apply(null,lats);
+ var minLng=Math.min.apply(null,lngs),maxLng=Math.max.apply(null,lngs);
+ var spanLat=Math.max(maxLat-minLat,0.0005),spanLng=Math.max(maxLng-minLng,0.0005);
+ var xy=pts.map(function(p){
+  return (6+(p.lng-minLng)/spanLng*88).toFixed(1)+","+(94-(p.lat-minLat)/spanLat*88).toFixed(1)});
+ svg.innerHTML='<polyline points="'+xy.join(" ")+'" fill="none" stroke="#ff5a3c" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'+
+  '<circle cx="'+xy[0].split(",")[0]+'" cy="'+xy[0].split(",")[1]+'" r="2.2" fill="#009e8f"/>'+
+  '<circle cx="'+xy[xy.length-1].split(",")[0]+'" cy="'+xy[xy.length-1].split(",")[1]+'" r="2.2" fill="#6c4bd8"/>';
+ svg.style.display="block";
+}
+function recRenderMap(force){
+ if(!rec.points.length)return;
+ var now=Date.now();
+ if(!force&&now-rec.mapAt<4000)return;
+ if(current!=="treinos"&&!force)return;
+ rec.mapAt=now;
+ var box=document.getElementById("run-map-box");
+ function fallback(){
+  rec.mapFailed=true;box.innerHTML="";
+  box.style.height="0px";recRouteSvg();
+ }
+ if(rec.mapFailed){recRouteSvg();return}
+ try{
+  if(!window.MapHelpers||!window.HatchMaps){fallback();return}
+  if(rec.mapHandle){try{if(rec.mapHandle.remove)rec.mapHandle.remove();
+    else if(rec.mapHandle.destroy)rec.mapHandle.destroy()}catch(e){}}
+  box.style.height="";box.innerHTML="";
+  document.getElementById("run-route-svg").style.display="none";
+  var first=rec.points[0],last=rec.points[rec.points.length-1];
+  var places=[{label:"Início",lat:first.lat,lng:first.lng}];
+  if(rec.points.length>1)places.push({label:"Você agora",lat:last.lat,lng:last.lng});
+  var overlays=rec.points.length>1?[{
+   id:"run-route",
+   data:{type:"FeatureCollection",features:[{type:"Feature",properties:{},
+     geometry:{type:"LineString",
+       coordinates:rec.points.map(function(p){return[p.lng,p.lat]})}}]},
+   layers:[{id:"run-route-line",type:"line",source:"run-route",
+     layout:{"line-cap":"round","line-join":"round"},
+     paint:{"line-color":"#ff5a3c","line-width":5,"line-opacity":0.95}}]
+  }]:[];
+  rec.mapHandle=MapHelpers.mountMap(box,{
+   places:places,baseStyle:"light",overlays:overlays,
+   marker:function(place,index){
+    return '<div class="pin '+(index===0?"pin--live":"pin--me")+'"><span>'+(index===0?"▶":"●")+'</span></div>';
+   }
+  },fallback);
+  if(!rec.mapHandle)fallback();
+ }catch(e){fallback()}
+}
+document.addEventListener("click",function(e){
+ var t=e.target.closest&&e.target.closest('[data-go="treinos"]');
+ if(t)setTimeout(function(){recPaint();recRenderMap(true)},60);
+});
+document.addEventListener("visibilitychange",function(){
+ if(document.visibilityState==="visible"&&rec.state==="recording"){recWakeLock();recPaint()}
+});
+recPaint();
+
 </script>
 </body>
 </html>
