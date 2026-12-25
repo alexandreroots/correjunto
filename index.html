@@ -660,6 +660,17 @@ a.tag.sponsor-seal{text-decoration:none}
 .my-playlist-saved[hidden]{display:none!important}
 .my-playlist-saved b{font-size:1.05rem}
 .my-playlist-saved .pl-host{color:var(--muted);font-weight:700;font-size:.9rem;word-break:break-all}
+#minha-playlist{scroll-margin-top:92px}
+#my-playlist-form{scroll-margin-top:92px}
+.my-playlist-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.my-playlist-actions .btn{flex:1 1 240px;justify-content:center;text-align:center;
+  min-height:56px;font-size:1.05rem;line-height:1.25;white-space:normal;padding:14px 18px}
+.my-playlist-actions .btn[hidden]{display:none!important}
+.btn-add-playlist{background:var(--teal);color:#fff}
+.btn-add-playlist:hover{background:#007f73}
+.btn-add-another{background:var(--card);color:var(--teal);border:2px solid var(--teal)}
+.btn-add-another:hover{background:var(--teal-bg)}
+@media(max-width:560px){.my-playlist-actions .btn{flex:1 1 100%}}
 .music-msg{border-radius:14px;padding:12px 15px;font-weight:700;font-size:.93rem;line-height:1.55;margin-top:14px}
 .music-msg[hidden]{display:none!important}
 .music-msg.error{background:var(--pink-bg);color:var(--coral-d)}
@@ -1167,10 +1178,11 @@ a.tag.sponsor-seal{text-decoration:none}
         <div class="field"><label for="my-playlist-url">Link da playlist</label>
           <input id="my-playlist-url" type="url" inputmode="url" autocomplete="off" spellcheck="false"
             placeholder="Cole aqui o link do Spotify, Deezer ou outro serviço"></div>
-        <div class="card-foot">
-          <button class="btn teal" type="submit" id="my-playlist-save">Salvar minha playlist</button>
+        <div class="my-playlist-actions">
+          <button class="btn btn-add-playlist" type="submit" id="my-playlist-save">+ Adicionar playlist</button>
+          <button class="btn btn-add-another" type="button" id="my-playlist-add-another" hidden>+ Adicionar outra playlist</button>
         </div>
-        <p class="desc" style="margin-top:12px">O nome e o link ficam salvos <b>só neste aparelho e neste navegador</b> — não vão para a sua conta nem para a comunidade. Se deixar o nome em branco, ela aparece como <b>Minha playlist</b>. Para trocar, edite o nome ou o link acima e salve de novo. No Spotify, no Deezer ou em outro serviço, abra sua playlist, toque em compartilhar e copie o link.</p>
+        <p class="desc" style="margin-top:12px">O nome e o link ficam salvos <b>só neste aparelho e neste navegador</b> — não vão para a sua conta nem para a comunidade. Se deixar o nome em branco, ela aparece como <b>Minha playlist</b>. Já tem uma salva? Toque em <b>+ Adicionar outra playlist</b> para trocar pela nova, ou edite o nome ou o link acima e toque em <b>Salvar alterações</b>. No Spotify, no Deezer ou em outro serviço, abra sua playlist, toque em compartilhar e copie o link.</p>
       </form>
       <div class="music-msg" id="my-playlist-msg" hidden></div>
       <div class="my-playlist-saved" id="my-playlist-saved" hidden></div>
@@ -6082,7 +6094,7 @@ loadAll();
    gravação — nos botões aparece o nome, nunca o link cru. */
 (function(){
  var KEY="correjunto:minha-playlist";
- var memoryPl=null, storageOk=true;
+ var memoryPl=null, storageOk=true, addingAnother=false;
  /* Nome e link são campos separados: o nome é o que aparece nos botões,
     nunca o link cru. Playlist salva na versão anterior (só {url}) continua
     valendo, com o nome padrão até a pessoa dar um nome a ela. */
@@ -6205,7 +6217,7 @@ loadAll();
   var home=document.getElementById("music-home-my");
   if(home)home.innerHTML=url
    ?openBtn(url,"▶ "+esc(nome)+" ("+esc(serviceOf(url))+") ↗","ghost")
-   :'<button class="btn small ghost" type="button" data-go-minha-playlist>Salvar minha playlist</button>';
+   :'<button class="btn small ghost" type="button" data-go-minha-playlist>+ Adicionar playlist</button>';
   /* gravação */
   var rec=document.getElementById("rec-music");
   if(rec)rec.innerHTML=
@@ -6216,40 +6228,64 @@ loadAll();
      :"Escolha uma playlist pela batida do seu treino (BPM) ou salve a sua, com nome e link, para abrir com um toque antes de iniciar. A música toca no Spotify ou no Deezer — volume baixo e um ouvido livre, sempre.")+'</p>'+
    '<div class="card-foot">'+
    (url?openBtn(url,"▶ Abrir "+esc(nome)+" ↗","teal")
-       :'<button class="btn small teal" type="button" data-go-minha-playlist>Salvar minha playlist</button>')+
+       :'<button class="btn small teal" type="button" data-go-minha-playlist>+ Adicionar playlist</button>')+
    '<button class="btn small ghost" type="button" data-go="musica">Playlists por BPM</button></div>';
   /* tela de música */
   var saved=document.getElementById("my-playlist-saved");
   var input=document.getElementById("my-playlist-url");
   var nameInput=document.getElementById("my-playlist-name");
   var saveBtn=document.getElementById("my-playlist-save");
+  var addAnotherBtn=document.getElementById("my-playlist-add-another");
   if(saved){
    if(url){
     saved.hidden=false;
     saved.innerHTML='<b>▶ '+esc(nome)+'</b>'+
      '<div class="pl-host">Playlist salva neste aparelho · abre no '+esc(serviceOf(url))+'</div>'+
      '<div class="card-foot">'+openBtn(url,"▶ Abrir "+esc(nome)+" ↗","teal")+
+     '<button class="btn small ghost" type="button" id="my-playlist-add-another-saved">+ Adicionar outra playlist</button>'+
      '<button class="btn small ghost" type="button" id="my-playlist-remove">Remover deste aparelho</button></div>'+
-     '<p class="desc" style="margin-top:10px">Ela também aparece com esse nome, a um toque, na tela inicial e na tela de gravação. Para trocar o nome ou o link, edite os campos acima e salve de novo.</p>';
+     '<p class="desc" style="margin-top:10px">Ela também aparece com esse nome, a um toque, na tela inicial e na tela de gravação. Para trocar por outra, toque em <b>+ Adicionar outra playlist</b>; para só corrigir esta, edite os campos acima e toque em <b>Salvar alterações</b>.</p>';
+    var addSaved=document.getElementById("my-playlist-add-another-saved");
+    if(addSaved)addSaved.addEventListener("click",startAddAnother);
     var rm=document.getElementById("my-playlist-remove");
     if(rm)rm.addEventListener("click",function(){
+     addingAnother=false;
      clearPlaylist();
      if(input)input.value="";
      if(nameInput)nameInput.value="";
-     musicMsg("success","Playlist removida deste aparelho. Quando quiser, dê um nome, cole o link e salve de novo.");
+     musicMsg("success","Playlist removida deste aparelho. Quando quiser, dê um nome, cole o link e toque em <b>+ Adicionar playlist</b>.");
      renderMusic();
     });
    }else{saved.hidden=true;saved.innerHTML=""}
   }
-  if(input&&url&&document.activeElement!==input)input.value=url;
-  if(nameInput&&pl&&document.activeElement!==nameInput)nameInput.value=pl.name;
-  if(saveBtn)saveBtn.textContent=url?"Salvar alterações":"Salvar minha playlist";
+  if(!addingAnother){
+   if(input&&url&&document.activeElement!==input)input.value=url;
+   if(nameInput&&pl&&document.activeElement!==nameInput)nameInput.value=pl.name;
+  }
+  /* O botão de adicionar nunca some: sem playlist ele adiciona; com
+     playlist salva, ele salva as alterações e o botão ao lado adiciona outra. */
+  if(saveBtn)saveBtn.textContent=(url&&!addingAnother)?"Salvar alterações":"+ Adicionar playlist";
+  if(addAnotherBtn)addAnotherBtn.hidden=!(url&&!addingAnother);
  }
  function musicMsg(kind,html){
   var m=document.getElementById("my-playlist-msg");
   if(!m)return;
   m.className="music-msg "+kind;m.innerHTML=html;m.hidden=false;
  }
+ function startAddAnother(){
+  addingAnother=true;
+  var input=document.getElementById("my-playlist-url");
+  var nameInput=document.getElementById("my-playlist-name");
+  if(input)input.value="";
+  if(nameInput)nameInput.value="";
+  musicMsg("success","<b>Adicionar outra playlist:</b> dê o nome da nova, cole o link e toque em <b>+ Adicionar playlist</b>. Ao salvar, ela substitui a playlist atual neste aparelho.");
+  renderMusic();
+  var formEl=document.getElementById("my-playlist-form");
+  if(formEl)formEl.scrollIntoView({behavior:"smooth",block:"center"});
+  if(nameInput)setTimeout(function(){nameInput.focus({preventScroll:true})},450);
+ }
+ var addAnotherStatic=document.getElementById("my-playlist-add-another");
+ if(addAnotherStatic)addAnotherStatic.addEventListener("click",startAddAnother);
  var form=document.getElementById("my-playlist-form");
  if(form)form.addEventListener("submit",function(e){
   e.preventDefault();
@@ -6274,6 +6310,7 @@ loadAll();
    return;
   }
   savePlaylist(name,url);
+  addingAnother=false;
   if(input)input.value=url;
   if(nameInput)nameInput.value=name;
   var nome=displayName(loadPlaylist());
