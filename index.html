@@ -1158,16 +1158,19 @@ a.tag.sponsor-seal{text-decoration:none}
     </div>
 
     <div class="sec-head" id="minha-playlist"><div><h2>Minha playlist</h2>
-      <p>Já tem sua playlist de corrida? Cole o link aqui e ela fica a um toque na tela inicial e na tela de gravação.</p></div></div>
+      <p>Já tem sua playlist de corrida? Dê um nome a ela, cole o link e ela fica a um toque na tela inicial e na tela de gravação — com o nome que você escolher.</p></div></div>
     <div class="card">
       <form id="my-playlist-form">
-        <div class="field"><label for="my-playlist-url">Link da sua playlist</label>
+        <div class="field"><label for="my-playlist-name">Nome da playlist</label>
+          <input id="my-playlist-name" type="text" autocomplete="off" maxlength="60"
+            placeholder="Ex.: Corrida de domingo"></div>
+        <div class="field"><label for="my-playlist-url">Link da playlist</label>
           <input id="my-playlist-url" type="url" inputmode="url" autocomplete="off" spellcheck="false"
             placeholder="Cole aqui o link do Spotify, Deezer ou outro serviço"></div>
         <div class="card-foot">
           <button class="btn teal" type="submit" id="my-playlist-save">Salvar minha playlist</button>
         </div>
-        <p class="desc" style="margin-top:12px">O link fica salvo <b>só neste aparelho e neste navegador</b> — não vai para a sua conta nem para a comunidade. Se trocar de celular ou limpar os dados do navegador, é só colar de novo. No Spotify, no Deezer ou em outro serviço, abra sua playlist, toque em compartilhar e copie o link.</p>
+        <p class="desc" style="margin-top:12px">O nome e o link ficam salvos <b>só neste aparelho e neste navegador</b> — não vão para a sua conta nem para a comunidade. Se deixar o nome em branco, ela aparece como <b>Minha playlist</b>. Para trocar, edite o nome ou o link acima e salve de novo. No Spotify, no Deezer ou em outro serviço, abra sua playlist, toque em compartilhar e copie o link.</p>
       </form>
       <div class="music-msg" id="my-playlist-msg" hidden></div>
       <div class="my-playlist-saved" id="my-playlist-saved" hidden></div>
@@ -6074,27 +6077,37 @@ loadAll();
    O CorreJunto não hospeda nem reproduz música: os botões abrem a busca de
    playlists no Spotify / Deezer — no celular, direto no aplicativo, se
    instalado (senão, no navegador); no computador, em nova aba.
-   "Minha playlist" é só o link que a pessoa cola, salvo neste aparelho
-   (localStorage) para abrir com um toque no início e na gravação. */
+   "Minha playlist" é o nome que a pessoa dá + o link que ela cola, salvos
+   neste aparelho (localStorage) para abrir com um toque no início e na
+   gravação — nos botões aparece o nome, nunca o link cru. */
 (function(){
  var KEY="correjunto:minha-playlist";
- var memoryLink=null, storageOk=true;
- function loadLink(){
-  if(memoryLink)return memoryLink;
+ var memoryPl=null, storageOk=true;
+ /* Nome e link são campos separados: o nome é o que aparece nos botões,
+    nunca o link cru. Playlist salva na versão anterior (só {url}) continua
+    valendo, com o nome padrão até a pessoa dar um nome a ela. */
+ function cleanName(v){
+  var n=String(v||"").replace(/https?:\/\/\S+/gi,"").replace(/\s+/g," ").trim();
+  return n.slice(0,60);
+ }
+ function loadPlaylist(){
+  if(memoryPl)return memoryPl;
   try{
    var raw=window.localStorage.getItem(KEY);
    if(!raw)return null;
    var data=JSON.parse(raw);
-   return data&&data.url?String(data.url):null;
+   if(!data||!data.url)return null;
+   return {name:cleanName(data.name),url:String(data.url)};
   }catch(e){storageOk=false;return null}
  }
- function saveLink(url){
-  memoryLink=url;
-  try{window.localStorage.setItem(KEY,JSON.stringify({url:url,salvoEm:new Date().toISOString()}));storageOk=true}
+ function displayName(pl){return pl&&pl.name?pl.name:"Minha playlist"}
+ function savePlaylist(name,url){
+  memoryPl={name:cleanName(name),url:url};
+  try{window.localStorage.setItem(KEY,JSON.stringify({name:memoryPl.name,url:url,salvoEm:new Date().toISOString()}));storageOk=true}
   catch(e){storageOk=false}
  }
- function clearLink(){
-  memoryLink=null;
+ function clearPlaylist(){
+  memoryPl=null;
   try{window.localStorage.removeItem(KEY)}catch(e){storageOk=false}
  }
  function serviceOf(url){
@@ -6186,47 +6199,51 @@ loadAll();
   window.location.href=appUrl;
  });
  function renderMusic(){
-  var url=loadLink();
+  var pl=loadPlaylist();
+  var url=pl?pl.url:null, nome=displayName(pl);
   /* início */
   var home=document.getElementById("music-home-my");
   if(home)home.innerHTML=url
-   ?openBtn(url,"▶ Minha playlist ("+esc(serviceOf(url))+") ↗","ghost")
+   ?openBtn(url,"▶ "+esc(nome)+" ("+esc(serviceOf(url))+") ↗","ghost")
    :'<button class="btn small ghost" type="button" data-go-minha-playlist>Salvar minha playlist</button>';
   /* gravação */
   var rec=document.getElementById("rec-music");
   if(rec)rec.innerHTML=
    '<div class="rm-head">'+icon("musica")+'<b>Música para correr</b>'+
-   (url?'<span class="tag teal">Minha playlist salva neste aparelho</span>':"")+'</div>'+
+   (url?'<span class="tag teal">'+esc(nome)+' · salva neste aparelho</span>':"")+'</div>'+
    '<p>'+(url
-     ?"Abra sua playlist <b>antes de tocar em Iniciar corrida</b>, para a música já estar tocando sem você precisar sair da gravação no meio. Ela abre no "+esc(serviceOf(url))+", direto no aplicativo do celular, se ele estiver instalado (senão, no navegador) — volume baixo e um ouvido livre, sempre."
-     :"Escolha uma playlist pela batida do seu treino (BPM) ou salve o link da sua, para abrir com um toque antes de iniciar. A música toca no Spotify ou no Deezer — volume baixo e um ouvido livre, sempre.")+'</p>'+
+     ?"Abra <b>"+esc(nome)+"</b> <b>antes de tocar em Iniciar corrida</b>, para a música já estar tocando sem você precisar sair da gravação no meio. Ela abre no "+esc(serviceOf(url))+", direto no aplicativo do celular, se ele estiver instalado (senão, no navegador) — volume baixo e um ouvido livre, sempre."
+     :"Escolha uma playlist pela batida do seu treino (BPM) ou salve a sua, com nome e link, para abrir com um toque antes de iniciar. A música toca no Spotify ou no Deezer — volume baixo e um ouvido livre, sempre.")+'</p>'+
    '<div class="card-foot">'+
-   (url?openBtn(url,"▶ Abrir minha playlist ↗","teal")
+   (url?openBtn(url,"▶ Abrir "+esc(nome)+" ↗","teal")
        :'<button class="btn small teal" type="button" data-go-minha-playlist>Salvar minha playlist</button>')+
    '<button class="btn small ghost" type="button" data-go="musica">Playlists por BPM</button></div>';
   /* tela de música */
   var saved=document.getElementById("my-playlist-saved");
   var input=document.getElementById("my-playlist-url");
+  var nameInput=document.getElementById("my-playlist-name");
   var saveBtn=document.getElementById("my-playlist-save");
   if(saved){
    if(url){
     saved.hidden=false;
-    saved.innerHTML='<b>Minha playlist · '+esc(serviceOf(url))+'</b>'+
-     '<div class="pl-host">'+esc(url)+'</div>'+
-     '<div class="card-foot">'+openBtn(url,"▶ Abrir minha playlist ↗","teal")+
+    saved.innerHTML='<b>▶ '+esc(nome)+'</b>'+
+     '<div class="pl-host">Playlist salva neste aparelho · abre no '+esc(serviceOf(url))+'</div>'+
+     '<div class="card-foot">'+openBtn(url,"▶ Abrir "+esc(nome)+" ↗","teal")+
      '<button class="btn small ghost" type="button" id="my-playlist-remove">Remover deste aparelho</button></div>'+
-     '<p class="desc" style="margin-top:10px">Ela também aparece com um toque na tela inicial e na tela de gravação. Para trocar, cole outro link acima e salve de novo.</p>';
+     '<p class="desc" style="margin-top:10px">Ela também aparece com esse nome, a um toque, na tela inicial e na tela de gravação. Para trocar o nome ou o link, edite os campos acima e salve de novo.</p>';
     var rm=document.getElementById("my-playlist-remove");
     if(rm)rm.addEventListener("click",function(){
-     clearLink();
+     clearPlaylist();
      if(input)input.value="";
-     musicMsg("success","Playlist removida deste aparelho. Quando quiser, cole o link de novo para salvar.");
+     if(nameInput)nameInput.value="";
+     musicMsg("success","Playlist removida deste aparelho. Quando quiser, dê um nome, cole o link e salve de novo.");
      renderMusic();
     });
    }else{saved.hidden=true;saved.innerHTML=""}
   }
   if(input&&url&&document.activeElement!==input)input.value=url;
-  if(saveBtn)saveBtn.textContent=url?"Salvar novo link":"Salvar minha playlist";
+  if(nameInput&&pl&&document.activeElement!==nameInput)nameInput.value=pl.name;
+  if(saveBtn)saveBtn.textContent=url?"Salvar alterações":"Salvar minha playlist";
  }
  function musicMsg(kind,html){
   var m=document.getElementById("my-playlist-msg");
@@ -6237,17 +6254,32 @@ loadAll();
  if(form)form.addEventListener("submit",function(e){
   e.preventDefault();
   var input=document.getElementById("my-playlist-url");
-  var url=normalizeLink(input?input.value:"");
+  var nameInput=document.getElementById("my-playlist-name");
+  var rawUrl=input?input.value:"";
+  var name=cleanName(nameInput?nameInput.value:"");
+  /* Se nome e link vierem colados juntos num campo só (ex.: "Corrida de
+     domingo https://open.spotify.com/..."), separa os dois em vez de
+     salvar o link como se fosse o nome. */
+  var pasted=String(rawUrl).match(/https?:\/\/\S+/i);
+  if(pasted&&pasted[0]!==String(rawUrl).trim()){
+   if(!name)name=cleanName(String(rawUrl).replace(pasted[0],""));
+   rawUrl=pasted[0];
+  }
+  var urlInName=String(nameInput?nameInput.value:"").match(/https?:\/\/\S+/i);
+  if(urlInName&&!normalizeLink(rawUrl))rawUrl=urlInName[0];
+  var url=normalizeLink(rawUrl);
   if(!url){
-   musicMsg("error","Cole um <b>link válido</b> da sua playlist — por exemplo, o link de compartilhar do Spotify, do Deezer ou de outro serviço, começando com <b>https://</b>.");
+   musicMsg("error","Cole um <b>link válido</b> no campo <b>Link da playlist</b> — por exemplo, o link de compartilhar do Spotify, do Deezer ou de outro serviço, começando com <b>https://</b>. O nome vai no campo de cima.");
    if(input)input.focus();
    return;
   }
-  saveLink(url);
+  savePlaylist(name,url);
   if(input)input.value=url;
-  musicMsg("success","<b>Playlist salva neste aparelho ✓</b> Agora ela abre com um toque na tela inicial e na tela de gravação."+
-   (storageOk?"":" Atenção: este navegador não deixou salvar de forma permanente, então o link vale só enquanto esta página estiver aberta."));
-  toast("Minha playlist salva neste aparelho ✓");
+  if(nameInput)nameInput.value=name;
+  var nome=displayName(loadPlaylist());
+  musicMsg("success","<b>"+esc(nome)+" salva neste aparelho ✓</b> Agora ela abre com esse nome, a um toque, na tela inicial e na tela de gravação."+
+   (storageOk?"":" Atenção: este navegador não deixou salvar de forma permanente, então ela vale só enquanto esta página estiver aberta."));
+  toast(nome+" salva neste aparelho ✓");
   renderMusic();
  });
  document.addEventListener("click",function(e){
@@ -6257,8 +6289,10 @@ loadAll();
   setTimeout(function(){
    var s=document.getElementById("minha-playlist");
    if(s)s.scrollIntoView({behavior:"smooth",block:"start"});
+   var nameInput=document.getElementById("my-playlist-name");
    var input=document.getElementById("my-playlist-url");
-   if(input)setTimeout(function(){input.focus({preventScroll:true})},450);
+   var alvo=(nameInput&&!nameInput.value)?nameInput:input;
+   if(alvo)setTimeout(function(){alvo.focus({preventScroll:true})},450);
   },60);
  });
 
