@@ -528,6 +528,31 @@ body.auth-open{overflow:hidden}
 .auth-msg.info{background:var(--violet-bg)}
 .auth-msg .btn{margin-top:10px}
 .auth-legal{color:var(--muted);font-size:.86rem;font-weight:600;line-height:1.55;margin-top:14px;text-align:center}
+.auth-legal-links{display:flex;gap:4px 14px;flex-wrap:wrap;justify-content:center;margin-top:14px;
+  color:var(--muted);font-size:.88rem;font-weight:700;line-height:1.5;text-align:center}
+.consent-check{display:flex;gap:12px;align-items:flex-start;background:var(--bg2);
+  border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-top:16px;
+  font-weight:700;font-size:.94rem;line-height:1.55;text-align:left}
+.consent-check[hidden]{display:none!important}
+.consent-check input[type="checkbox"]{width:26px;height:26px;min-height:26px;flex:none;
+  margin:1px 0 0;padding:0;accent-color:var(--teal);cursor:pointer}
+.consent-check label{cursor:pointer}
+.consent-check .auth-link{padding:2px 1px;min-height:32px}
+.consent-check.error{border-color:var(--coral);background:var(--pink-bg)}
+.legal .summary{background:var(--teal-bg);border-radius:16px;padding:16px 18px;margin-top:16px}
+.legal .summary p{color:var(--ink)}
+.legal .contact-fill{background:var(--sun-bg);border:1.5px dashed var(--sun);border-radius:14px;
+  padding:13px 15px;margin-top:12px}
+.legal .contact-fill p{color:var(--ink)}
+.profile-privacy .desc{color:var(--muted);margin-top:6px}
+.profile-privacy .card-foot .btn{flex:1 1 210px;justify-content:center;text-align:center}
+.delete-confirm{margin-top:14px;background:var(--pink-bg);border:1.5px solid var(--coral);
+  border-radius:14px;padding:15px}
+.delete-confirm[hidden]{display:none!important}
+.delete-confirm p{font-weight:700;line-height:1.55;font-size:.94rem}
+.delete-confirm .card-foot{margin-top:12px}
+.btn.danger{background:var(--coral-d);color:#fff;box-shadow:none}
+.btn.danger:hover{background:var(--coral-d)}
 .auth-head-btn .g-long{display:inline}
 .mfa-box{border-top:1px solid var(--line);margin-top:18px;padding-top:16px;text-align:left}
 .mfa-box h3{margin-top:0}
@@ -1457,10 +1482,18 @@ body.playlist-open{overflow:hidden}
         <h3>Poucos dados, e eles são seus</h3>
         <p class="desc">Você escolhe: criar uma conta no próprio CorreJunto, com nome, e-mail e senha, ou entrar com o Google. No Google, recebemos só nome, e-mail e foto de perfil que você autorizar, e sua senha do Google nunca passa pelo CorreJunto. Na conta do aplicativo, sua senha não fica guardada no aplicativo — quem cuida dela é o provedor de autenticação, de forma protegida. Seus treinos, grupos, rotas, desafios e provas ficam salvos na sua conta e só você pode alterar ou excluir o que criou.</p>
         <div class="card-foot">
-          <button class="btn small ghost" id="btn-download-data">Baixar meus dados</button>
-          <button class="btn small ghost" id="btn-delete-data">Apagar meus dados</button>
+          <button class="btn small ghost js-download-json" id="btn-download-data">Baixar meus dados (JSON)</button>
+          <button class="btn small ghost js-download-gpx">Baixar treinos em GPX</button>
+          <button class="btn small ghost js-delete-data" id="btn-delete-data">Solicitar exclusão da conta e dos dados</button>
         </div>
-        <p class="desc" style="margin-top:10px">“Baixar” gera um arquivo com seus treinos e conteúdos. “Apagar” remove da conta seus treinos, perfil e conteúdos criados, sem volta.</p>
+        <p class="desc" style="margin-top:10px">O JSON reúne perfil, treinos (com percursos), grupos, conteúdos e participações que estão na sua conta. O GPX leva os treinos gravados por GPS para outro aplicativo. A exclusão pede confirmação antes de apagar qualquer coisa.</p>
+        <div class="delete-confirm" hidden>
+          <p><b>Excluir sua conta e seus dados?</b> Apagamos agora, sem volta, seus treinos e percursos, perfil interno, conteúdos criados, participações em grupos, confirmações e notificações ligadas à conta, além das playlists salvas neste aparelho. A conta de login (Google ou e-mail e senha) é encerrada pelo responsável em até <b>15 dias corridos</b>; nesse período, não entre de novo para o perfil não ser recriado. Se algo não puder ser apagado na hora, avisamos na tela.</p>
+          <div class="card-foot">
+            <button class="btn small danger js-delete-confirm">Sim, excluir tudo</button>
+            <button class="btn small ghost js-delete-cancel">Cancelar</button>
+          </div>
+        </div>
         <div class="mfa-box" id="mfa-box"></div>
         <h3 style="margin-top:20px">O que nunca faremos</h3>
         <ul class="never" style="padding-left:20px;margin:10px 0 0">
@@ -1494,66 +1527,106 @@ body.playlist-open{overflow:hidden}
     <button class="back-btn" data-go="seguranca">← Voltar</button>
     <div class="legal">
       <h2>Política de Privacidade do CorreJunto</h2>
-      <p class="updated">Última atualização: 24 de dezembro de 2026</p>
-      <p style="margin-top:14px">Esta política explica, em linguagem simples, quais dados o CorreJunto coleta, para que usa e quais são os seus direitos, conforme a Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018).</p>
+      <p class="updated">Última atualização: 25 de dezembro de 2026 · Versão 2026-12-25</p>
+      <p style="margin-top:14px">Esta política explica, em linguagem simples, quais dados o CorreJunto guarda, para que usa, com quem compartilha e quais são os seus direitos, conforme a Lei Geral de Proteção de Dados Pessoais (LGPD, Lei nº 13.709/2018). Você pode ler esta política e os <button class="back-btn" style="padding:0;min-height:0" data-go="termos">Termos de Uso</button> sem criar conta.</p>
 
-      <h3>1. Quem é o responsável</h3>
-      <p>O CorreJunto é mantido por Alexandre Braga Freire, responsável pelo tratamento dos dados descritos aqui. O canal oficial do aplicativo é <a href="https://correjunto.vercel.app" target="_blank" rel="noopener">correjunto.vercel.app</a>. Para exercer seus direitos ou tirar dúvidas sobre privacidade, fale com o responsável por esse canal.</p>
+      <div class="summary">
+        <p><b>Resposta curta: sim, guardamos alguns dados — só os necessários para o aplicativo funcionar.</b> Com o Google, recebemos seu nome, e-mail e foto e criamos um perfil interno no CorreJunto. Com conta própria, guardamos nome e e-mail. Também ficam salvos os treinos e percursos que você registra, os grupos e conteúdos que você cria ou participa e as confirmações e notificações da sua conta. Sua localização ao vivo só aparece com o seu consentimento, enquanto estiver ligada, e não vira histórico. O contador de pessoas no aplicativo é anônimo. Suas playlists de música ficam só no seu aparelho. Não vendemos seus dados.</p>
+      </div>
 
-      <h3>2. Dados que coletamos</h3>
+      <h3>1. Quem é o responsável e como falar com o encarregado</h3>
+      <p>O <b>controlador</b> dos dados descritos aqui é o <b>projeto CorreJunto</b>, mantido por Alexandre Braga Freire, que decide por que e como os dados são tratados. O canal oficial do aplicativo é <a href="https://correjunto.vercel.app" target="_blank" rel="noopener">correjunto.vercel.app</a>. Os provedores citados na seção 6 (Supabase, Vercel e Google, conforme o uso) atuam como <b>operadores</b> ou, no caso do login, conforme as regras próprias deles.</p>
+      <div class="contact-fill">
+        <p><b>Canal do encarregado de proteção de dados (DPO): a preencher</b> — e-mail oficial para pedidos sobre privacidade e LGPD: <b>[preencher antes da divulgação ampla]</b>. Enquanto esse canal não estiver publicado aqui, pedidos de acesso, correção e exclusão podem ser feitos pelos botões do seu perfil, dentro do aplicativo.</p>
+      </div>
+
+      <h3>2. Dados que guardamos</h3>
       <ul>
-        <li><b>Conta:</b> você pode criar uma conta no CorreJunto, com nome, e-mail e senha, ou entrar com o Google. Com o Google, recebemos seu nome, e-mail e foto de perfil, conforme você autoriza na tela oficial dele — nunca recebemos nem guardamos sua senha do Google. Na conta do aplicativo, a senha é armazenada de forma protegida (hash) pelo provedor de autenticação (Supabase); o CorreJunto não guarda nem vê sua senha. Se você ativar o MFA opcional, o provedor guarda o cadastro do seu autenticador para conferir os códigos de 6 dígitos ao entrar.</li>
-        <li><b>Perfil:</b> nome e foto exibidos para a comunidade nos grupos, desafios e rankings que você participa.</li>
-        <li><b>Conteúdo que você cria:</b> grupos, rotas, desafios e provas cadastrados por você, incluindo os textos e locais públicos que você informar.</li>
-        <li><b>Treinos:</b> data, distância, duração, parciais por km e, nas corridas gravadas por GPS, o trajeto percorrido. Treinos são privados: só você lê, altera e exclui os seus.</li>
-        <li><b>Interesse em patrocínio:</b> se você preencher o formulário “Quero patrocinar”, guardamos nome, empresa, e-mail ou telefone, cidade e a mensagem que você enviar, só para responder sobre patrocínio. Esses dados não aparecem no aplicativo nem são compartilhados com a comunidade.</li>
-        <li><b>Localização ao vivo:</b> somente quando você liga o compartilhamento no mapa. Nesse caso, seu nome, foto, cidade/região e posição (aproximada por padrão, ou exata se você escolher) aparecem para quem abrir o mapa, apenas enquanto o compartilhamento estiver ligado.</li>
-        <li><b>Contagem de acessos:</b> para mostrar quantas pessoas estão com o aplicativo aberto (“pessoas no CorreJunto agora”, no topo), cada aba entra num canal em tempo real com um id aleatório temporário, com ou sem login. Não enviamos nome, e-mail nem localização nessa contagem, e nada fica gravado: fechou a aba, a contagem diminui.</li>
+        <li><b>Conta com Google:</b> ao entrar com o Google, a autenticação acontece na tela oficial dele. Recebemos seu <b>nome, e-mail e foto de perfil</b>, conforme você autoriza lá, e criamos um <b>perfil interno</b> no CorreJunto com nome e foto para a comunidade te reconhecer. Nunca recebemos nem guardamos sua senha do Google.</li>
+        <li><b>Conta própria do CorreJunto:</b> guardamos seu <b>nome e e-mail</b> e criamos o mesmo perfil interno. Sua senha é armazenada de forma protegida (hash) pelo provedor de autenticação (Supabase); o CorreJunto não guarda nem vê sua senha em texto aberto. Se você ativar a verificação em duas etapas (MFA) opcional, o provedor guarda o cadastro do seu aplicativo autenticador para conferir os códigos de 6 dígitos ao entrar.</li>
+        <li><b>Aceite dos termos:</b> guardamos a versão dos Termos de Uso e desta política que você aceitou e a data do aceite, para comprovar sua ciência.</li>
+        <li><b>Perfil público:</b> nome e foto exibidos para a comunidade nos grupos, desafios, rankings e no mapa ao vivo (quando você compartilha). Seu e-mail não é exibido para outros usuários.</li>
+        <li><b>Treinos e percursos:</b> data, distância, duração, ritmo, parciais por km e, nas corridas gravadas por GPS, o <b>trajeto percorrido</b>. Treinos são privados: só você lê, altera, exporta e exclui os seus. Um treino concluído sem login fica guardado só nesta aba do aparelho até você entrar e registrá-lo — ou descartá-lo.</li>
+        <li><b>Cuidado reforçado com localização:</b> não pedimos dados de saúde, mas localização e percursos de GPS podem revelar rotina, horários, locais frequentados e até inferências sobre saúde e condicionamento. Por isso tratamos localização como dado que exige proteção reforçada: treinos e trajetos salvos são privados, a localização ao vivo é aproximada por padrão e só aparece com consentimento específico, e nenhum percurso é publicado pela gente. Se você compartilhar um arquivo GPX, confira antes se o início ou o fim do trajeto revelam sua casa ou sua rotina.</li>
+        <li><b>Grupos e conteúdos:</b> grupos, rotas, desafios e provas que você cria (textos, cidade, ponto de encontro público, dias e horários que você informar), sua participação em grupos e seu papel neles (membro ou administrador), convites de grupo que você gerar e treinos marcados criados por você.</li>
+        <li><b>Confirmações e notificações:</b> sua confirmação de presença (“Eu topo, bora!”) nos treinos marcados, os avisos enviados aos grupos de que você participa e o registro de quais avisos você já leu.</li>
+        <li><b>Interesse em patrocínio:</b> se você preencher o formulário “Quero patrocinar”, guardamos nome, empresa, e-mail ou telefone, cidade e a mensagem enviada, só para responder sobre patrocínio. Esses dados não aparecem no aplicativo nem são compartilhados com a comunidade.</li>
+        <li><b>Dados técnicos:</b> nossos provedores de hospedagem e banco de dados podem registrar dados técnicos de acesso (como endereço IP, navegador, data e hora) nos registros de segurança deles, para manter o serviço no ar e prevenir abuso.</li>
       </ul>
 
-      <h3>3. O que não coletamos</h3>
+      <h3>3. Dados temporários e dados que ficam só no seu aparelho</h3>
       <ul>
-        <li>Não rastreamos você com o compartilhamento desligado.</li>
-        <li>Não guardamos histórico da sua localização ao vivo: desligou, saiu ou fechou a página, o ponto some do mapa.</li>
+        <li><b>Localização ao vivo:</b> somente quando você liga o compartilhamento no mapa, com login e com o seu toque de consentimento. Nesse caso, seu nome, foto, cidade/região e posição (aproximada por padrão, arredondada no aparelho antes de enviar; ou exata, se você escolher) aparecem para quem abrir o mapa, apenas enquanto o compartilhamento estiver ligado. Desligou, saiu ou fechou a página: seu ponto some. <b>Não guardamos histórico da sua localização ao vivo.</b></li>
+        <li><b>Contador de acessos:</b> para mostrar quantas pessoas estão com o aplicativo aberto (“pessoas no CorreJunto agora”), cada aba entra num canal em tempo real com um identificador aleatório temporário, com ou sem login. Não enviamos nome, e-mail nem localização nessa contagem e nada fica gravado: fechou a aba, a contagem diminui.</li>
+        <li><b>Playlists de música:</b> as playlists que você salva em “Minhas playlists” (nome e link) ficam <b>só neste aparelho</b>, no armazenamento local do navegador. Não são enviadas para a sua conta nem para o servidor, e você pode excluir qualquer uma na própria seção.</li>
+        <li><b>Cookies e armazenamento local:</b> usamos apenas armazenamento essencial no seu aparelho — o token de sessão que mantém seu login, suas playlists de música, o registro de que você já aceitou os termos ao entrar com o Google e, só nesta aba, um treino concluído aguardando registro. Não usamos cookies de publicidade, de rastreamento comportamental nem de redes sociais. Você pode apagar esses dados nas configurações do navegador; ao fazer isso, precisará entrar de novo e suas playlists salvas neste aparelho serão perdidas.</li>
+      </ul>
+
+      <h3>4. O que não coletamos</h3>
+      <ul>
+        <li>Não rastreamos você com o compartilhamento de localização desligado.</li>
         <li>Não pedimos endereço de casa, documentos, dados bancários nem informações de saúde.</li>
-        <li>Não vendemos seus dados nem sua localização para ninguém.</li>
+        <li>Não vendemos, alugamos nem cedemos seus dados ou sua localização para anunciantes ou terceiros.</li>
+        <li>Não usamos seus dados para publicidade comportamental.</li>
       </ul>
 
-      <h3>4. Para que usamos os dados</h3>
+      <h3>5. Para que usamos e qual é a base legal</h3>
       <ul>
-        <li>Permitir seu login e identificar sua conta;</li>
-        <li>Mostrar grupos, rotas, desafios, provas e rankings criados pela comunidade;</li>
-        <li>Salvar seus treinos e calcular seu progresso, sua semana e os rankings dos desafios de que você participa;</li>
-        <li>Mostrar, no mapa ao vivo, somente quem autorizou compartilhar a localização naquele momento;</li>
-        <li>Mostrar, no topo do aplicativo, quantas pessoas estão com o CorreJunto aberto naquele momento, sem identificar ninguém;</li>
-        <li>Responder a quem manifestou interesse em patrocinar o CorreJunto, pelo contato informado no formulário;</li>
-        <li>Proteger a comunidade contra abuso, fraude e conteúdo enganoso.</li>
+        <li><b>Criar e manter sua conta e seu perfil interno, salvar seus treinos e conteúdos e mostrar grupos, rotas, desafios, provas, rankings, confirmações e notificações:</b> execução do serviço que você pede ao usar o aplicativo (LGPD, art. 7º, V).</li>
+        <li><b>Mostrar você no mapa ao vivo:</b> somente com o seu <b>consentimento livre, informado, inequívoco e específico</b>, dado ao ligar o compartilhamento, com aviso prévio do que aparece e para quem (art. 7º, I, e art. 8º). É revogável a qualquer momento, desligando o botão, sem custo e sem perder o restante do aplicativo: sem consentimento, você simplesmente não aparece no mapa.</li>
+        <li><b>Avisos e notificações dentro do aplicativo:</b> ao entrar num grupo, você concorda em receber, dentro do CorreJunto, os avisos e treinos marcados daquele grupo (execução do serviço e seu consentimento ao participar, art. 7º, I e V). Sair do grupo revoga esse recebimento. Hoje não enviamos notificação push no celular; se isso mudar, pediremos consentimento específico antes de ativar.</li>
+        <li><b>Contador de pessoas no aplicativo:</b> identificador aleatório temporário por aba, sem nome, e-mail ou localização, só para mostrar quantas pessoas estão com o aplicativo aberto (legítimo interesse em operar a comunidade, art. 7º, IX, com o mínimo de dados e sem identificar ninguém).</li>
+        <li><b>Responder a quem manifestou interesse em patrocinar:</b> procedimentos preliminares a pedido do titular e legítimo interesse em responder ao contato (art. 7º, V e IX).</li>
+        <li><b>Proteger a comunidade e o serviço</b> contra abuso, fraude, perseguição e conteúdo enganoso, e manter registros de segurança: legítimo interesse (art. 7º, IX), sempre com o mínimo de dados necessário, limitado a essa finalidade e sem prevalecer sobre seus direitos — você pode se opor a esse tratamento pelo canal do encarregado (art. 18, §2º).</li>
+        <li><b>Cumprir obrigação legal ou ordem válida de autoridade:</b> art. 7º, II.</li>
       </ul>
-      <p>As bases legais são o seu consentimento (login, localização ao vivo e conteúdo publicado), a execução do serviço que você pede ao usar o aplicativo (salvar treinos e conteúdos) e o legítimo interesse em manter a comunidade segura.</p>
+      <p>O aceite dos Termos de Uso e desta política, marcado na criação da conta ou no primeiro login com o Google, registra sua ciência sobre esse tratamento. Ele não substitui o consentimento específico da localização ao vivo, que é pedido na hora, no mapa.</p>
 
-      <h3>5. Com quem os dados são compartilhados</h3>
+      <h3>6. Com quem os dados são compartilhados</h3>
       <ul>
-        <li><b>Comunidade do CorreJunto:</b> seu nome, foto e o conteúdo que você publicar (grupos, rotas, desafios, provas) são públicos no aplicativo. Sua posição ao vivo só aparece enquanto você compartilhar.</li>
-        <li><b>Google:</b> se você escolher entrar com o Google, ele processa seu login na tela oficial dele, conforme a política do Google.</li>
-        <li><b>Supabase:</b> provedor de banco de dados, autenticação e tempo real onde os dados do CorreJunto ficam armazenados, com regras de acesso por usuário.</li>
-        <li><b>Serviços de mapas:</b> para identificar sua cidade no mapa ao vivo, coordenadas arredondadas (sem o ponto exato) são consultadas em serviços de geocodificação baseados no OpenStreetMap.</li>
+        <li><b>Comunidade do CorreJunto:</b> seu nome, foto e o conteúdo que você publicar (grupos, rotas, desafios, provas, treinos marcados) são públicos no aplicativo. Membros dos seus grupos veem seu nome e foto e suas confirmações de presença. Sua posição ao vivo só aparece enquanto você compartilhar. Seus treinos e percursos salvos são privados.</li>
+        <li><b>Supabase:</b> provedor de banco de dados, autenticação e tempo real onde os dados do CorreJunto ficam armazenados, com regras de acesso por usuário (RLS). Atua como operador, seguindo nossas instruções.</li>
+        <li><b>Vercel:</b> provedor de hospedagem que entrega o aplicativo no seu navegador. Atua como operador.</li>
+        <li><b>Google:</b> se você escolher entrar com o Google, ele processa seu login na tela oficial dele e nos envia nome, e-mail e foto, conforme a política de privacidade do Google.</li>
+        <li><b>Serviços de mapas:</b> para identificar sua cidade no mapa ao vivo, coordenadas arredondadas (sem o ponto exato, na precisão aproximada) são consultadas em serviços de geocodificação baseados no OpenStreetMap.</li>
+        <li><b>Spotify, Deezer e outros serviços de música:</b> só quando você toca num botão para abrir uma playlist ou música; aí vale a política do serviço escolhido. O CorreJunto não recebe seus dados de escuta.</li>
         <li><b>Autoridades:</b> somente se houver obrigação legal ou ordem válida.</li>
       </ul>
+      <p><b>Transferência internacional:</b> Supabase, Vercel e Google podem armazenar ou processar dados em servidores fora do Brasil. Quando isso acontece, a transferência deve se apoiar nas hipóteses do art. 33 da LGPD — por exemplo, cláusulas contratuais e compromissos de proteção de dados do provedor, ou o seu consentimento específico no login com o Google. Não transferimos seus dados para venda ou publicidade em nenhum país.</p>
 
-      <h3>6. Por quanto tempo guardamos</h3>
-      <p>Seus dados ficam guardados enquanto sua conta existir e você não pedir a exclusão. A localização ao vivo não é armazenada: ela existe só no canal em tempo real durante o compartilhamento. Ao apagar seus dados na tela de Segurança, removemos seus treinos, perfil e conteúdos criados.</p>
+      <h3>7. Por quanto tempo guardamos</h3>
+      <ul>
+        <li><b>Conta, perfil, treinos e conteúdos:</b> enquanto sua conta existir e você não pedir a exclusão.</li>
+        <li><b>Localização ao vivo e contador de acessos:</b> não são armazenados; existem só no canal em tempo real durante o uso.</li>
+        <li><b>Playlists de música:</b> ficam no seu aparelho até você excluí-las ou limpar os dados do navegador.</li>
+        <li><b>Interesse em patrocínio:</b> até respondermos e encerrarmos a conversa, por no máximo 12 meses após o último contato, salvo se virar uma relação comercial ou você pedir a exclusão antes.</li>
+        <li><b>Exclusão da conta:</b> ao solicitar no perfil e confirmar, apagamos na hora os dados do aplicativo ligados à conta. O encerramento da conta de login (Google ou e-mail e senha) é concluído pelo responsável em até <b>15 dias corridos</b>. Cópias de segurança e registros dos provedores podem levar um ciclo adicional para serem sobrescritos, sem uso para outra finalidade.</li>
+        <li>Podemos reter o mínimo necessário quando a lei exigir ou para defesa em processo, pelo prazo aplicável.</li>
+      </ul>
 
-      <h3>7. Seus direitos (LGPD)</h3>
-      <p>Você pode, a qualquer momento: confirmar se tratamos seus dados; acessar e baixar uma cópia deles (botão “Baixar meus dados” na tela de Segurança); corrigir dados incompletos ou desatualizados; pedir a exclusão dos seus dados; revogar o consentimento do compartilhamento de localização desligando o botão no mapa; e apresentar reclamação à Autoridade Nacional de Proteção de Dados (ANPD).</p>
+      <h3>8. Seus direitos (LGPD, art. 18)</h3>
+      <p>Você pode, a qualquer momento e gratuitamente:</p>
+      <ul>
+        <li><b>Confirmar</b> se tratamos seus dados e <b>acessar</b> uma cópia deles — no perfil, o botão “Baixar meus dados (JSON)” gera o arquivo na hora, e “Baixar treinos em GPX” exporta seus percursos gravados por GPS;</li>
+        <li><b>Corrigir</b> dados incompletos, inexatos ou desatualizados;</li>
+        <li>Pedir a <b>anonimização, o bloqueio ou a eliminação</b> de dados desnecessários, excessivos ou tratados fora da lei;</li>
+        <li>Pedir a <b>portabilidade</b> dos seus dados a outro fornecedor, nos formatos JSON e GPX que o aplicativo oferece;</li>
+        <li>Pedir a <b>eliminação dos dados</b> tratados com o seu consentimento e <b>revogar o consentimento</b> — o da localização ao vivo, desligando o botão no mapa, com efeito imediato;</li>
+        <li>Saber <b>com quem compartilhamos</b> seus dados (seção 6) e ser informado sobre a possibilidade de <b>não consentir</b> e suas consequências: sem conta, você lê o conteúdo público e grava corridas, mas não salva treinos na conta, não cria conteúdos nem aparece no mapa ao vivo;</li>
+        <li><b>Solicitar a exclusão da conta e dos dados</b> pelo botão no perfil, com confirmação antes de apagar;</li>
+        <li>Apresentar reclamação à <b>Autoridade Nacional de Proteção de Dados (ANPD)</b>.</li>
+      </ul>
+      <p>Para pedidos que não estiverem nos botões do aplicativo, use o canal do encarregado indicado na seção 1. Podemos pedir uma confirmação de identidade proporcional ao pedido, para não entregar seus dados a outra pessoa. Respondemos de forma simplificada e imediata quando possível; pedidos que exigirem declaração completa são atendidos em até <b>15 dias corridos</b>.</p>
 
-      <h3>8. Segurança</h3>
-      <p>Os dados viajam criptografados entre seu aparelho e o servidor. No banco, regras de acesso (RLS) garantem que só o dono altera ou exclui o que criou e que treinos e trajetos são privados. Nenhum sistema é 100% seguro: se algo acontecer, comunicaremos os usuários afetados conforme a LGPD.</p>
+      <h3>9. Segurança</h3>
+      <p>Adotamos medidas técnicas e administrativas proporcionais ao tamanho do projeto: dados em trânsito criptografados entre seu aparelho e o servidor; regras de acesso no banco (RLS) para que só o dono altere ou exclua o que criou e para que treinos e trajetos sejam privados; senhas protegidas por hash no provedor de autenticação; MFA opcional por aplicativo autenticador; e acesso administrativo limitado a quem mantém o projeto, com dever de sigilo. <b>Nenhum sistema é 100% seguro e não prometemos segurança absoluta.</b></p>
+      <p><b>Incidente de segurança:</b> se ocorrer um incidente que possa acarretar risco ou dano relevante aos titulares — por exemplo, acesso não autorizado a dados da conta —, comunicaremos a ANPD e os titulares afetados nos prazos e na forma da regulamentação da ANPD, informando a natureza dos dados, as medidas adotadas e como você pode se proteger. Se você suspeitar de acesso indevido à sua conta, troque a senha, ative o MFA e avise pelo canal do encarregado.</p>
 
-      <h3>9. Crianças e adolescentes</h3>
-      <p>O CorreJunto é voltado a pessoas maiores de 18 anos. Menores só devem usar com acompanhamento e consentimento de um responsável, e nunca devem compartilhar localização ao vivo sem essa supervisão.</p>
+      <h3>10. Crianças e adolescentes</h3>
+      <p>O CorreJunto é voltado a pessoas maiores de 18 anos. Crianças e adolescentes <b>somente com consentimento específico e em destaque de pelo menos um dos pais ou responsável legal</b> (art. 14 da LGPD), com acompanhamento do responsável, no melhor interesse do menor e com o mínimo de dados necessário. Menores nunca devem compartilhar localização ao vivo sem essa supervisão. Se identificarmos conta de menor sem esse consentimento, poderemos suspender a conta e apagar os dados.</p>
 
-      <h3>10. Alterações desta política</h3>
-      <p>Se esta política mudar, a nova versão será publicada nesta página, com a data de atualização no topo. Mudanças relevantes sobre localização ou dados serão avisadas no aplicativo.</p>
+      <h3>11. Alterações desta política</h3>
+      <p>Se esta política mudar, a nova versão será publicada nesta página, com a data e a versão no topo. Mudanças relevantes — por exemplo, novos dados coletados ou novos compartilhamentos — serão avisadas no aplicativo e podem pedir um novo aceite seu antes de continuar usando a conta.</p>
     </div>
   </section>
 
@@ -1562,63 +1635,73 @@ body.playlist-open{overflow:hidden}
     <button class="back-btn" data-go="seguranca">← Voltar</button>
     <div class="legal">
       <h2>Termos de Uso do CorreJunto</h2>
-      <p class="updated">Última atualização: 24 de dezembro de 2026</p>
-      <p style="margin-top:14px">Ao usar o CorreJunto, você concorda com estes termos. Leia com atenção — eles foram escritos para serem entendidos.</p>
+      <p class="updated">Última atualização: 25 de dezembro de 2026 · Versão 2026-12-25</p>
+      <p style="margin-top:14px">Estes termos regulam o uso do CorreJunto. Você pode ler os grupos, rotas, desafios, provas e estes textos <b>sem criar conta</b>. Para criar conta — com e-mail e senha ou com o Google pela primeira vez — pedimos que você marque a caixinha “Li e concordo com os Termos de Uso e a Política de Privacidade”. Se não concordar, não crie a conta; a leitura pública continua liberada.</p>
 
       <h3>1. O que é o CorreJunto</h3>
-      <p>O CorreJunto é uma comunidade para corredores de rua: encontrar e criar grupos, cadastrar rotas, participar de desafios, acompanhar provas, gravar treinos por GPS e, se você autorizar, aparecer no mapa ao vivo enquanto corre. O serviço é gratuito e mantido por Alexandre Braga Freire, pelo canal oficial <a href="https://correjunto.vercel.app" target="_blank" rel="noopener">correjunto.vercel.app</a>.</p>
+      <p>O CorreJunto é uma comunidade gratuita para corredores de rua, mantida como projeto por Alexandre Braga Freire: encontrar e criar grupos, cadastrar rotas, participar de desafios, acompanhar provas, gravar treinos por GPS, marcar treinos em grupo, ouvir playlists de corrida em serviços de música e, se você autorizar, aparecer no mapa ao vivo enquanto corre. O canal oficial é <a href="https://correjunto.vercel.app" target="_blank" rel="noopener">correjunto.vercel.app</a>.</p>
 
       <h3>2. Sua conta</h3>
       <ul>
-        <li>O login pode ser feito com uma conta criada no próprio CorreJunto (nome, e-mail e senha) ou com sua conta Google. Você é responsável pelo uso da sua conta e por manter sua senha e seu acesso ao Google seguros. Nunca compartilhe sua senha com ninguém — nem com quem se disser do CorreJunto.</li>
-        <li>Use seu nome real ou apelido pelo qual a comunidade te conhece. Não se passe por outra pessoa, grupo ou organizador de prova.</li>
-        <li>Você deve ter 18 anos ou mais, ou usar o aplicativo com acompanhamento e consentimento de um responsável.</li>
+        <li>O login pode ser feito com uma conta criada no próprio CorreJunto (nome, e-mail e senha) ou com sua conta Google. Com o Google, recebemos nome, e-mail e foto para montar seu perfil interno; nunca recebemos sua senha do Google. Na conta própria, sua senha fica protegida no provedor de autenticação e não é guardada no aplicativo.</li>
+        <li>Você é responsável pelo uso da sua conta e por manter sua senha e seu acesso ao Google seguros. Nunca compartilhe sua senha com ninguém — nem com quem se disser do CorreJunto. Contas de e-mail e senha podem ativar a verificação em duas etapas (MFA) na tela de Segurança.</li>
+        <li>Use seu nome real ou o apelido pelo qual a comunidade te conhece. Não se passe por outra pessoa, grupo ou organizador de prova, e não crie conta para burlar uma suspensão.</li>
+        <li>Você deve ter 18 anos ou mais. Crianças e adolescentes somente com consentimento específico de pelo menos um dos pais ou responsável legal e com acompanhamento dele; localização ao vivo de menor, só com essa supervisão.</li>
+        <li>Guardamos a versão destes termos e da Política de Privacidade que você aceitou e a data do aceite.</li>
       </ul>
 
       <h3>3. Localização e mapa ao vivo</h3>
       <ul>
-        <li>Sua localização só aparece no mapa se você ligar o compartilhamento. Desligado é o padrão.</li>
-        <li>Ao compartilhar, quem abrir o mapa vê seu nome, foto, cidade/região e posição na precisão que você escolheu, enquanto estiver ligado.</li>
-        <li>Você pode desligar a qualquer momento; ao desligar, sair ou fechar a página, seu ponto some do mapa.</li>
+        <li>Sua localização só aparece no mapa se você ligar o compartilhamento. Desligado é o padrão, e ligar exige login e o seu consentimento na hora.</li>
+        <li>Ao compartilhar, quem abrir o mapa vê seu nome, foto, cidade/região e posição na precisão que você escolheu (aproximada por padrão), enquanto estiver ligado.</li>
+        <li>Você pode desligar a qualquer momento; ao desligar, sair ou fechar a página, seu ponto some do mapa e nada fica guardado como histórico de localização ao vivo.</li>
         <li>É proibido usar o mapa ao vivo para perseguir, vigiar ou constranger qualquer pessoa. Quem fizer isso pode ter a conta removida e responder legalmente.</li>
+        <li>Localização e percursos podem revelar rotina e locais frequentados: prefira a precisão aproximada, evite iniciar ou terminar a gravação na porta de casa se for compartilhar o arquivo e confira qualquer GPX antes de enviar a terceiros.</li>
       </ul>
 
       <h3>4. Conteúdo que você publica</h3>
       <ul>
-        <li>Grupos, rotas, desafios e provas que você cadastra são públicos no aplicativo e de sua responsabilidade. Publique apenas informações verdadeiras e que você tenha o direito de compartilhar.</li>
-        <li>Não publique endereço de casa (seu ou de terceiros), telefone, documentos ou qualquer dado pessoal de outra pessoa.</li>
+        <li>Grupos, rotas, desafios, provas e treinos marcados que você cadastra são públicos no aplicativo (avisos e treinos marcados, só para membros do grupo) e de sua responsabilidade. Publique apenas informações verdadeiras e que você tenha o direito de compartilhar.</li>
+        <li>Você mantém os direitos sobre o seu conteúdo e autoriza o CorreJunto a exibi-lo no aplicativo, sem custo, apenas para operar a comunidade — por exemplo, mostrar seu grupo na lista e seu nome e foto como criador.</li>
+        <li>Não publique endereço de casa (seu ou de terceiros), telefone, documentos ou qualquer dado pessoal de outra pessoa. Pontos de encontro devem ser locais públicos.</li>
         <li>Provas devem ser reais e, quando houver link, apontar para a página oficial do organizador. Confira sempre as informações antes de pagar uma inscrição — o CorreJunto não vende inscrições nem recebe pagamentos.</li>
+        <li>Administradores de grupo são responsáveis pelos avisos e treinos marcados que enviam aos membros e por moderar o próprio grupo.</li>
         <li>Conteúdo abusivo, enganoso, ilegal ou que coloque pessoas em risco pode ser removido, e a conta responsável pode ser suspensa ou excluída.</li>
       </ul>
 
-      <h3>5. Treinos e saúde</h3>
+      <h3>5. Treinos, GPS e saúde</h3>
       <ul>
-        <li>Distância, ritmo e trajeto gravados por GPS são estimativas do aparelho e podem ter imprecisões.</li>
-        <li>Correr envolve esforço físico. Respeite seus limites, hidrate-se e procure orientação médica antes de iniciar ou intensificar treinos, principalmente se tiver alguma condição de saúde.</li>
+        <li>Distância, ritmo e trajeto gravados por GPS são estimativas do aparelho e podem ter imprecisões. Treinos salvos, com seus percursos, ficam na sua conta e podem ser exportados em GPX e JSON pelo perfil.</li>
+        <li>Correr envolve esforço físico. Respeite seus limites, hidrate-se e procure orientação médica antes de iniciar ou intensificar treinos, principalmente se tiver alguma condição de saúde. O CorreJunto não é serviço médico nem de emergência.</li>
         <li>Escolha percursos seguros, prefira locais iluminados e movimentados, avise alguém de confiança e, em emergência, ligue 190 (polícia) ou 192 (SAMU).</li>
       </ul>
 
-      <h3>6. Conduta na comunidade</h3>
+      <h3>6. Música e serviços de terceiros</h3>
+      <p>As playlists e músicas sugeridas abrem no Spotify, Deezer ou outro serviço que você escolher, nas regras e na política daquele serviço. O CorreJunto não hospeda nem reproduz música e não recebe seus dados de escuta. As playlists que você salva ficam só no seu aparelho.</p>
+
+      <h3>7. Conduta na comunidade</h3>
       <ul>
         <li>Trate todo mundo com respeito. Assédio, discriminação, ameaças e perseguição não são tolerados.</li>
         <li>Encontros de grupo devem acontecer em locais públicos. Nunca se sinta obrigado a compartilhar localização, telefone ou endereço com outro usuário.</li>
-        <li>Não tente invadir contas, burlar regras de acesso, coletar dados de outros usuários ou sobrecarregar o serviço.</li>
+        <li>Não tente invadir contas, burlar regras de acesso, coletar dados de outros usuários, enviar spam ou sobrecarregar o serviço.</li>
       </ul>
 
-      <h3>7. Disponibilidade e responsabilidade</h3>
-      <p>Trabalhamos para manter o CorreJunto no ar e os dados salvos, mas o serviço é oferecido “como está”, sem garantia de funcionamento ininterrupto. Informações de grupos, rotas e provas são fornecidas pela comunidade e podem mudar sem aviso — confirme antes de se deslocar ou pagar qualquer valor. Na medida permitida pela lei, o responsável não responde por danos decorrentes de encontros, treinos ou inscrições feitos a partir de informações de terceiros.</p>
+      <h3>8. Patrocínio</h3>
+      <p>Espaços de patrocínio, quando houver, serão identificados como publicidade. Patrocinadores não recebem seus dados pessoais nem sua localização. Se você enviar o formulário “Quero patrocinar”, usamos os dados informados só para responder sobre patrocínio, conforme a Política de Privacidade.</p>
 
-      <h3>8. Privacidade</h3>
-      <p>O tratamento dos seus dados segue a <button class="back-btn" style="padding:0;min-height:0" data-go="privacidade">Política de Privacidade</button>, que faz parte destes termos.</p>
+      <h3>9. Disponibilidade e responsabilidade</h3>
+      <p>Trabalhamos para manter o CorreJunto no ar e os dados salvos, mas o serviço é gratuito e oferecido “como está”, sem garantia de funcionamento ininterrupto ou de precisão do GPS. Informações de grupos, rotas e provas são fornecidas pela comunidade e podem mudar sem aviso — confirme antes de se deslocar ou pagar qualquer valor. Na medida permitida pela lei, o responsável não responde por danos decorrentes de encontros, treinos ou inscrições feitos a partir de informações de terceiros. Nada nestes termos limita direitos que a legislação brasileira garante a você.</p>
 
-      <h3>9. Encerramento</h3>
-      <p>Você pode parar de usar o CorreJunto e apagar seus dados a qualquer momento na tela de Segurança. Contas que violarem estes termos podem ser suspensas ou excluídas.</p>
+      <h3>10. Privacidade</h3>
+      <p>O tratamento dos seus dados segue a <button class="back-btn" style="padding:0;min-height:0" data-go="privacidade">Política de Privacidade</button>, que faz parte destes termos e explica, conforme a LGPD, quais dados guardamos, para que usamos, com quem compartilhamos e como você exerce seus direitos — incluindo baixar seus dados e solicitar a exclusão da conta pelo perfil.</p>
 
-      <h3>10. Alterações e lei aplicável</h3>
-      <p>Estes termos podem ser atualizados; a versão vigente estará sempre nesta página, com a data no topo. Continuar usando o aplicativo após uma alteração significa concordar com a nova versão. Aplica-se a legislação brasileira.</p>
+      <h3>11. Encerramento e exclusão da conta</h3>
+      <p>Você pode parar de usar o CorreJunto quando quiser. No perfil, “Solicitar exclusão da conta e dos dados” pede uma confirmação e então apaga na hora os dados do aplicativo ligados à conta; o encerramento da conta de login é concluído em até <b>15 dias corridos</b>, conforme a Política de Privacidade. Contas que violarem estes termos podem ser suspensas ou excluídas, com aviso quando isso for viável.</p>
+
+      <h3>12. Alterações, contato e lei aplicável</h3>
+      <p>Estes termos podem ser atualizados; a versão vigente estará sempre nesta página, com data e versão no topo. Mudanças relevantes serão avisadas no aplicativo e podem pedir um novo aceite seu. O canal do encarregado de proteção de dados está indicado na Política de Privacidade. Aplica-se a legislação brasileira.</p>
     </div>
   </section>
-
 
   <!-- PERFIL -->
   <section class="view" id="view-perfil">
@@ -1630,6 +1713,27 @@ body.playlist-open{overflow:hidden}
     <div class="sec-head"><div><h2>Histórico recente</h2></div>
       <button class="btn small ghost" data-go="treinos">Ver todos os treinos</button></div>
     <div class="card"><div id="profile-history"></div></div>
+    <div class="sec-head"><div><h2>Privacidade e seus dados</h2>
+      <p>Leia os textos, baixe uma cópia do que está na sua conta ou peça a exclusão — conforme a LGPD.</p></div></div>
+    <div class="card profile-privacy">
+      <span class="tag teal">LGPD</span>
+      <h3>Você manda nos seus dados</h3>
+      <p class="desc">Guardamos só o necessário para o CorreJunto funcionar: sua conta e perfil interno, treinos e percursos que você salva, grupos e conteúdos que você cria ou participa. Localização ao vivo só aparece com o seu consentimento e não vira histórico. As playlists de música ficam só neste aparelho.</p>
+      <div class="card-foot">
+        <button class="btn small ghost" data-go="privacidade">Política de Privacidade</button>
+        <button class="btn small ghost" data-go="termos">Termos de Uso</button>
+        <button class="btn small ghost js-download-json">Baixar meus dados (JSON)</button>
+        <button class="btn small ghost js-download-gpx">Baixar treinos em GPX</button>
+        <button class="btn small ghost js-delete-data">Solicitar exclusão da conta e dos dados</button>
+      </div>
+      <div class="delete-confirm" hidden>
+        <p><b>Excluir sua conta e seus dados?</b> Apagamos agora, sem volta, seus treinos e percursos, perfil interno, conteúdos criados, participações em grupos, confirmações e notificações ligadas à conta, além das playlists salvas neste aparelho. A conta de login (Google ou e-mail e senha) é encerrada pelo responsável em até <b>15 dias corridos</b>; nesse período, não entre de novo para o perfil não ser recriado. Se algo não puder ser apagado na hora, avisamos na tela.</p>
+        <div class="card-foot">
+          <button class="btn small danger js-delete-confirm">Sim, excluir tudo</button>
+          <button class="btn small ghost js-delete-cancel">Cancelar</button>
+        </div>
+      </div>
+    </div>
     <div class="sec-head"><div><h2>Mais</h2></div></div>
     <div class="card menu-list" id="profile-menu"></div>
   </section>
@@ -1660,7 +1764,7 @@ body.playlist-open{overflow:hidden}
     <div class="links">
       <button id="footer-share">Divulgar com QR code</button>
       <button type="button" data-sponsor-open="rodape">Patrocine o CorreJunto</button>
-      <button data-go="privacidade">Política de Privacidade</button>
+      <button data-go="privacidade">Política de Privacidade (LGPD)</button>
       <button data-go="termos">Termos de Uso</button>
       <button data-go="seguranca">Segurança e privacidade</button>
       <button data-go="musica">Música para correr</button>
@@ -1694,7 +1798,20 @@ body.playlist-open{overflow:hidden}
     <div class="auth-context" id="auth-context" hidden></div>
 
     <div id="auth-google-wrap">
+      <div class="consent-check" id="auth-google-consent-wrap">
+        <input type="checkbox" id="auth-google-consent" aria-label="Li e concordo com os Termos de Uso e a Política de Privacidade">
+        <div><label for="auth-google-consent">Li e concordo com os</label>
+          <button type="button" class="auth-link" data-go="termos">Termos de Uso</button>
+          <label for="auth-google-consent">e a</label>
+          <button type="button" class="auth-link" data-go="privacidade">Política de Privacidade</button><label for="auth-google-consent">.</label>
+          <span style="display:block;color:var(--muted);font-size:.88rem;margin-top:3px">Marque para criar sua conta com o Google pela primeira vez. Recebemos do Google só seu nome, e-mail e foto para montar seu perfil interno — nunca sua senha.</span>
+        </div>
+      </div>
       <button class="google-btn auth-google" id="auth-google" type="button"></button>
+      <p class="auth-legal-links"><span>Antes de entrar, leia:</span>
+        <button type="button" class="auth-link" data-go="termos">Termos de Uso</button>
+        <button type="button" class="auth-link" data-go="privacidade">Política de Privacidade (LGPD)</button>
+      </p>
       <div class="auth-divider"><span>ou com e-mail e senha</span></div>
       <div class="seg auth-tabs" role="tablist" aria-label="Entrar ou criar conta">
         <button type="button" role="tab" data-auth-tab="entrar" aria-selected="true">Já tenho conta</button>
@@ -1727,9 +1844,17 @@ body.playlist-open{overflow:hidden}
           <div class="pw-wrap"><input id="auth-signup-pass" type="password" autocomplete="new-password" placeholder="Pelo menos 8 caracteres">
           <button type="button" class="pw-toggle" data-pw-toggle="auth-signup-pass" aria-pressed="false">Mostrar</button></div>
           <p class="hint">Use pelo menos 8 caracteres, com letras e números. Sua senha não fica guardada no aplicativo.</p></div>
-        <button class="btn auth-submit" type="submit" id="auth-signup-submit">Criar minha conta</button>
+        <div class="consent-check" id="auth-signup-consent-wrap">
+          <input type="checkbox" id="auth-signup-consent" aria-label="Li e concordo com os Termos de Uso e a Política de Privacidade">
+          <div><label for="auth-signup-consent">Li e concordo com os</label>
+            <button type="button" class="auth-link" data-go="termos">Termos de Uso</button>
+            <label for="auth-signup-consent">e a</label>
+            <button type="button" class="auth-link" data-go="privacidade">Política de Privacidade</button><label for="auth-signup-consent">.</label>
+          </div>
+        </div>
+        <button class="btn auth-submit" type="submit" id="auth-signup-submit" style="margin-top:16px">Criar minha conta</button>
       </form>
-      <p class="auth-legal">Ao criar a conta, você concorda com os <button type="button" class="auth-link" data-go="termos">Termos de Uso</button> e a <button type="button" class="auth-link" data-go="privacidade">Política de Privacidade</button>. Enviaremos um e-mail para confirmar seu cadastro.</p>
+      <p class="auth-legal">Enviaremos um e-mail para confirmar seu cadastro. Sem criar conta, você continua podendo ler grupos, rotas, desafios, provas e estes textos.</p>
       <p class="auth-alt">Já tem conta? <button type="button" class="auth-link" data-auth-goto="entrar">Entrar</button></p>
     </section>
 
@@ -1766,6 +1891,26 @@ body.playlist-open{overflow:hidden}
       </form>
       <p class="auth-alt">Não consegue gerar o código? <button type="button" class="auth-link" id="auth-mfa-cancel">Cancelar e sair</button></p>
     </section>
+
+    <section class="auth-pane" id="auth-pane-aceite" hidden>
+      <p class="auth-sub">Para usar sua conta no CorreJunto, confirme que leu como tratamos seus dados. Em resumo: guardamos seu perfil interno, treinos e percursos que você salva e conteúdos que você cria ou participa; sua localização ao vivo só aparece com o seu consentimento e não vira histórico; e você pode baixar ou pedir a exclusão dos seus dados no perfil.</p>
+      <div class="consent-check" id="auth-aceite-consent-wrap">
+        <input type="checkbox" id="auth-aceite-consent" aria-label="Li e concordo com os Termos de Uso e a Política de Privacidade">
+        <div><label for="auth-aceite-consent">Li e concordo com os</label>
+          <button type="button" class="auth-link" data-go="termos">Termos de Uso</button>
+          <label for="auth-aceite-consent">e a</label>
+          <button type="button" class="auth-link" data-go="privacidade">Política de Privacidade</button><label for="auth-aceite-consent">.</label>
+        </div>
+      </div>
+      <button class="btn auth-submit" type="button" id="auth-aceite-submit" style="margin-top:16px">Aceitar e continuar</button>
+      <p class="auth-alt">Não concorda agora? <button type="button" class="auth-link" id="auth-aceite-cancel">Sair e continuar lendo sem conta</button></p>
+    </section>
+
+    <section class="auth-pane" id="auth-pane-legal" hidden>
+      <button class="back-btn" type="button" id="auth-legal-back">← Voltar</button>
+      <div class="legal" id="auth-legal-content"></div>
+      <button class="btn auth-submit" type="button" id="auth-legal-back2" style="margin-top:20px">Voltar</button>
+    </section>
   </div>
 </div>
 
@@ -1801,7 +1946,7 @@ body.playlist-open{overflow:hidden}
       </div>
       <div class="field"><label for="sp-mensagem">Mensagem</label>
         <textarea id="sp-mensagem" name="mensagem" maxlength="800" placeholder="Qual espaço interessa (inicial, grupos, desafios, selo), período pensado, dúvidas…"></textarea>
-        <p class="hint">Seus dados são usados só para responder sobre patrocínio e não aparecem no aplicativo.</p></div>
+        <p class="hint">Seus dados são usados só para responder sobre patrocínio e não aparecem no aplicativo. Veja a <button type="button" class="auth-link" data-go="privacidade">Política de Privacidade</button>.</p></div>
       <button class="btn auth-submit" type="submit" id="sponsor-submit">Enviar interesse</button>
     </form>
   </div>
@@ -2195,6 +2340,7 @@ function closeSponsor(){
 document.addEventListener("click",function(e){
  var b=e.target.closest&&e.target.closest("[data-sponsor-open]");
  if(b){openSponsor(b.dataset.sponsorOpen);return}
+ if(e.target.closest&&e.target.closest("#sponsor-overlay [data-go]")){closeSponsor();return}
  if(e.target.id==="sponsor-overlay")closeSponsor();
 });
 document.getElementById("sponsor-close").addEventListener("click",closeSponsor);
@@ -2489,7 +2635,57 @@ function renderGates(){
    ação segura para concluir) para voltar ao mesmo ponto após o login.
    Treino pendente e convite já têm ponte própria (pendingWorkout /
    pendingInvite) e são concluídos pelos handlers de sessão. */
-var authIntent=null, authMode="entrar", authBusy=false, lastAuthTrigger=null, recoveryMode=false, mfaGate=false;
+var authIntent=null, authMode="entrar", authBusy=false, lastAuthTrigger=null, recoveryMode=false, mfaGate=false, aceiteGate=false;
+/* Ciência/aceite LGPD: versão vigente dos Termos + Política. Na criação
+   de conta própria a caixinha é obrigatória e o aceite vai nos metadados
+   da conta; no primeiro login com Google a caixinha aparece antes do
+   redirecionamento e, como rede de segurança, quem entrar sem aceite
+   registrado (conta antiga ou outro aparelho) confirma uma vez na tela
+   de aceite. Leitura pública nunca é bloqueada: recusar sai da conta e
+   a pessoa continua lendo sem login. */
+var LEGAL_VERSION="2026-12-25";
+var LEGAL_GOOGLE_KEY="correjunto:aceite-google";
+var LEGAL_PENDING_KEY="correjunto:aceite-pendente";
+function legalStorageGet(key){try{return window.localStorage.getItem(key)}catch(e){return null}}
+function legalStorageSet(key,val){try{window.localStorage.setItem(key,val)}catch(e){}}
+function legalStorageRemove(key){try{window.localStorage.removeItem(key)}catch(e){}}
+function userAceitouTermos(){
+ var m=(currentUser&&currentUser.user_metadata)||{};
+ return m.aceite_termos_versao===LEGAL_VERSION;
+}
+function googleConsentNeeded(){
+ return legalStorageGet(LEGAL_GOOGLE_KEY)!==LEGAL_VERSION;
+}
+function paintGoogleConsent(){
+ var wrap=document.getElementById("auth-google-consent-wrap");
+ if(wrap)wrap.hidden=!googleConsentNeeded();
+}
+function consentProblem(checkId,wrapId){
+ var box=document.getElementById(checkId);
+ var wrap=document.getElementById(wrapId);
+ if(box&&box.checked){if(wrap)wrap.classList.remove("error");return ""}
+ if(wrap){wrap.classList.add("error");wrap.scrollIntoView({behavior:"smooth",block:"center"})}
+ if(box)setTimeout(function(){box.focus()},80);
+ return "Para criar sua conta, marque a caixinha “Li e concordo com os Termos de Uso e a Política de Privacidade”. Você pode abrir os dois textos nos links, sem sair da leitura pública.";
+}
+function registrarAceite(){
+ /* Grava versão + data do aceite nos metadados da conta. Se a rede
+    falhar, o aceite local segura a pessoa nesta sessão e tentamos de
+    novo no próximo login — sem travar quem já concordou. */
+ legalStorageSet(LEGAL_GOOGLE_KEY,LEGAL_VERSION);
+ legalStorageRemove(LEGAL_PENDING_KEY);
+ if(!sb||!currentUser||userAceitouTermos())return Promise.resolve(true);
+ var agora=new Date().toISOString();
+ return sb.auth.updateUser({data:{aceite_termos_versao:LEGAL_VERSION,aceite_termos_em:agora}})
+  .then(function(res){
+   if(!res.error&&currentUser){
+    currentUser.user_metadata=currentUser.user_metadata||{};
+    currentUser.user_metadata.aceite_termos_versao=LEGAL_VERSION;
+    currentUser.user_metadata.aceite_termos_em=agora;
+   }
+   return !res.error;
+  }).catch(function(){return false});
+}
 (function(){
  try{
   var q=new URLSearchParams(window.location.search);
@@ -2528,10 +2724,10 @@ function clearAuthPasswords(){
 }
 function setAuthBusy(busy,label){
  authBusy=busy;
- ["auth-google","auth-login-submit","auth-signup-submit","auth-recover-submit","auth-reset-submit","auth-mfa-submit"]
+ ["auth-google","auth-login-submit","auth-signup-submit","auth-recover-submit","auth-reset-submit","auth-mfa-submit","auth-aceite-submit"]
  .forEach(function(id){var el=document.getElementById(id);if(el)el.disabled=busy});
  var map={entrar:"auth-login-submit",criar:"auth-signup-submit",
-  recuperar:"auth-recover-submit","nova-senha":"auth-reset-submit",mfa:"auth-mfa-submit"};
+  recuperar:"auth-recover-submit","nova-senha":"auth-reset-submit",mfa:"auth-mfa-submit",aceite:"auth-aceite-submit"};
  var btn=document.getElementById(map[authMode]);
  if(btn){
   if(busy){btn.dataset.label=btn.textContent;btn.textContent=label||"Aguarde…"}
@@ -2543,10 +2739,13 @@ var AUTH_TITLES={
  criar:["Criar conta no CorreJunto","Nome, e-mail e senha — ou continue com o Google, se preferir."],
  recuperar:["Recuperar sua senha","Informe o e-mail da conta e enviamos um link para criar uma senha nova."],
  "nova-senha":["Criar senha nova","Escolha uma senha nova para a sua conta do CorreJunto."],
- mfa:["Confirme que é você","Sua conta tem verificação em duas etapas (MFA). Digite o código do aplicativo autenticador para terminar de entrar."]};
+ mfa:["Confirme que é você","Sua conta tem verificação em duas etapas (MFA). Digite o código do aplicativo autenticador para terminar de entrar."],
+ aceite:["Termos de Uso e Privacidade (LGPD)","Falta só confirmar sua ciência para usar a conta. A leitura pública continua livre, com ou sem conta."],
+ legal:["Leia com calma","Texto completo, igual ao do rodapé do aplicativo."]};
 function setAuthMode(mode,keepMsg){
  authMode=mode;
- ["entrar","criar","recuperar","nova-senha","mfa"].forEach(function(m){
+ document.querySelectorAll(".consent-check.error").forEach(function(w){w.classList.remove("error")});
+ ["entrar","criar","recuperar","nova-senha","mfa","aceite","legal"].forEach(function(m){
   var pane=document.getElementById("auth-pane-"+m);
   if(pane)pane.hidden=m!==mode;
  });
@@ -2555,9 +2754,10 @@ function setAuthMode(mode,keepMsg){
   t.classList.toggle("on",on);t.setAttribute("aria-selected",on?"true":"false");
  });
  var wrap=document.getElementById("auth-google-wrap");
- if(wrap)wrap.hidden=(mode==="recuperar"||mode==="nova-senha"||mode==="mfa");
+ if(wrap)wrap.hidden=(mode==="recuperar"||mode==="nova-senha"||mode==="mfa"||mode==="aceite"||mode==="legal");
  var closeBtn=document.getElementById("auth-close");
- if(closeBtn)closeBtn.hidden=(mode==="nova-senha"||mode==="mfa");
+ if(closeBtn)closeBtn.hidden=(mode==="nova-senha"||mode==="mfa"||mode==="aceite"||
+  (mode==="legal"&&typeof authLegalReturn!=="undefined"&&authLegalReturn==="aceite"));
  var t=AUTH_TITLES[mode]||AUTH_TITLES.entrar;
  document.getElementById("auth-title").textContent=t[0];
  document.getElementById("auth-subtitle").textContent=t[1];
@@ -2567,7 +2767,7 @@ function setAuthMode(mode,keepMsg){
 function openAuth(opts){
  opts=opts||{};
  if(!sb){toast("Login indisponível agora. Confira sua conexão e recarregue a página.");return}
- if(currentUser&&!recoveryMode&&!mfaGate)return;
+ if(currentUser&&!recoveryMode&&!mfaGate&&!aceiteGate)return;
  if(!opts.keepIntent){
   authIntent={createType:opts.createType||null,reason:opts.reason||null,
    view:opts.view||current,returnToRecord:!!opts.returnToRecord,
@@ -2577,22 +2777,29 @@ function openAuth(opts){
  var overlay=document.getElementById("auth-overlay");
  overlay.hidden=false;
  document.body.classList.add("auth-open");
+ ["auth-google-consent","auth-signup-consent","auth-aceite-consent"].forEach(function(id){
+  var box=document.getElementById(id);if(box)box.checked=false;
+  var wrap=box&&box.closest(".consent-check");
+  if(wrap)wrap.classList.remove("error");
+ });
  var ctx=document.getElementById("auth-context");
- var reason=(authIntent&&authIntent.reason)||"";
+ var reason=opts.mode==="aceite"?"":((authIntent&&authIntent.reason)||"");
  if(typeof pendingWorkout!=="undefined"&&pendingWorkout)
   reason="Seu treino concluído está guardado nesta tela. Entre ou crie sua conta e registramos a corrida automaticamente — sem perder nada.";
  if(reason){ctx.textContent=reason;ctx.hidden=false}else ctx.hidden=true;
  var g=document.getElementById("auth-google");
  g.innerHTML=GOOGLE_G+"<span>Continuar com Google</span>";
+ paintGoogleConsent();
  setAuthMode(opts.mode||"entrar");
  var focusId={entrar:"auth-login-email",criar:"auth-signup-name",
-  recuperar:"auth-recover-email","nova-senha":"auth-reset-pass",mfa:"auth-mfa-code"}[authMode];
+  recuperar:"auth-recover-email","nova-senha":"auth-reset-pass",mfa:"auth-mfa-code",
+  aceite:"auth-aceite-consent"}[authMode];
  setTimeout(function(){var el=document.getElementById(focusId);if(el)el.focus()},60);
 }
 function closeAuth(keepIntent){
  var overlay=document.getElementById("auth-overlay");
  if(!overlay||overlay.hidden)return;
- if(((recoveryMode&&authMode==="nova-senha")||(mfaGate&&authMode==="mfa"))&&!keepIntent)return;
+ if(((recoveryMode&&authMode==="nova-senha")||(mfaGate&&authMode==="mfa")||(aceiteGate&&authMode==="aceite"))&&!keepIntent)return;
  overlay.hidden=true;
  document.body.classList.remove("auth-open");
  clearAuthPasswords();
@@ -2653,7 +2860,47 @@ function friendlyAuthError(err,fallback){
   return "Não foi possível falar com o servidor. Confira sua conexão e tente de novo.";
  return fallback||"Não foi possível concluir agora. Tente de novo em instantes.";
 }
+/* Leitura dos textos dentro da própria tela de entrada: a pessoa lê os
+   Termos/Política completos e volta ao ponto exato (cadastro, Google ou
+   tela de aceite) sem perder o que já preencheu ou marcou. */
+var authLegalReturn="entrar";
+function openAuthLegal(view){
+ if(authMode!=="legal")authLegalReturn=authMode;
+ var src=document.querySelector("#view-"+view+" .legal");
+ var box=document.getElementById("auth-legal-content");
+ if(!src||!box)return;
+ box.innerHTML=src.innerHTML;
+ setAuthMode("legal");
+ document.getElementById("auth-title").textContent=
+  view==="termos"?"Termos de Uso":"Política de Privacidade (LGPD)";
+ var sheet=document.getElementById("auth-sheet");
+ if(sheet)sheet.scrollTop=0;
+ var back=document.getElementById("auth-legal-back");
+ if(back)setTimeout(function(){back.focus()},60);
+}
+function closeAuthLegal(){
+ setAuthMode(authLegalReturn||"entrar",true);
+ paintGoogleConsent();
+ var sheet=document.getElementById("auth-sheet");
+ if(sheet)sheet.scrollTop=0;
+}
 document.addEventListener("click",function(e){
+ var legalBtn=e.target.closest&&e.target.closest(".auth-sheet [data-go]");
+ if(legalBtn&&(legalBtn.dataset.go==="termos"||legalBtn.dataset.go==="privacidade")){
+  e.preventDefault();e.stopPropagation();
+  openAuthLegal(legalBtn.dataset.go);
+ }
+},true);
+document.addEventListener("change",function(e){
+ if(e.target&&e.target.type==="checkbox"&&e.target.checked){
+  var wrap=e.target.closest(".consent-check");
+  if(wrap)wrap.classList.remove("error");
+ }
+});
+document.addEventListener("click",function(e){
+ if(e.target.closest("#auth-legal-back")||e.target.closest("#auth-legal-back2")){
+  closeAuthLegal();return;
+ }
  var b=e.target.closest(".js-auth-open");
  if(b){
   openAuth({createType:b.dataset.authCreate||null,reason:b.dataset.authReason||null,
@@ -2686,12 +2933,13 @@ document.addEventListener("click",function(e){
  if(e.target.closest("#auth-close")){closeAuth();return}
  if(e.target.id==="auth-overlay"){closeAuth();return}
  if(e.target.closest("#auth-google")){signInGoogle();return}
- if(e.target.closest(".auth-sheet [data-go]")){closeAuth();return}
 });
 document.addEventListener("keydown",function(e){
  var overlay=document.getElementById("auth-overlay");
  if(!overlay||overlay.hidden)return;
- if(e.key==="Escape"&&!authBusy){closeAuth();return}
+ if(e.key==="Escape"&&!authBusy){
+  if(authMode==="legal"){closeAuthLegal();return}
+  closeAuth();return}
  if(e.key==="Tab"){
   var items=overlay.querySelectorAll("button:not([disabled]),input:not([disabled])");
   var visible=Array.prototype.filter.call(items,function(el){return el.offsetParent!==null});
@@ -2753,9 +3001,13 @@ document.getElementById("auth-form-criar").addEventListener("submit",function(e)
  var prob=passwordProblem(pass);
  if(prob){authMsg(esc(prob),"error");
   document.getElementById("auth-signup-pass").focus();return}
+ var consentErr=consentProblem("auth-signup-consent","auth-signup-consent-wrap");
+ if(consentErr){authMsg(esc(consentErr),"error");return}
  setAuthBusy(true,"Criando sua conta…");
  sb.auth.signUp({email:email,password:pass,
-  options:{data:{full_name:name,name:name},emailRedirectTo:authRedirectUrl()}})
+  options:{data:{full_name:name,name:name,
+   aceite_termos_versao:LEGAL_VERSION,aceite_termos_em:new Date().toISOString()},
+   emailRedirectTo:authRedirectUrl()}})
  .then(function(res){
   setAuthBusy(false);clearAuthPasswords();
   if(res.error){authMsg(esc(friendlyAuthError(res.error,
@@ -2846,6 +3098,13 @@ document.getElementById("auth-form-nova-senha").addEventListener("submit",functi
 });
 function signInGoogle(){
  if(!sb){toast("Login indisponível agora. Tente de novo em instantes.");return}
+ if(googleConsentNeeded()){
+  var consentErr=consentProblem("auth-google-consent","auth-google-consent-wrap");
+  if(consentErr){authMsg(esc(consentErr),"error");return}
+  /* Aceite dado antes do redirecionamento: ao voltar logado, ele é
+     gravado nos metadados da conta (registrarAceite no afterLogin). */
+  legalStorageSet(LEGAL_PENDING_KEY,LEGAL_VERSION);
+ }
  toast("Abrindo o login oficial do Google…");
  window.__cjSigningIn=true;
  sb.auth.signInWithOAuth({provider:"google",
@@ -2862,6 +3121,26 @@ function signOut(){
  if(!sb)return;
  sb.auth.signOut().then(function(){toast("Você saiu da conta. Até a próxima corrida!")});
 }
+document.getElementById("auth-aceite-submit").addEventListener("click",function(){
+ if(authBusy)return;
+ var consentErr=consentProblem("auth-aceite-consent","auth-aceite-consent-wrap");
+ if(consentErr){authMsg(esc(consentErr),"error");return}
+ setAuthBusy(true,"Registrando seu aceite…");
+ registrarAceite().then(function(){
+  setAuthBusy(false);
+  aceiteGate=false;
+  closeAuth(true);
+  setAuthMode("entrar");
+  afterLogin("SIGNED_IN");
+ });
+});
+document.getElementById("auth-aceite-cancel").addEventListener("click",function(){
+ aceiteGate=false;
+ closeAuth();
+ setAuthMode("entrar");
+ signOut();
+ toast("Tudo bem: você continua lendo o CorreJunto sem conta.");
+});
 /* ---------- MFA opcional (TOTP) para contas de e-mail e senha ---------- */
 /* Verificação em duas etapas com aplicativo autenticador (Google
    Authenticator, Authy etc.) via Supabase Auth MFA. Quem entra com o
@@ -3128,6 +3407,19 @@ var loginHandledFor=null;
 function afterLogin(event){
  if(!currentUser)return;
  if(loginHandledFor===currentUser.id){finishAuthReturn();return}
+ /* Ciência LGPD: aceite dado na caixinha do Google (pendente neste
+    aparelho) é gravado na conta; quem ainda não tem aceite registrado
+    confirma uma vez aqui — recusar sai da conta e mantém a leitura
+    pública, sem bloquear grupos, rotas, desafios e provas. */
+ if(userAceitouTermos())legalStorageSet(LEGAL_GOOGLE_KEY,LEGAL_VERSION);
+ else if(legalStorageGet(LEGAL_PENDING_KEY)===LEGAL_VERSION)registrarAceite();
+ else{
+  aceiteGate=true;
+  var aceiteBox=document.getElementById("auth-aceite-consent");
+  if(aceiteBox)aceiteBox.checked=false;
+  openAuth({mode:"aceite",keepIntent:true});
+  return;
+ }
  loginHandledFor=currentUser.id;
  upsertPerfil();
  if(typeof loadTreinos==="function")loadTreinos();
@@ -3188,7 +3480,7 @@ if(sb){
     reason:"Você pediu para recuperar a senha. Crie uma senha nova abaixo para voltar a entrar na sua conta."});
   }
   if(currentUser&&!was&&event!=="PASSWORD_RECOVERY")gateOrAfterLogin(event);
-  if(!currentUser){loginHandledFor=null;DB.treinos=[];DB.treinosLoaded=false;DB.notificacoes=[];if(typeof renderWorkouts==="function"){renderWorkouts();renderHome();renderChallenges()}if(typeof renderNotificacoes==="function")renderNotificacoes()}
+  if(!currentUser){loginHandledFor=null;aceiteGate=false;DB.treinos=[];DB.treinosLoaded=false;DB.notificacoes=[];if(typeof renderWorkouts==="function"){renderWorkouts();renderHome();renderChallenges()}if(typeof renderNotificacoes==="function")renderNotificacoes()}
  });
 }
 
@@ -4652,53 +4944,203 @@ document.getElementById("sos-btn").addEventListener("click",function(){
   function(){toast("Não foi possível pegar sua localização. Ligue 190 ou 192.")},
   {enableHighAccuracy:true,timeout:15000});
 });
-document.getElementById("btn-download-data").addEventListener("click",function(){
- if(!currentUser){openAuth({reason:"Entre ou crie sua conta para baixar seus dados."});return}
- var p=profile();
- var data={perfil:{nome:p.name,email:p.email},
-  treinos:DB.treinos,
-  grupos_criados:DB.grupos.filter(isMine),
-  rotas_criadas:DB.rotas.filter(isMine),
-  desafios_criados:DB.desafios.filter(isMine),
-  provas_criadas:DB.provas.filter(isMine),
-  exportado_em:new Date().toISOString()};
- var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+/* Baixar meus dados (JSON/GPX) e solicitar exclusão — botões no perfil
+   e na tela de Segurança, conforme a LGPD. O JSON busca na hora as
+   linhas da conta nas tabelas do aplicativo; o GPX junta todos os
+   treinos gravados por GPS num arquivo só, com uma trilha por treino. */
+function downloadTextFile(filename,text,type){
+ var url=URL.createObjectURL(new Blob([text],{type:type}));
  var a=document.createElement("a");
- a.href=URL.createObjectURL(blob);
- a.download="meus-dados-correjunto.json";
+ a.href=url;a.download=filename;
  document.body.appendChild(a);a.click();a.remove();
- setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
- toast("Arquivo com seus dados baixado.");
-});
-var deleteArmed=false;
-document.getElementById("btn-delete-data").addEventListener("click",function(){
- var btn=this;
- if(!currentUser){openAuth({reason:"Entre ou crie sua conta para apagar seus dados."});return}
- if(!deleteArmed){
-  deleteArmed=true;btn.textContent="Confirmar: apagar tudo, sem volta?";
-  setTimeout(function(){deleteArmed=false;btn.textContent="Apagar meus dados"},5000);
+ setTimeout(function(){URL.revokeObjectURL(url)},4000);
+}
+function localPlaylistsForExport(){
+ try{
+  var raw=window.localStorage.getItem("correjunto:minhas-playlists");
+  var data=raw?JSON.parse(raw):[];
+  return Array.isArray(data)?data:[];
+ }catch(e){return[]}
+}
+function downloadMyDataJson(btn){
+ if(!currentUser){openAuth({reason:"Entre ou crie sua conta para baixar seus dados."});return}
+ if(!sb){toast("Serviço indisponível agora. Confira sua conexão e tente de novo.");return}
+ var uid=currentUser.id,p=profile();
+ var meta=currentUser.user_metadata||{};
+ var consultas=[
+  ["perfil_interno","correjunto_perfis","id"],
+  ["treinos","correjunto_treinos","usuario_id"],
+  ["grupos_criados","correjunto_grupos","dono_id"],
+  ["participacoes_em_grupos","correjunto_grupo_membros","usuario_id"],
+  ["rotas_criadas","correjunto_rotas","dono_id"],
+  ["desafios_criados","correjunto_desafios","dono_id"],
+  ["provas_criadas","correjunto_provas","dono_id"],
+  ["treinos_marcados_criados","correjunto_treinos_marcados","criado_por"],
+  ["confirmacoes_de_presenca","correjunto_confirmacoes","usuario_id"],
+  ["notificacoes_enviadas","correjunto_notificacoes","autor_id"],
+  ["notificacoes_lidas","correjunto_notificacao_leituras","usuario_id"]];
+ if(btn){btn.disabled=true;btn.dataset.label=btn.textContent;btn.textContent="Preparando seu arquivo…"}
+ Promise.all(consultas.map(function(c){
+  return sb.from(c[1]).select("*").eq(c[2],uid)
+   .then(function(res){return {chave:c[0],dados:res.data||[],erro:res.error?c[1]:null}})
+   .catch(function(){return {chave:c[0],dados:[],erro:c[1]}});
+ })).then(function(resultados){
+  var data={
+   conta:{nome:p.name,email:p.email,foto_url:p.avatar||null,
+    provedor:(currentUser.app_metadata&&currentUser.app_metadata.provider)||null,
+    conta_criada_em:currentUser.created_at||null,
+    aceite_termos_versao:meta.aceite_termos_versao||null,
+    aceite_termos_em:meta.aceite_termos_em||null},
+   playlists_salvas_neste_aparelho:localPlaylistsForExport(),
+   exportado_em:new Date().toISOString()};
+  var erros=[];
+  resultados.forEach(function(r){
+   data[r.chave]=r.dados;
+   if(r.erro)erros.push(r.erro);
+  });
+  if(erros.length)data.observacao="Algumas tabelas não puderam ser lidas agora ("+
+   erros.join(", ")+"). Tente baixar de novo com conexão estável para a cópia completa.";
+  downloadTextFile("meus-dados-correjunto.json",JSON.stringify(data,null,2),"application/json");
+  toast(erros.length?"Arquivo baixado, mas uma parte não pôde ser lida agora. Confira a observação no arquivo.":
+   "Arquivo com seus dados baixado (JSON).");
+ }).catch(function(){
+  toast("Não foi possível preparar o arquivo agora. Confira sua conexão e tente de novo.");
+ }).then(function(){
+  if(btn){btn.disabled=false;if(btn.dataset.label){btn.textContent=btn.dataset.label;delete btn.dataset.label}}
+ });
+}
+function downloadMyGpx(){
+ if(!currentUser){openAuth({reason:"Entre ou crie sua conta para baixar seus treinos em GPX."});return}
+ if(!sb){gerarGpx(DB.treinos||[]);return}
+ toast("Buscando seus treinos com GPS…");
+ sb.from("correjunto_treinos").select("*").eq("usuario_id",currentUser.id)
+  .order("data",{ascending:true}).limit(500)
+  .then(function(res){gerarGpx(res.error?(DB.treinos||[]):(res.data||[]))})
+  .catch(function(){gerarGpx(DB.treinos||[])});
+}
+function gerarGpx(treinos){
+ var comGps=(treinos||[]).filter(function(w){
+  return typeof workoutPoints==="function"&&workoutPoints(w).length>=2;
+ });
+ if(!comGps.length){
+  toast("Nenhum treino gravado por GPS ainda para exportar em GPX. Seus dados completos estão no botão JSON.");
   return;
  }
- deleteArmed=false;btn.textContent="Apagando…";btn.disabled=true;
- stopSharing(null);
+ var trilhas=comGps.map(function(w){
+  var pts=workoutPoints(w),start=workoutStart(w),lastT=0;
+  var trkpts=pts.map(function(pt){
+   lastT=Math.max(lastT,pt.t);
+   var when=new Date(start.getTime()+lastT*1000).toISOString();
+   return '      <trkpt lat="'+pt.lat.toFixed(7)+'" lon="'+pt.lng.toFixed(7)+'">\n'+
+    '        <time>'+when+'</time>\n      </trkpt>';
+  }).join("\n");
+  return '  <trk>\n    <name>'+esc(expName(w))+' — '+esc(fmtDate(w.data))+'</name>\n'+
+   '    <desc>'+esc(expDesc(w))+'</desc>\n    <type>running</type>\n'+
+   '    <trkseg>\n'+trkpts+'\n    </trkseg>\n  </trk>';
+ }).join("\n");
+ var text='<?xml version="1.0" encoding="UTF-8"?>\n'+
+  '<gpx version="1.1" creator="CorreJunto" xmlns="http://www.topografix.com/GPX/1/1" '+
+  'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" '+
+  'xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">\n'+
+  '  <metadata>\n    <name>Meus treinos no CorreJunto</name>\n'+
+  '    <time>'+new Date().toISOString()+'</time>\n  </metadata>\n'+trilhas+'\n</gpx>\n';
+ downloadTextFile("meus-treinos-correjunto.gpx",text,"application/gpx+xml");
+ toast(comGps.length+" treino(s) com GPS baixado(s) em GPX.");
+}
+function deleteConfirmPanel(btn){
+ var card=btn&&btn.closest(".card");
+ return card?card.querySelector(".delete-confirm"):null;
+}
+function requestDeleteAccount(btn){
+ if(!currentUser){openAuth({reason:"Entre ou crie sua conta para solicitar a exclusão da conta e dos dados."});return}
+ var panel=deleteConfirmPanel(btn);
+ if(panel){
+  panel.hidden=false;
+  panel.scrollIntoView({behavior:"smooth",block:"center"});
+  var confirmBtn=panel.querySelector(".js-delete-confirm");
+  if(confirmBtn)setTimeout(function(){confirmBtn.focus()},120);
+ }
+}
+function performDeleteAccount(confirmBtn){
+ if(!currentUser||!sb){toast("Entre na sua conta para solicitar a exclusão.");return}
+ var panel=deleteConfirmPanel(confirmBtn);
  var uid=currentUser.id;
- var jobs=[
-  sb.from("correjunto_treinos").delete().eq("usuario_id",uid),
-  sb.from("correjunto_grupos").delete().eq("dono_id",uid),
-  sb.from("correjunto_rotas").delete().eq("dono_id",uid),
-  sb.from("correjunto_desafios").delete().eq("dono_id",uid),
-  sb.from("correjunto_provas").delete().eq("dono_id",uid),
-  sb.from("correjunto_perfis").delete().eq("id",uid)];
- Promise.all(jobs).then(function(results){
-  btn.disabled=false;btn.textContent="Apagar meus dados";
-  var failed=results.some(function(r){return r&&r.error});
-  DB.treinos=[];renderWorkouts();loadAll();
-  toast(failed?"Parte dos dados não pôde ser apagada agora. Tente de novo.":
-   "Seus dados foram apagados da conta.");
- }).catch(function(){
-  btn.disabled=false;btn.textContent="Apagar meus dados";
-  toast("Não foi possível apagar agora. Confira sua conexão.");
+ confirmBtn.disabled=true;confirmBtn.textContent="Excluindo…";
+ var cancelBtn=panel?panel.querySelector(".js-delete-cancel"):null;
+ if(cancelBtn)cancelBtn.disabled=true;
+ stopSharing(null);
+ /* Ordem importa: primeiro vínculos e confirmações, depois conteúdos
+    e por fim o perfil interno. A conta de login em si só pode ser
+    encerrada pelo responsável (sem chave administrativa no navegador),
+    no prazo de 15 dias corridos explicado na confirmação. */
+ var lotes=[
+  [["correjunto_confirmacoes","usuario_id"],
+   ["correjunto_notificacao_leituras","usuario_id"],
+   ["correjunto_grupo_membros","usuario_id"]],
+  [["correjunto_notificacoes","autor_id"],
+   ["correjunto_treinos_marcados","criado_por"]],
+  [["correjunto_treinos","usuario_id"],
+   ["correjunto_grupos","dono_id"],
+   ["correjunto_rotas","dono_id"],
+   ["correjunto_desafios","dono_id"],
+   ["correjunto_provas","dono_id"]],
+  [["correjunto_perfis","id"]]];
+ var falhas=[];
+ var cadeia=Promise.resolve();
+ lotes.forEach(function(lote){
+  cadeia=cadeia.then(function(){
+   return Promise.all(lote.map(function(item){
+    return sb.from(item[0]).delete().eq(item[1],uid)
+     .then(function(res){if(res&&res.error)falhas.push(item[0])})
+     .catch(function(){falhas.push(item[0])});
+   }));
+  });
  });
+ cadeia.then(function(){
+  /* Dados que vivem só neste aparelho também saem. */
+  try{
+   window.localStorage.removeItem("correjunto:minhas-playlists");
+   window.localStorage.removeItem("correjunto:minha-playlist");
+   window.sessionStorage.removeItem("correjunto-treino-pendente");
+  }catch(e){}
+  DB.treinos=[];DB.notificacoes=[];
+  if(typeof renderWorkouts==="function")renderWorkouts();
+  if(typeof loadAll==="function")loadAll();
+  var msg=falhas.length?
+   "<b>Exclusão parcial:</b> uma parte dos dados ("+esc(falhas.join(", "))+
+   ") não pôde ser apagada agora. Tente de novo em instantes ou fale com o encarregado pelo canal da Política de Privacidade. O encerramento da conta de login segue o prazo de até 15 dias corridos.":
+   "<b>Dados do aplicativo apagados.</b> Sua conta de login será encerrada pelo responsável em até <b>15 dias corridos</b>. Não entre de novo nesse período para o perfil não ser recriado. Obrigado por ter corrido junto!";
+  if(panel){
+   var p=panel.querySelector("p");
+   if(p)p.innerHTML=msg;
+   var foot=panel.querySelector(".card-foot");
+   if(foot)foot.hidden=true;
+   panel.scrollIntoView({behavior:"smooth",block:"center"});
+  }
+  toast(falhas.length?"Exclusão parcial: confira o aviso na tela.":
+   "Dados apagados. Conta de login encerrada em até 15 dias corridos.");
+  if(!falhas.length)setTimeout(function(){signOut()},1600);
+ }).catch(function(){
+  confirmBtn.disabled=false;confirmBtn.textContent="Sim, excluir tudo";
+  if(cancelBtn)cancelBtn.disabled=false;
+  toast("Não foi possível excluir agora. Confira sua conexão e tente de novo.");
+ });
+}
+document.addEventListener("click",function(e){
+ var jsonBtn=e.target.closest&&e.target.closest(".js-download-json");
+ if(jsonBtn){downloadMyDataJson(jsonBtn);return}
+ var gpxBtn=e.target.closest&&e.target.closest(".js-download-gpx");
+ if(gpxBtn){downloadMyGpx();return}
+ var delBtn=e.target.closest&&e.target.closest(".js-delete-data");
+ if(delBtn){requestDeleteAccount(delBtn);return}
+ var cancelBtn=e.target.closest&&e.target.closest(".js-delete-cancel");
+ if(cancelBtn){
+  var panel=deleteConfirmPanel(cancelBtn);
+  if(panel)panel.hidden=true;
+  return;
+ }
+ var confirmBtn=e.target.closest&&e.target.closest(".js-delete-confirm");
+ if(confirmBtn){performDeleteAccount(confirmBtn);return}
 });
 </script>
 
