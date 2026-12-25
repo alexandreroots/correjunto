@@ -445,6 +445,16 @@ body.rec-full .recorder #run-map-box{height:52vh;min-height:320px}
 .rec-close{margin-left:auto;font-weight:800;color:var(--muted);padding:8px 10px;min-height:44px}
 .rec-inline-link{display:none}
 body.rec-full .rec-inline-link{display:inline-flex}
+/* treino concluído aguardando registro (login) */
+.rec-pending{margin:16px 20px 0;border:2px solid var(--sun);background:var(--sun-bg);
+border-radius:16px;padding:18px}
+.rec-pending[hidden]{display:none!important}
+.rec-pending h3{font-size:1.3rem;font-weight:800;margin:8px 0 6px}
+.rec-pending p{font-weight:600;color:var(--ink)}
+.rec-pending .pending-stats{display:flex;gap:18px;flex-wrap:wrap;margin:14px 0 4px}
+.rec-pending .pending-stats .v{font-size:1.55rem;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.rec-pending .pending-stats .l{color:var(--muted);font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+.rec-pending.warn{border-color:var(--coral);background:var(--pink-bg)}
 
 </style>
 </head>
@@ -747,7 +757,7 @@ body.rec-full .rec-inline-link{display:inline-flex}
   <!-- TREINOS -->
   <section class="view" id="view-treinos">
     <div class="sec-head"><div><h2>Gravar corrida</h2>
-      <p>Toque em <b>Iniciar corrida</b>: cronômetro, distância, ritmo e trajeto no mapa, gravados automaticamente e salvos na sua conta ao finalizar.</p></div></div>
+      <p>Toque em <b>Iniciar corrida</b>: cronômetro, distância, ritmo e trajeto no mapa, gravados automaticamente. <b>Gravar funciona sem login</b> — ao finalizar, pedimos o login com Google só para registrar o treino na sua conta.</p></div></div>
 
     <div class="card recorder" id="recorder">
       <div class="rec-head">
@@ -768,8 +778,9 @@ body.rec-full .rec-inline-link{display:inline-flex}
         <div class="rec-stat"><div class="v" id="rec-pace-now">—</div><div class="l">ritmo atual /km</div></div>
       </div>
       <div class="splits" id="rec-splits" aria-live="polite"></div>
+      <div class="rec-pending" id="rec-pending" hidden></div>
       <div class="rec-actions" id="rec-actions"></div>
-      <div class="rec-status" id="rec-status">Ao iniciar, o aparelho pede permissão de localização. Mantenha a tela ligada durante a corrida: com a tela desligada, o navegador pode pausar o GPS. Entre com Google antes de começar para o treino ser salvo na sua conta ao finalizar.</div>
+      <div class="rec-status" id="rec-status">Ao iniciar, o aparelho pede permissão de localização. Mantenha a tela ligada durante a corrida: com a tela desligada, o navegador pode pausar o GPS. Você pode gravar sem login: ao finalizar, pedimos o login com Google para registrar o treino na sua conta, sem perder os dados da corrida.</div>
       <p class="desc" style="margin-top:12px" id="rec-share-note"></p>
       <div style="padding:0 20px 18px"><button class="btn small ghost rec-inline-link" id="rec-show-history">Histórico e registro manual ↓</button></div>
     </div>
@@ -1418,7 +1429,7 @@ function renderAuth(){
   area.innerHTML='<button class="google-btn js-login" aria-label="Entrar com Google">'+GOOGLE_G+
    '<span>Entrar<span class="g-long"> com Google</span></span></button>';
   if(shareBox)shareBox.innerHTML=googleBtn("Entrar com Google para compartilhar")+
-   '<p class="desc" style="margin-top:9px">Sem login, você pode ver grupos, rotas, desafios e provas — só não aparece no mapa nem salva treinos e conteúdos.</p>';
+   '<p class="desc" style="margin-top:9px">Sem login, você pode ver grupos, rotas, desafios e provas e gravar sua corrida — só não aparece no mapa nem registra treinos e conteúdos na conta.</p>';
  }
  renderGates();
  var bell=document.getElementById('bell-btn');
@@ -1446,13 +1457,19 @@ function renderGates(){
  });
 }
 document.addEventListener("click",function(e){
- if(e.target.closest(".js-login"))signInGoogle();
+ var b=e.target.closest(".js-login");
+ if(b)signInGoogle(b.dataset&&b.dataset.return==="gravar");
 });
-function signInGoogle(){
+function signInGoogle(returnToRecord){
  if(!sb){toast("Login indisponível agora. Tente de novo em instantes.");return}
  toast("Abrindo o login oficial do Google…");
+ window.__cjSigningIn=true;
+ var params=[];
+ if(returnToRecord||(typeof pendingWorkout!=="undefined"&&pendingWorkout))params.push("gravar=1");
+ if(typeof pendingInvite!=="undefined"&&pendingInvite)params.push("convite="+encodeURIComponent(pendingInvite));
+ var redirectTo="https://correjunto.vercel.app/"+(params.length?"?"+params.join("&"):"");
  sb.auth.signInWithOAuth({provider:"google",
-  options:{redirectTo:"https://correjunto.vercel.app/"}})
+  options:{redirectTo:redirectTo}})
  .then(function(res){
    if(res&&res.error)toast("Não foi possível abrir o login com Google: "+res.error.message);
  }).catch(function(){toast("Não foi possível abrir o login com Google. Confira sua conexão.")});
@@ -3511,32 +3528,81 @@ function renderWorkouts(){
    '<p class="desc" style="padding:8px 0">Nenhum treino salvo ainda. Toque em Iniciar corrida e grave o primeiro!</p>';
 }
 var pendingWorkout=null;
+/* Ponte temporária do treino pendente: gravar funciona sem login, mas o
+   login com Google redireciona a página. Guardamos o treino concluído só
+   nesta aba (sessionStorage) para ele não se perder no caminho; assim que
+   registra na conta — ou a pessoa descarta — a cópia é apagada. */
+var PENDING_KEY="correjunto-treino-pendente";
+function stashPending(){
+ try{
+  if(pendingWorkout)sessionStorage.setItem(PENDING_KEY,JSON.stringify(pendingWorkout));
+  else sessionStorage.removeItem(PENDING_KEY);
+ }catch(e){}
+}
+function clearPending(){pendingWorkout=null;stashPending()}
+function restorePending(){
+ var raw=null;
+ try{raw=sessionStorage.getItem(PENDING_KEY)}catch(e){}
+ if(!raw)return false;
+ var row=null;
+ try{row=JSON.parse(raw)}catch(e){}
+ if(!row||!(Number(row.distancia_km)>0)||!(Number(row.duracao_seg)>0)){
+  try{sessionStorage.removeItem(PENDING_KEY)}catch(e){}
+  return false;
+ }
+ pendingWorkout=row;
+ /* Reconstrói a tela de treino concluído com os dados gravados. */
+ if(typeof rec!=="undefined"&&rec){
+  rec.state="finished";rec.saveFailed=true;rec.discarded=false;rec.pendingRefused=false;
+  rec.confirmDiscardPending=false;
+  rec.distM=Number(row.distancia_km)*1000;rec.accumMs=Number(row.duracao_seg)*1000;
+  rec.splits=Array.isArray(row.parciais)?row.parciais.slice():[];
+  rec.points=Array.isArray(row.trajeto)?row.trajeto.map(function(pt){
+   return {lat:Number(pt.lat),lng:Number(pt.lng),t:Number(pt.t)||0}}):[];
+  rec.startedAt=row.data?new Date(String(row.data).slice(0,10)+"T12:00:00"):new Date();
+ }
+ return true;
+}
 function saveWorkout(row,onDone){
  if(!currentUser){
-  pendingWorkout=row;
-  toast("Entre com Google para salvar este treino na sua conta.");
+  pendingWorkout=row;stashPending();
   if(onDone)onDone(false,"login");
   return;
  }
- if(!sb){pendingWorkout=row;if(onDone)onDone(false,"erro");return}
+ if(!sb){pendingWorkout=row;stashPending();if(onDone)onDone(false,"erro");return}
  row.dono_id=currentUser.id;
  sb.from("correjunto_treinos").insert(row).select().single()
  .then(function(res){
-  if(res.error){pendingWorkout=row;if(onDone)onDone(false,res.error.message);return}
-  pendingWorkout=null;
+  if(res.error){pendingWorkout=row;stashPending();if(onDone)onDone(false,res.error.message);return}
+  clearPending();
   DB.treinos.unshift(res.data);
   DB.treinos.sort(function(a,b){return String(b.data).localeCompare(String(a.data))});
   renderWorkouts();renderHome();renderChallenges();
   if(typeof checkStarLevelUp==="function")checkStarLevelUp(res.data);
   if(onDone)onDone(true);
- }).catch(function(){pendingWorkout=row;if(onDone)onDone(false,"conexão")});
+ }).catch(function(){pendingWorkout=row;stashPending();if(onDone)onDone(false,"conexão")});
 }
+var savingPending=false;
 function maybeSavePending(){
- if(!pendingWorkout||!currentUser)return;
- var row=pendingWorkout;pendingWorkout=null;
+ if(!pendingWorkout||!currentUser||savingPending)return;
+ savingPending=true;
+ var row=pendingWorkout;
  saveWorkout(row,function(ok){
-  if(ok)toast("Treino salvo na sua conta. Parabéns!");
-  else recStatus("<b>Não foi possível salvar o treino agora.</b> Ele continua guardado nesta tela — toque em Tentar salvar de novo.");
+  savingPending=false;
+  if(typeof rec!=="undefined"&&rec&&rec.state==="finished"){
+   rec.saveFailed=!ok;rec.discarded=false;rec.pendingRefused=false;recActionsKey="";
+  }
+  go("treinos");
+  if(ok){
+   recStatus("<b>Treino registrado na sua conta.</b> "+fmtNum(Number(row.distancia_km),2)+
+    " km em "+fmtTime(Number(row.duracao_seg))+", pace médio "+
+    fmtPace(Number(row.duracao_seg)/Number(row.distancia_km))+
+    " /km — já conta para sua semana, seus desafios e o ranking do grupo.");
+   toast("Login feito e treino registrado automaticamente. Parabéns!");
+  }else{
+   recStatus("<b>Login feito, mas não foi possível registrar o treino agora.</b> Ele continua guardado nesta tela — toque em Tentar registrar de novo.");
+  }
+  recPaint();recRenderMap(true);
  });
 }
 document.getElementById("w-date").value=todayIso();
@@ -3581,7 +3647,8 @@ document.getElementById("workout-list").addEventListener("click",function(e){
 var rec={state:"idle",watchId:null,timerId:null,startStamp:0,accumMs:0,
  points:[],distM:0,splits:[],nextSplitM:1000,lastSplitSec:0,
  lastAcc:null,jumpCand:null,gpsAcc:null,lastFixAt:0,confirmDiscard:false,
- mapHandle:null,mapAt:0,mapFailed:false,wakeLock:null,startedAt:null,saveFailed:false};
+ mapHandle:null,mapAt:0,mapFailed:false,wakeLock:null,startedAt:null,saveFailed:false,
+ discarded:false,pendingRefused:false,confirmDiscardPending:false};
 function recElapsedMs(){
  return rec.accumMs+(rec.state==="recording"?Date.now()-rec.startStamp:0);
 }
@@ -3623,7 +3690,8 @@ function recPaint(){
  var badge=document.getElementById("rec-badge"),gps=document.getElementById("rec-gps");
  if(rec.state==="recording"){badge.textContent="● Gravando";badge.className="tag coral"}
  else if(rec.state==="paused"){badge.textContent="Pausado";badge.className="tag sun"}
- else if(rec.state==="finished"){badge.textContent=rec.saveFailed?"Aguardando salvar":"Corrida salva ✓";badge.className="tag teal"}
+ else if(rec.state==="finished"&&rec.discarded){badge.textContent="Não registrado";badge.className="tag coral"}
+ else if(rec.state==="finished"){badge.textContent=rec.saveFailed?"Treino concluído · falta registrar":"Corrida registrada ✓";badge.className="tag teal"}
  else{badge.textContent="GPS · gravação automática";badge.className="tag teal"}
  if(rec.state==="recording"||rec.state==="paused"){
   gps.textContent=rec.gpsAcc!=null?
@@ -3639,19 +3707,66 @@ function recPaint(){
   note.innerHTML="Compartilhamento no <b>mapa ao vivo ligado</b>: esta corrida também alimenta sua presença lá"+(typeof myPlace!=="undefined"&&myPlace?" ("+esc(placeLabel(myPlace.city,myPlace.uf))+")":"")+", na precisão que você escolheu.";
  else
   note.innerHTML="Mapa ao vivo desligado: esta gravação fica só no seu histórico. Para aparecer para a comunidade, ligue o compartilhamento na tela Mapa ao vivo.";
+ recPendingPanel();
  recActions();
+}
+function recPendingPanel(){
+ var panel=document.getElementById("rec-pending");
+ if(!panel)return;
+ var row=(typeof pendingWorkout!=="undefined")?pendingWorkout:null;
+ if(rec.state!=="finished"||(!row&&!rec.discarded)){panel.hidden=true;panel.innerHTML="";return}
+ panel.hidden=false;
+ if(rec.discarded){
+  panel.className="rec-pending warn";
+  panel.innerHTML='<span class="tag coral">Não registrado</span>'+
+   '<h3>Este treino não ficou registrado</h3>'+
+   '<p>Sem login, a corrida foi gravada só nesta tela e <b>não entrou na sua conta</b>: não conta para sua semana, desafios, ranking interno, estrelinhas nem feed do grupo. Na próxima, entre com Google ao finalizar para registrar.</p>';
+  return;
+ }
+ var km=Number(row.distancia_km),sec=Number(row.duracao_seg);
+ var stats='<div class="pending-stats">'+
+  '<div><div class="v">'+fmtNum(km,2)+' km</div><div class="l">distância</div></div>'+
+  '<div><div class="v">'+fmtTime(sec)+'</div><div class="l">tempo</div></div>'+
+  '<div><div class="v">'+fmtPace(sec/km)+' /km</div><div class="l">ritmo médio</div></div>'+
+  '<div><div class="v">'+fmtDate(row.data)+'</div><div class="l">data</div></div></div>';
+ if(rec.pendingRefused){
+  panel.className="rec-pending warn";
+  panel.innerHTML='<span class="tag coral">Atenção</span>'+
+   '<h3>Sem login, este treino não ficará registrado</h3>'+stats+
+   '<p>Ele está guardado só nesta tela, esperando você. Se fechar a página ou iniciar outra corrida sem entrar, <b>os dados desta corrida serão perdidos</b> e ela não contará para sua semana, desafios, ranking interno, estrelinhas nem feed do grupo.</p>'+
+   '<p style="margin-top:8px">Ainda dá tempo: entre com Google e registramos este treino automaticamente, do jeitinho que foi gravado.</p>';
+ }else if(currentUser){
+  panel.className="rec-pending";
+  panel.innerHTML='<span class="tag sun">Treino concluído</span>'+
+   '<h3>Falta só registrar na sua conta</h3>'+stats+
+   '<p>O treino está guardado nesta tela. Toque em <b>Tentar registrar de novo</b> para salvar na sua conta — aí ele conta para sua semana, desafios, ranking interno e estrelinhas.</p>';
+ }else{
+  panel.className="rec-pending";
+  panel.innerHTML='<span class="tag sun">Treino concluído</span>'+
+   '<h3>Entre com Google para registrar este treino</h3>'+stats+
+   '<p>Você gravou sem login e está tudo guardado aqui. Ao entrar, <b>registramos esta corrida automaticamente na sua conta</b> — ela passa a contar para sua semana, desafios, ranking interno com estrelinhas e feed do grupo. Sem login, ela não fica registrada.</p>';
+ }
 }
 var recActionsKey="";
 function recActions(){
- var key=rec.state+"|"+(rec.confirmDiscard?"1":"0")+"|"+(rec.saveFailed?"1":"0")+"|"+(currentUser?"1":"0");
+ var hasPending=(typeof pendingWorkout!=="undefined"&&pendingWorkout)?"1":"0";
+ var key=[rec.state,rec.confirmDiscard,rec.saveFailed,rec.discarded,rec.pendingRefused,
+  rec.confirmDiscardPending,currentUser?"1":"0",hasPending].join("|");
  if(key===recActionsKey)return;
  recActionsKey=key;
  var box=document.getElementById("rec-actions"),html="";
- if(rec.state==="finished"&&rec.saveFailed){
-  html=(currentUser?
-   '<button class="btn rec-start" id="rec-retry-save">Tentar salvar de novo</button>':
-   '<button class="btn rec-start js-login">Entrar com Google para salvar</button>')+
-   '<button class="btn rec-ghost" id="rec-start">Iniciar nova corrida</button>';
+ if(rec.state==="finished"&&rec.saveFailed&&hasPending==="1"){
+  if(currentUser){
+   html='<button class="btn rec-start" id="rec-retry-save">Tentar registrar de novo</button>';
+  }else if(rec.pendingRefused){
+   html='<button class="btn rec-start js-login" data-return="gravar">Entrar com Google e registrar</button>'+
+        '<button class="btn rec-ghost" id="rec-discard-pending">Descartar sem registrar</button>';
+  }else{
+   html='<button class="btn rec-start js-login" data-return="gravar">Entrar com Google para registrar</button>'+
+        '<button class="btn rec-ghost" id="rec-refuse-login">Agora não</button>';
+  }
+  html+='<button class="btn rec-ghost" id="rec-start">'+
+   (rec.confirmDiscardPending?"Descartar este treino e iniciar outra?":"Iniciar nova corrida")+'</button>';
  }else if(rec.state==="idle"||rec.state==="finished"){
   html='<button class="btn rec-start" id="rec-start">▶ '+(rec.state==="finished"?"Iniciar nova corrida":"Iniciar corrida")+'</button>';
  }else if(rec.state==="recording"){
@@ -3670,6 +3785,19 @@ function recActions(){
  on("rec-start",recStart);on("rec-pause",recPause);on("rec-resume",recResume);
  on("rec-finish",recFinish);on("rec-discard",recDiscard);
  on("rec-retry-save",function(){maybeSavePending()});
+ on("rec-refuse-login",function(){
+  rec.pendingRefused=true;rec.confirmDiscardPending=false;recActionsKey="";
+  recStatus("<b>Você escolheu não entrar agora.</b> Este treino <b>não ficará registrado</b> sem login — ele segue guardado só nesta tela, caso mude de ideia.");
+  recPaint();
+ });
+ on("rec-discard-pending",function(){
+  clearPending();
+  rec.saveFailed=false;rec.discarded=true;rec.pendingRefused=false;
+  rec.confirmDiscardPending=false;recActionsKey="";
+  recStatus("<b>Treino descartado e não registrado.</b> Sem login ele não entrou na sua conta nem conta para semana, desafios, ranking ou estrelinhas.");
+  toast("Treino descartado sem registrar.");
+  recPaint();
+ });
 }
 function recWakeLock(){
  try{
@@ -3686,6 +3814,14 @@ function recWatch(){
   {enableHighAccuracy:true,maximumAge:1000,timeout:20000});
 }
 function recStart(){
+ if(typeof pendingWorkout!=="undefined"&&pendingWorkout&&rec.state==="finished"&&!rec.confirmDiscardPending){
+  rec.confirmDiscardPending=true;recActionsKey="";
+  recStatus("<b>Há um treino concluído ainda não registrado.</b> Iniciar outra corrida agora descarta esses dados para sempre. Para registrar, entre com Google; para descartar mesmo, toque de novo no botão.");
+  recPaint();return;
+ }
+ if(typeof pendingWorkout!=="undefined"&&pendingWorkout&&rec.confirmDiscardPending){
+  clearPending();rec.confirmDiscardPending=false;
+ }
  if(!navigator.geolocation){
   recStatus("<b>Este aparelho/navegador não oferece GPS.</b> Tente pelo celular, com a localização ligada — ou use o registro manual abaixo.");
   return;
@@ -3694,12 +3830,13 @@ function recStart(){
  rec.lastSplitSec=0;rec.lastAcc=null;rec.jumpCand=null;rec.gpsAcc=null;
  rec.accumMs=0;rec.startStamp=Date.now();rec.startedAt=new Date();
  rec.confirmDiscard=false;rec.mapFailed=false;rec.mapAt=0;rec.saveFailed=false;
+ rec.discarded=false;rec.pendingRefused=false;rec.confirmDiscardPending=false;
  document.getElementById("run-route-svg").style.display="none";
  var box=document.getElementById("run-map-box");box.style.height="";
  box.innerHTML='<div class="run-map-empty">Procurando sua posição… autorize o GPS e, se puder, fique a céu aberto.</div>';
  recStatus("<b>Gravando.</b> Cronômetro rodando e trajeto sendo desenhado. Mantenha a tela ligada — com ela desligada o navegador pode pausar o GPS."+
-  (currentUser?" Ao finalizar, o treino é salvo automaticamente na sua conta.":
-   " Você ainda não entrou: ao finalizar, pediremos o login com Google para salvar o treino."));
+  (currentUser?" Ao finalizar, o treino é registrado automaticamente na sua conta.":
+   " Você está sem login e pode gravar assim mesmo: ao finalizar, pediremos o login com Google para registrar o treino, sem perder os dados desta corrida."));
  recWatch();recWakeLock();
  clearInterval(rec.timerId);
  rec.timerId=setInterval(recPaint,250);
@@ -3727,6 +3864,7 @@ function recDiscard(){
  recStopWatch();
  rec.state="idle";rec.points=[];rec.distM=0;rec.splits=[];rec.accumMs=0;
  rec.gpsAcc=null;rec.confirmDiscard=false;rec.saveFailed=false;
+ rec.discarded=false;rec.pendingRefused=false;rec.confirmDiscardPending=false;
  document.getElementById("run-route-svg").style.display="none";
  var box=document.getElementById("run-map-box");box.style.height="";
  box.innerHTML='<div class="run-map-empty">Gravação descartada. Seu trajeto aparece aqui na próxima corrida.</div>';
@@ -3747,6 +3885,7 @@ function recFinish(){
  }
  recStopWatch();
  rec.state="finished";rec.accumMs=sec*1000;rec.confirmDiscard=false;
+ rec.discarded=false;rec.pendingRefused=false;rec.confirmDiscardPending=false;
  var d=rec.startedAt||new Date();
  var iso=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
  var city=(typeof sharing!=="undefined"&&sharing&&typeof myPlace!=="undefined"&&myPlace)?
@@ -3755,21 +3894,24 @@ function recFinish(){
   tipo:"gps",sensacao:null,cidade:city,parciais:rec.splits.slice(),
   trajeto:rec.points.map(function(p){return{lat:p.lat,lng:p.lng,t:Math.round(p.t)}})};
  recStatus("<b>Corrida finalizada:</b> "+fmtKm(rec.distM)+" km em "+fmtClock(sec*1000)+
-  ", pace médio "+fmtPace(sec/km)+" /km. Salvando na sua conta…");
+  ", pace médio "+fmtPace(sec/km)+" /km. "+
+  (currentUser?"Registrando na sua conta…":"Falta só o login para registrar."));
  recPaint();recRenderMap(true);
  saveWorkout(row,function(ok,err){
   rec.saveFailed=!ok;recActionsKey="";recPaint();
   if(ok){
-   recStatus("<b>Corrida salva automaticamente</b> na sua conta: "+fmtKm(rec.distM)+
+   recStatus("<b>Corrida registrada automaticamente</b> na sua conta: "+fmtKm(rec.distM)+
     " km em "+fmtClock(sec*1000)+", pace médio "+fmtPace(sec/km)+" /km"+
     (rec.splits.length?", com "+rec.splits.length+" parcial(is) por km":"")+
     ". Nada para anotar na mão — e ela já conta para sua semana e seus desafios.");
-   toast("Corrida salva: "+fmtKm(rec.distM)+" km em "+fmtClock(sec*1000)+". Parabéns!");
+   toast("Corrida registrada: "+fmtKm(rec.distM)+" km em "+fmtClock(sec*1000)+". Parabéns!");
    document.getElementById("workout-list").scrollIntoView({behavior:"smooth",block:"center"});
   }else if(err==="login"){
-   recStatus("<b>Corrida gravada, falta salvar:</b> entre com Google para guardar este treino na sua conta. Ele fica esperando nesta tela até você entrar.");
+   recStatus("<b>Treino concluído e guardado nesta tela.</b> Entre com Google para registrá-lo na sua conta — depois do login, salvamos automaticamente, sem você precisar anotar nada. Sem login, ele não fica registrado.");
+   var panel=document.getElementById("rec-pending");
+   if(panel)panel.scrollIntoView({behavior:"smooth",block:"center"});
   }else{
-   recStatus("<b>Não foi possível salvar agora</b> ("+esc(String(err))+"). A corrida continua guardada nesta tela — toque em Tentar salvar de novo.");
+   recStatus("<b>Não foi possível registrar agora</b> ("+esc(String(err))+"). A corrida continua guardada nesta tela — toque em Tentar registrar de novo.");
   }
  });
 }
@@ -3895,6 +4037,12 @@ document.addEventListener("click",function(e){
 document.addEventListener("visibilitychange",function(){
  if(document.visibilityState==="visible"&&rec.state==="recording"){recWakeLock();recPaint()}
 });
+window.addEventListener("beforeunload",function(e){
+ if(window.__cjSigningIn)return;
+ var busy=rec.state==="recording"||rec.state==="paused"||
+  (typeof pendingWorkout!=="undefined"&&pendingWorkout);
+ if(busy){e.preventDefault();e.returnValue=""}
+});
 
 /* ---------- início ---------- */
 renderAuth();
@@ -3902,7 +4050,19 @@ renderAll();
 renderWorkouts();
 renderLive();
 paintShare();
+var restoredPending=restorePending();
+var wantsRecord=false;
+try{wantsRecord=new URLSearchParams(window.location.search).get("gravar")==="1"}catch(e){}
 recPaint();
+if(restoredPending){
+ /* Voltou do login (ou recarregou) com treino esperando registro:
+    mostra a corrida concluída; se já entrou, o registro automático
+    acontece ao confirmar a sessão (maybeSavePending). */
+ go("treinos");recPaint();recRenderMap(true);
+ if(!currentUser)recStatus("<b>Seu treino concluído continua guardado aqui.</b> Entre com Google para registrá-lo na sua conta — depois do login, salvamos automaticamente. Sem login, ele não fica registrado.");
+}else if(wantsRecord){
+ go("treinos");recPaint();
+}
 loadAll();
 </script>
 </body>
