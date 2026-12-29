@@ -1527,6 +1527,36 @@ html[data-theme="dark"] .bottom-nav{--nav-on:#e9d5ff;--nav-pill:#3b1478;--nav-ri
     </div>
     <div class="sec-head"><div><h2>Zonas de treino</h2><p>Referência simples a partir do seu pace calculado.</p></div></div>
     <div class="grid c3" id="zones"></div>
+    <div class="sec-head"><div><h2>Treinador CorreJunto</h2>
+      <p>Plano de 4 semanas montado para o seu objetivo. Roda no seu aparelho: nenhum dado sai daqui e não custa nada.</p></div></div>
+    <div class="grid c2">
+      <form class="card" id="coach-form">
+        <div class="form-grid">
+          <div class="field"><label for="coach-goal">Objetivo</label>
+            <select id="coach-goal">
+              <option value="comecar">Começar a correr</option>
+              <option value="5k" selected>Correr 5 km</option>
+              <option value="10k">Correr 10 km</option>
+              <option value="21k">Correr 21 km</option>
+              <option value="pace">Melhorar meu pace</option>
+            </select></div>
+          <div class="field"><label for="coach-level">Seu nível hoje</label>
+            <select id="coach-level">
+              <option value="iniciante" selected>Iniciante</option>
+              <option value="intermediario">Intermediário</option>
+              <option value="avancado">Avançado</option>
+            </select></div>
+          <div class="field"><label for="coach-days">Dias por semana</label>
+            <select id="coach-days"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
+          <div class="field"><label for="coach-min">Minutos por treino</label>
+            <select id="coach-min"><option>20</option><option selected>30</option><option>40</option><option>50</option><option>60</option></select></div>
+        </div>
+        <button class="btn" type="submit" style="width:100%;justify-content:center">Montar meu plano</button>
+        <p class="desc" style="margin-top:12px">Plano de referência, não substitui orientação médica. Dor forte ou tontura: pare e procure um profissional.</p>
+      </form>
+      <div class="card" id="coach-out"><span class="tag coral">Seu plano</span>
+        <p class="desc" style="margin-top:10px">Escolha objetivo, nível, dias e minutos, e toque em “Montar meu plano”.</p></div>
+    </div>
   </section>
 
   <!-- MÚSICA PARA CORRER -->
@@ -8303,6 +8333,42 @@ loadAll();
  document.getElementById("welcome-login").onclick=function(){off();if(typeof openAuth==="function")openAuth({mode:"entrar"})};
  document.getElementById("welcome-skip").onclick=off;
  show(); setInterval(function(){if(logged())w.hidden=true},2000);
+})();
+</script>
+
+<script>
+(function(){
+ var f=document.getElementById("coach-form"); if(!f)return;
+ function plan(goal,level,days,min){
+  var base={comecar:.6,"5k":.8,"10k":1,"21k":1.25,pace:.9}[goal];
+  var lvl={iniciante:.85,intermediario:1,avancado:1.15}[level];
+  var types=["Leve","Intervalado","Leve","Longão","Recuperação"];
+  var out=[];
+  for(var w=1;w<=4;w++){
+   var factor=w===4?.75:(1+(w-1)*.1);
+   var rows=[];
+   for(var d=0;d<days;d++){
+    var t=types[d%types.length];
+    var m=Math.round(min*base*lvl*factor*(t==="Longão"?1.4:t==="Recuperação"?.7:1));
+    var desc=t==="Leve"?"corrida confortável, conversando":t==="Intervalado"?"aquecer 5 min + tiros de 1 min forte / 2 min leve":t==="Longão"?"ritmo leve, sem pressa, hidrate-se":"bem leve ou caminhada";
+    rows.push("<li><b>Dia "+(d+1)+" · "+t+"</b> — "+m+" min · "+desc+"</li>");
+   }
+   out.push("<h3 style='margin:14px 0 6px'>Semana "+w+(w===4?" (leve, para recuperar)":"")+"</h3><ul style='margin:0;padding-left:18px;line-height:1.7'>"+rows.join("")+"</ul>");
+  }
+  return out.join("");
+ }
+ f.addEventListener("submit",function(e){
+  e.preventDefault();
+  var g=document.getElementById("coach-goal"),l=document.getElementById("coach-level"),
+      d=document.getElementById("coach-days"),m=document.getElementById("coach-min");
+  var html="<span class='tag coral'>Seu plano de 4 semanas</span>"+
+   "<p class='desc' style='margin-top:10px'>"+g.options[g.selectedIndex].text+" · "+l.options[l.selectedIndex].text+" · "+d.value+" dias/semana · "+m.value+" min</p>"+
+   plan(g.value,l.value,+d.value,+m.value)+
+   "<p class='desc' style='margin-top:12px'>Descanse entre os dias de treino. Na semana 4 o volume cai para o corpo absorver. Depois, monte um novo plano um nível acima.</p>";
+  document.getElementById("coach-out").innerHTML=html;
+  try{localStorage.setItem("cj-coach-plan",html)}catch(err){}
+ });
+ try{var saved=localStorage.getItem("cj-coach-plan");if(saved)document.getElementById("coach-out").innerHTML=saved}catch(err){}
 })();
 </script>
 </body>
