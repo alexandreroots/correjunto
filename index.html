@@ -4190,7 +4190,7 @@ function afterLogin(event){
     confirma uma vez aqui — recusar sai da conta e mantém a leitura
     pública, sem bloquear grupos, rotas, desafios e provas. */
  if(userAceitouTermos())legalStorageSet(LEGAL_GOOGLE_KEY,LEGAL_VERSION);
- else if(legalStorageGet(LEGAL_PENDING_KEY)===LEGAL_VERSION)registrarAceite();
+ else if(legalStorageGet(LEGAL_PENDING_KEY)===LEGAL_VERSION||legalStorageGet(LEGAL_GOOGLE_KEY)===LEGAL_VERSION)registrarAceite();
  else{
   aceiteGate=true;
   var aceiteBox=document.getElementById("auth-aceite-consent");
